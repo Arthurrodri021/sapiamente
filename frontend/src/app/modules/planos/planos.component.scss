@@ -1,0 +1,481 @@
+// ══════════════════════════════════════════════════════════════════════════════
+//  Loja / Planos — redesign "Energetic Premium" (tokens do Design System)
+//  Semântica: gold = economia/"mais popular" · violet = plano Pro · lime = CTA.
+// ══════════════════════════════════════════════════════════════════════════════
+
+.planos-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+// ── Page header ───────────────────────────────────────────────────────────────
+.page-header {
+  text-align: center;
+  margin-bottom: 40px;
+
+  .kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--teal-deep);
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin: 4px 0 8px;
+  }
+
+  p {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin: 0;
+  }
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--text-mid);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: var(--teal-deep);
+    color: var(--teal-deep);
+  }
+}
+
+// ── Assinatura atual ──────────────────────────────────────────────────────────
+.activation-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--teal-soft); border: 1px solid var(--teal);
+  color: var(--text); border-radius: var(--r-sm);
+  padding: 14px 18px; font-size: 14px; font-weight: 600; margin-bottom: 20px;
+
+  .spinner {
+    width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%;
+    border: 2.5px solid var(--teal-deep); border-top-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hearts-banner {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--wrong-soft, #fdecea); border: 1px solid var(--coral, #e24b3e);
+  color: var(--text); border-radius: var(--r-md, 16px);
+  padding: 14px 18px; margin-bottom: 20px;
+
+  &.recharged {
+    background: var(--ok-soft, #e7f8ef); border-color: var(--lime-deep, #4caf50);
+  }
+
+  .hb-icon { flex-shrink: 0; line-height: 0; }
+
+  .hb-text {
+    flex: 1; min-width: 0;
+    strong { display: block; font-size: 15px; font-weight: 800; }
+    p { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; color: var(--text-mid, #555); }
+  }
+
+  .hb-timer {
+    font-variant-numeric: tabular-nums; font-weight: 800; color: var(--coral-deep, #c0392b);
+  }
+
+  .hb-cta {
+    flex-shrink: 0; border: none; cursor: pointer;
+    background: linear-gradient(170deg, var(--teal), var(--teal-deep));
+    color: #fff; font-weight: 800; font-size: 13.5px;
+    border-radius: 999px; padding: 10px 18px;
+  }
+}
+
+.sub-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+  background: var(--surface); border: 1.5px solid var(--lime-deep);
+  border-radius: var(--r-md); padding: 18px 22px; margin-bottom: 24px;
+  box-shadow: var(--sh-soft);
+
+  &.past-due { border-color: var(--gold); }
+}
+
+.sub-title {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--display);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: var(--text);
+}
+
+.sub-status {
+  font-family: var(--font);
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--ok-soft); color: var(--teal-ink);
+
+  &.warn { background: var(--warn-soft); color: var(--warn-fg); }
+}
+
+.sub-desc { font-size: 13px; color: var(--text-mid); margin: 6px 0 0; }
+
+.sub-actions {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+
+  .confirm-label { font-size: 13px; font-weight: 700; color: var(--text-mid); }
+  .btn-danger.sm { padding: 8px 14px; font-size: 12px; }
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-deep);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: var(--teal-soft);
+    border-color: var(--teal-deep);
+  }
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ── Skeleton ──────────────────────────────────────────────────────────────────
+.skeleton-card {
+  height: 420px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(90deg, var(--paper-2) 25%, var(--surface-2) 50%, var(--paper-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+// ── Cards grid ────────────────────────────────────────────────────────────────
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding-top: 20px;
+}
+
+// ── Plan card (bento) ─────────────────────────────────────────────────────────
+.plan-card {
+  padding: 32px 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover { transform: translateY(-4px); box-shadow: var(--sh-card); }
+
+  // Pro = identidade violet (Design System §2)
+  &.pro h2 { color: var(--violet); }
+
+  &.featured {
+    border: 2px solid var(--violet);
+    box-shadow: 0 0 0 1px rgba(139, 124, 246, 0.25), 0 16px 40px rgba(139, 124, 246, 0.22);
+  }
+
+  &.current {
+    border: 2px solid var(--lime-deep);
+  }
+}
+
+.popular-tag,
+.current-tag {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+// gold = "mais popular"
+.popular-tag {
+  background: linear-gradient(170deg, var(--gold) 0%, var(--gold-deep) 100%);
+  color: var(--teal-ink);
+}
+
+.current-tag {
+  background: linear-gradient(170deg, var(--lime) 0%, var(--lime-deep) 100%);
+  color: var(--teal-ink);
+}
+
+// ── Plan header ───────────────────────────────────────────────────────────────
+.plan-header {
+  margin-bottom: 24px;
+
+  h2 {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    margin: 0 0 12px;
+  }
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .price-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 28px;
+    color: var(--text);
+  }
+
+  .price-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+}
+
+// ── Features list ─────────────────────────────────────────────────────────────
+.features {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  flex: 1;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-mid);
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+
+    &:last-child { border-bottom: none; }
+
+    .check {
+      color: var(--lime-deep);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.plan-btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: filter 0.2s, box-shadow 0.2s;
+
+  &.btn-current {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--line-2);
+    cursor: default;
+  }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+// ── Pacotes de moedas ─────────────────────────────────────────────────────────
+// Loja de moedas ativa (compra via CoinStoreService/Asaas em prod; crédito local em dev).
+.coins-head {
+  text-align: center;
+  margin: 48px 0 20px;
+
+  .kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-deep);
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin: 4px 0 6px;
+  }
+
+  p {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin: 0;
+  }
+}
+
+.coins-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.coin-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  overflow: visible;
+
+  .soon-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .bonus-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    background: linear-gradient(180deg, var(--lime, #7bd640) 0%, var(--lime-deep, #4caf50) 100%);
+    color: #08361f;
+    white-space: nowrap;
+  }
+
+  .coin-amount {
+    font-size: 30px;
+    color: var(--gold-deep);
+  }
+
+  .coin-note {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .coin-btn {
+    width: 100%;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+}
+
+// ── Disclaimer ────────────────────────────────────────────────────────────────
+.disclaimer {
+  text-align: center;
+  margin-top: 32px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────────
+@media (max-width: 900px) {
+  .cards-grid,
+  .coins-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .cards-grid,
+  .coins-grid { grid-template-columns: 1fr; }
+  .plan-card { padding: 28px 20px; }
+}
+
+/* ── Cupom de desconto ───────────────────────────────────────────────────── */
+.coupon-box {
+  margin: 0 auto 20px;
+  max-width: 560px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coupon-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.coupon-input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+.coupon-input:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+.coupon-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+  font-size: 14px;
+}
+.coupon-error {
+  color: var(--warn-fg);
+  font-size: 13px;
+}
+.price-old {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.price-coupon {
+  color: var(--teal-deep);
+  font-weight: 700;
+}

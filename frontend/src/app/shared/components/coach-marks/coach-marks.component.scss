@@ -1,0 +1,101 @@
+.cm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+}
+
+/* Quando não há alvo, escurece a tela inteira via overlay simples */
+.cm-overlay.no-target::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 20, 18, 0.72);
+  pointer-events: auto;
+}
+
+/* Spotlight: o box-shadow gigante cria o "buraco" iluminado sobre o alvo */
+.cm-spotlight {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(4, 20, 18, 0.72);
+  border: 2px solid var(--lime);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.cm-balloon {
+  position: fixed;
+  width: min(340px, calc(100vw - 24px));
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-pop);
+  padding: 18px 20px;
+  pointer-events: auto;
+  z-index: 3001;
+
+  .cm-step {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--teal-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 18px;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-mid);
+    margin: 0 0 16px;
+  }
+}
+
+.cm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cm-skip {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  &:hover { color: var(--text-mid); }
+}
+
+.cm-nav { display: flex; gap: 8px; }
+
+.cm-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--lime);
+  color: #04201d;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--sh-lime);
+  transition: filter 0.15s;
+  &:hover { filter: brightness(1.06); }
+
+  &.ghost {
+    background: transparent;
+    color: var(--text-mid);
+    border: 1px solid var(--line-2);
+    box-shadow: none;
+    &:hover { color: var(--text); }
+  }
+}

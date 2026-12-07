@@ -1,0 +1,234 @@
+// Trail2 — board com passo fixo entre nós e ROLAGEM HORIZONTAL.
+// O canvas cresce com a trilha; a janela rola e centraliza o nó atual.
+.trail-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+
+  // Scrollbar discreta
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  &::-webkit-scrollbar { height: 8px; }
+  &::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+.trail-inner {
+  position: relative;
+
+  svg { position: absolute; inset: 0; }
+}
+
+// Segmentos: base cinza (todo o vão) + preenchimento colorido ATÉ A POSIÇÃO ATUAL (fillPct).
+// A linha nunca vai direto de um nó grande a outro: ela para no subnível corrente e cresce
+// (transição) em tempo real conforme o XP sobe — "até o próximo nó, seja subnível ou nível".
+.t-seg { stroke: #C7D2CD; }
+.t-fill {
+  stroke: var(--lime-deep);
+  transition: stroke-dasharray 0.55s cubic-bezier(0.34, 1.2, 0.6, 1);
+}
+// Vão do nível atual: verde NEON do sistema (--lime = energia/XP) PISCANDO — como um letreiro neon.
+.t-fill.flow {
+  stroke: var(--lime);
+  animation: t-fill-blink 1s ease-in-out infinite;
+}
+@keyframes t-fill-blink {
+  0%, 100% { opacity: 1;    filter: drop-shadow(0 0 6px var(--lime)); }
+  50%      { opacity: 0.3;  filter: drop-shadow(0 0 1px var(--lime)); }
+}
+
+// ── Subníveis (degraus estilo Duolingo entre os nós) ─────────────────────────
+.subdot {
+  position: absolute;
+  width: 30px; height: 30px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 2;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface);
+  transition: box-shadow 0.35s ease;
+
+  .subdot-num {
+    position: relative; z-index: 2;
+    font-family: var(--display); font-weight: 800; font-size: 12px; line-height: 1;
+  }
+
+  &.empty {
+    box-shadow: inset 0 0 0 2px #C7D2CD;
+    .subdot-num { color: var(--text-dim); }
+  }
+  &.done {
+    background: var(--lime);
+    box-shadow: inset 0 0 0 2px var(--lime-deep);
+    .subdot-num { color: var(--teal-ink, #04201d); }
+  }
+  // Ativo = nó atual (subnível): BRANCO com anel teal (verde é só p/ os já passados).
+  &.active {
+    box-shadow: inset 0 0 0 2px var(--teal);
+    background: var(--surface);
+    .subdot-num { color: var(--teal-deep); }
+  }
+  // Pulso ao avançar de nó.
+  &.pulsing { animation: subdot-pulse 1.1s ease-out; }
+}
+
+// Caption "você está aqui" flutuante no nó atual (grande ou subnível).
+.t-here {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 4;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+
+  em {
+    display: block;
+    font-style: normal;
+    font-size: 10px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--teal-deep);
+  }
+  span {
+    display: block;
+    font-family: var(--display); font-weight: 800; font-size: 11px;
+    color: var(--text-mid);
+  }
+}
+
+@keyframes subdot-pulse {
+  0%   { box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 0 rgba(18, 181, 234, 0.5); }
+  60%  { box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 10px rgba(18, 181, 234, 0); }
+  100% { box-shadow: inset 0 0 0 2px var(--teal), 0 0 0 0 rgba(18, 181, 234, 0); }
+}
+
+// Nós (botões clicáveis)
+.t-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--surface);
+  box-shadow: var(--sh-soft);
+  z-index: 3;
+  padding: 0;
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: #fff;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+
+  .t-num { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1; }
+
+  &:not(.locked):hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: var(--sh-2, 0 10px 24px rgba(15,23,42,.2)); }
+
+  &.done {
+    background: linear-gradient(160deg, var(--lime), var(--lime-deep));
+    color: var(--teal-ink);
+  }
+  &.current {
+    background: var(--surface);
+    border-color: var(--teal);
+    color: var(--teal-deep);
+
+    // Anel pulsante por CSS: garante animação no nó atual mesmo quando o navegador
+    // reporta prefers-reduced-motion (que congela os Lottie). Roda sempre.
+    &::after {
+      content: '';
+      position: absolute; inset: -3px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      pointer-events: none;
+      animation: t-ring-pulse 1.9s ease-out infinite;
+    }
+  }
+  &.locked {
+    background: var(--paper-2);
+    border-color: var(--paper-2);
+    color: var(--text-dim);
+    box-shadow: none;
+    cursor: default;
+  }
+
+  // Level-up: o novo nó atual "estoura" ao aparecer
+  &.pop { animation: t-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.4s backwards; }
+}
+
+@keyframes t-pop {
+  0%   { transform: translate(-50%, -50%) scale(0.4); }
+  70%  { transform: translate(-50%, -50%) scale(1.18); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+// Pulso do anel do nó atual (CSS — independe de Lottie/reduced-motion).
+@keyframes t-ring-pulse {
+  0%   { transform: scale(1);   opacity: 0.65; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.t-confetti {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  line-height: 0;
+}
+
+// Anel Lottie do nó atual
+.nfx {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  line-height: 0;
+}
+
+// Rótulos
+.t-label {
+  position: absolute;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 130px;
+  font-size: 12px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--text);
+  line-height: 1.25;
+  z-index: 2;
+
+  .t-sub {
+    display: block;
+    font-style: normal;
+    font-size: 10px; font-weight: 800;
+    color: var(--teal-deep);
+    text-transform: none;
+    letter-spacing: 0.2px;
+    margin-top: 2px;
+  }
+}
+
+// Decorações e faíscas
+.t-deco {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+
+  app-lottie-icon { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18)); }
+  .td-cap {
+    display: block;
+    font-family: var(--display);
+    font-size: 11px; font-weight: 700;
+    color: var(--gold-deep);
+  }
+}
+
+.t-spark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  line-height: 0;
+}

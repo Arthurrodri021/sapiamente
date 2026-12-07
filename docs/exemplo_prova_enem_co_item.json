@@ -1,0 +1,126 @@
+{
+  "_comentario": "DEMONSTRACAO TRI. Abordagem recomendada: mantenha o 'questionCode' original da prova e coloque o CO_ITEM do INEP no campo 'coItem' de cada questao (o import de parametros TRI casa por 'coItem'). Neste exemplo antigo o CO_ITEM esta no proprio 'questionCode' - ainda calibra, pois o import tem fallback por question_code, mas prefira o campo 'coItem'. Os numeros abaixo sao CO_ITEMs reais do ENEM 2025; importe esta prova e depois reimporte o CSV: esses itens vao casar e virar CALIBRADO. Substitua enunciados/alternativas/gabarito pelos reais do caderno (o gabarito real esta na coluna TX_GABARITO do CSV).",
+  "exam": {
+    "examCode": "ENEM_2025_TRI_DEMO",
+    "name": "ENEM 2025 - Demonstracao TRI",
+    "year": 2025,
+    "examType": "ENEM",
+    "examDay": 1,
+    "durationMinutes": 120,
+    "tags": ["ENEM", "TRI", "Demonstracao"]
+  },
+  "questions": [
+    {
+      "questionCode": "150678",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "MEDIUM",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 150678.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": true },
+        { "label": "B", "text": "Alternativa B", "correct": false },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    },
+    {
+      "questionCode": "14475",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "EASY",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 14475.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": false },
+        { "label": "B", "text": "Alternativa B", "correct": true },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    },
+    {
+      "questionCode": "16575",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "HARD",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 16575.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": false },
+        { "label": "B", "text": "Alternativa B", "correct": false },
+        { "label": "C", "text": "Alternativa C", "correct": true },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    },
+    {
+      "questionCode": "118297",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "MEDIUM",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 118297.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": false },
+        { "label": "B", "text": "Alternativa B", "correct": false },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": true },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    },
+    {
+      "questionCode": "140980",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "MEDIUM",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 140980.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": false },
+        { "label": "B", "text": "Alternativa B", "correct": false },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": true }
+      ]
+    },
+    {
+      "questionCode": "141460",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "HARD",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 141460.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": true },
+        { "label": "B", "text": "Alternativa B", "correct": false },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    },
+    {
+      "questionCode": "150602",
+      "language": "pt",
+      "questionType": "single",
+      "difficulty": "EASY",
+      "subject": "Matematica e suas Tecnologias",
+      "tags": ["ENEM 2025"],
+      "statement": "(Demonstracao - substitua pelo enunciado real do item 150602.)",
+      "answers": [
+        { "label": "A", "text": "Alternativa A", "correct": false },
+        { "label": "B", "text": "Alternativa B", "correct": true },
+        { "label": "C", "text": "Alternativa C", "correct": false },
+        { "label": "D", "text": "Alternativa D", "correct": false },
+        { "label": "E", "text": "Alternativa E", "correct": false }
+      ]
+    }
+  ]
+}

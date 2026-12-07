@@ -1,0 +1,225 @@
+// Página inicial pública — tema claro gamificado. Estilos escopados ao componente (e aos
+// filhos via _lp-base); nada aqui afeta o app logado, admin ou blog.
+@use 'lp-base';
+
+:host {
+  @include lp-base.lp-tokens;
+  display: block; min-height: 100vh;
+  background: var(--lp-page-bg);
+  color: var(--lp-text);
+  font-family: var(--lp-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.block { padding: 96px 0; }
+.block-tight { padding-top: 0; }
+
+h2 { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+
+// ── Header ───────────────────────────────────────────────────────────────────
+// É o <app-topbar> do sistema (estilos globais .hdr/.logo/.hdr-nav). Só devolve a fonte e a
+// cor do app, que a home troca por Lexend no :host. O host fica inline (como no MainLayout)
+// para o .hdr continuar sticky na página inteira.
+app-topbar { font-family: var(--font); color: var(--text); }
+
+// Hover do menu só na landing: letra verde neon sobre fundo preto (mesmo hover dos botões neon).
+// ::ng-deep preso ao :host — não vaza para o header do app logado.
+:host ::ng-deep .hdr-nav a:hover,
+:host ::ng-deep .hdr-menu a:hover {
+  background: var(--lp-brand-dark);
+  color: var(--lp-neon);
+}
+
+// Entrar / Criar conta do header (visitante) com o mesmo visual dos CTAs do hero:
+// "Criar conta" = .lp-btn--neon e "Entrar" = .lp-btn--outline, no tamanho --sm.
+:host ::ng-deep .hdr-guest .btn-primary,
+:host ::ng-deep .hdr-guest .btn-secondary {
+  --d: 4px;
+  font-family: var(--lp-font); font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 13px; padding: 11px 20px; border-radius: 12px;
+  box-shadow: 0 var(--d) 0 var(--depth);
+  filter: none;
+  transition: background .15s, color .15s;
+  &:active { transform: translateY(var(--d)); box-shadow: none; }
+}
+:host ::ng-deep .hdr-guest .btn-primary {
+  background: var(--lp-neon); color: var(--lp-brand-dark); border: 0; --depth: var(--lp-neon-depth);
+  &:hover { background: var(--lp-brand-dark); color: var(--lp-neon); --depth: #000; filter: none; }
+}
+:host ::ng-deep .hdr-guest .btn-secondary {
+  background: transparent; color: var(--lp-text); border: 2px solid rgba(11, 36, 32, .25);
+  --depth: rgba(0, 0, 0, .25);
+  &:hover { background: transparent; box-shadow: 0 var(--d) 0 var(--depth); }
+}
+
+// Logo do rodapé (o header usa o do sistema).
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--lp-text); border-radius: 12px; }
+.foot-logo {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--lp-surface); border: 1px solid var(--lp-border); box-shadow: 0 3px 0 var(--lp-depth);
+  img { width: 38px; height: 38px; object-fit: contain; }
+}
+.brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-txt b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+
+// ── Hero ─────────────────────────────────────────────────────────────────────
+.hero { padding: 48px 0 96px; }
+.hero-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 56px; align-items: center;
+}
+.seal {
+  display: inline-block; margin-bottom: 22px;
+  font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--lp-neon); color: var(--lp-brand-dark);
+  padding: 6px 12px; border-radius: 8px; transform: rotate(-2deg);
+  box-shadow: 0 3px 0 var(--lp-neon-depth);
+  transition: background .15s, color .15s;
+  &:hover { background: var(--lp-brand-dark); color: var(--lp-neon); box-shadow: 0 3px 0 #000; }
+}
+h1 {
+  font-size: 58px; font-weight: 700; letter-spacing: -.035em; line-height: 1.04;
+  margin: 0 0 20px;
+}
+.h1-emoji { vertical-align: -0.12em; }
+.lead { font-size: 18px; line-height: 1.55; color: var(--lp-muted); margin: 0 0 28px; max-width: 52ch; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.hero-note {
+  margin: 0; font-size: 14px; line-height: 1.5; color: var(--lp-faint);
+  .material-icons { font-size: 20px; vertical-align: -5px; margin-left: 6px; color: var(--lp-neon-text); }
+  .material-icons::before { content: 'east'; }
+  .below-txt { display: none; }
+}
+// Hero empilhado (minijogo abaixo do texto): a seta e o texto apontam para baixo.
+@media (max-width: 1039px) {
+  .hero-note .side-txt { display: none; }
+  .hero-note .below-txt { display: inline; }
+  .hero-note .material-icons::before { content: 'south'; }
+}
+
+// ── Diferencial TRI ──────────────────────────────────────────────────────────
+.diff {
+  border-radius: 28px; box-shadow: 0 10px 0 var(--lp-depth); padding: 44px;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 44px; align-items: center;
+}
+.diff h2 { margin: 10px 0 14px; }
+.hl { color: var(--lp-neon-text); }
+.diff-lead { font-size: 16px; line-height: 1.6; color: var(--lp-muted); margin: 0 0 22px; }
+.cmp { display: flex; flex-direction: column; gap: 10px; }
+.cmp-row {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px;
+  border: 2px solid var(--lp-border-soft); background: var(--lp-surface-2);
+  b { display: block; font-size: 15px; margin-bottom: 2px; }
+  span:not(.cmp-ic) { font-size: 14px; line-height: 1.5; color: var(--lp-muted); }
+  &.bad .cmp-ic { background: rgba(229, 72, 77, .14); color: var(--lp-error-text); }
+  &.good { border-color: var(--lp-neon); background: rgba(166, 226, 46, .12); }
+  &.good .cmp-ic { background: var(--lp-neon); color: var(--lp-brand-dark); }
+}
+.cmp-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.diff-mock {
+  background: var(--lp-surface-2); border: 2px solid var(--lp-border-soft); border-radius: 22px; padding: 22px;
+}
+.flow {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  li {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+    padding: 12px 6px; border-radius: 14px; background: var(--lp-surface); border: 1px solid var(--lp-border);
+    font-size: 13px; font-weight: 600; color: var(--lp-text-2);
+  }
+  .material-icons { font-size: 24px; color: var(--lp-teal-text); }
+}
+.big {
+  margin-top: 14px; text-align: center; padding: 20px; border-radius: 18px;
+  background: var(--lp-surface); border: 2px solid var(--lp-neon); box-shadow: 0 5px 0 var(--lp-neon-depth);
+  small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lp-faint); }
+  b { display: block; font-size: 52px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 4px 0; }
+  span { font-size: 13px; color: var(--lp-muted); }
+}
+
+// ── Blog ─────────────────────────────────────────────────────────────────────
+.blog-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.blog-head h2 { margin-top: 8px; }
+.blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+// ── Faixa final ──────────────────────────────────────────────────────────────
+.final { background: var(--lp-neon); padding: 64px 0; }
+.final-in { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.final-mascot {
+  width: 124px; height: 124px; border-radius: 30px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--lp-surface); box-shadow: 0 8px 0 var(--lp-neon-depth);
+  animation: lp-bob 3.2s ease-in-out infinite;
+  img { width: 108px; height: 108px; object-fit: contain; }
+}
+.final-copy { flex: 1 1 280px; }
+.final-copy h2 { font-size: 42px; font-weight: 800; color: var(--lp-brand-dark); }
+.final-copy p { margin: 8px 0 0; font-size: 18px; font-weight: 500; color: var(--lp-brand-dark); }
+
+.ad-wrap { padding-top: 24px; padding-bottom: 24px; }
+
+// ── Footer ───────────────────────────────────────────────────────────────────
+.lp-foot { background: var(--lp-surface); border-top: 1px solid var(--lp-border); padding: 64px 0 0; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+.foot-about p { font-size: 15px; line-height: 1.6; color: var(--lp-muted); margin: 16px 0 20px; max-width: 44ch; }
+.foot-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.foot-links { display: flex; gap: 18px; }
+.foot-links a { font-size: 14px; font-weight: 600; color: var(--lp-text-2); text-decoration: underline; text-underline-offset: 3px; border-radius: 6px; }
+
+.foot-contact { padding: 28px; scroll-margin-top: 24px; }
+.fc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.fc-head h2 { font-size: 24px; }
+form { display: flex; flex-direction: column; gap: 12px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+// !important: o modo escuro do app força cores em input/select/textarea globalmente —
+// a home é sempre clara.
+input, select, textarea {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  font-family: var(--lp-font); font-size: 15px;
+  background: var(--lp-surface-2) !important; color: var(--lp-text) !important;
+  border: 2px solid var(--lp-border-soft) !important;
+  transition: border-color .15s;
+  &:focus { border-color: var(--lp-neon) !important; outline: none; }
+  &:focus-visible { outline: 3px solid var(--lp-teal-text); outline-offset: 2px; }
+  &.ng-touched.ng-invalid { border-color: var(--lp-error) !important; }
+}
+textarea { resize: vertical; min-height: 100px; }
+form .lp-btn { align-self: flex-start; }
+.contact-ok {
+  display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: 14px;
+  background: rgba(166, 226, 46, .14); border: 2px solid var(--lp-neon);
+  .material-icons { color: var(--lp-neon-text); }
+  p { margin: 0; font-weight: 600; }
+}
+
+.foot-bottom { padding-top: 40px; padding-bottom: 32px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.copy, .credit { margin: 0; font-size: 13px; color: var(--lp-faint-2); }
+
+// ── Responsivo ───────────────────────────────────────────────────────────────
+@media (max-width: 960px) {
+  .diff { grid-template-columns: 1fr; padding: 32px; gap: 28px; }
+  .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-grid { grid-template-columns: 1fr; gap: 36px; }
+}
+@media (max-width: 620px) {
+  .blog-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .container { padding: 0 20px; }
+  .block { padding: 64px 0; }
+  .block-tight { padding-top: 0; }
+  .hero { padding: 24px 0 64px; }
+  .hero-grid { gap: 40px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 30px; }
+  .lead { font-size: 16.5px; }
+  .hero-cta .lp-btn { width: 100%; }
+  .diff { padding: 22px; }
+  .final-copy h2 { font-size: 32px; }
+  .final-in { justify-content: center; text-align: center; }
+  .final-in .lp-btn { width: 100%; }
+  .field-row { grid-template-columns: 1fr; }
+  .foot-contact { padding: 20px; }
+}

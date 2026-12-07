@@ -1,0 +1,159 @@
+<div class="legal-page">
+  <div class="legal-card card">
+    <button type="button" class="back-link" (click)="goBack()">
+      <span class="material-icons">arrow_back</span> Voltar
+    </button>
+
+    <h1>Política de Privacidade</h1>
+    <p class="doc-meta">Versão {{ version }} · Atualizado em {{ updatedAt }}</p>
+
+    <div class="legal-body">
+      <p class="intro">
+        Esta Política de Privacidade descreve como a <b>Sapiamente</b> coleta, usa, armazena e
+        protege os dados pessoais dos usuários da nossa plataforma de simulados e estudos, disponível
+        na web e no aplicativo Android. Levamos sua privacidade a sério e seguimos a
+        <b>Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018)</b>.
+      </p>
+
+      <h2>1. Quem é o controlador dos dados</h2>
+      <p>
+        O controlador dos dados é a <b>PrimalDevs</b>, responsável pela marca
+        <b>Sapiamente</b>, com sede em <b>Florianópolis/SC</b>. Para qualquer assunto relacionado a
+        privacidade e proteção de dados, use os canais da seção <a routerLink="/exclusao-conta">Seus
+        direitos e contato</a> ao final deste documento.
+      </p>
+
+      <h2>2. Dados que coletamos</h2>
+      <p>Coletamos apenas o necessário para o funcionamento da plataforma:</p>
+      <table>
+        <thead>
+          <tr><th>Tipo de dado</th><th>Exemplos</th><th>Finalidade</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dados de cadastro</td>
+            <td>Nome e endereço de e-mail</td>
+            <td>Criar e gerenciar sua conta; comunicações e confirmação de e-mail</td>
+          </tr>
+          <tr>
+            <td>Credenciais</td>
+            <td>Senha (armazenada apenas como <i>hash</i>, nunca em texto)</td>
+            <td>Autenticação e segurança da conta</td>
+          </tr>
+          <tr>
+            <td>Atividade no app</td>
+            <td>Respostas, simulados, tentativas, pontuação, XP, ofensiva e progresso</td>
+            <td>Funcionalidade do produto e análise de desempenho do próprio usuário</td>
+          </tr>
+          <tr>
+            <td>Medição de uso (só com seu consentimento)</td>
+            <td>Telas visitadas, avisos de limite do plano gratuito exibidos, visita à página de planos,
+              ida ao pagamento, saída do simulado antes de finalizar e abertura do aplicativo, com um
+              identificador aleatório do navegador ou do aplicativo, o tipo de dispositivo (aplicativo,
+              celular ou computador) e o país aproximado de acesso</td>
+            <td>Entender onde os alunos encontram dificuldade e melhorar o produto. Coletado apenas se você
+              aceitar: no site, os cookies de medição no aviso de cookies; no aplicativo, a medição de uso no
+              aviso da tela inicial (e pode desligar em Perfil → Configurações). Não usamos para publicidade</td>
+          </tr>
+          <tr>
+            <td>Registros técnicos</td>
+            <td>Registros de acesso ao servidor (ação realizada, data e hora, conta e país aproximado de
+              acesso, guardados por tempo limitado; no login, também o endereço IP, para a segurança da conta) e
+              registros de erro/falha (quando o monitoramento está ativo)</td>
+            <td>Segurança, prevenção de fraude e abuso, diagnóstico de estabilidade e correção de bugs</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <b>Não coletamos</b> localização precisa (apenas o país aproximado de acesso, estimado pelo endereço de rede), contatos, fotos, arquivos do dispositivo nem
+        identificador de publicidade. O login com Google, quando usado, nos fornece apenas nome e
+        e-mail da conta escolhida.
+      </p>
+
+      <h2>3. Como usamos os dados</h2>
+      <ul>
+        <li>Fornecer, manter e melhorar os simulados, a correção e o acompanhamento de desempenho;</li>
+        <li>Autenticar o acesso e proteger a conta contra uso indevido;</li>
+        <li>Enviar comunicações essenciais (confirmação de e-mail, recuperação de senha, avisos);</li>
+        <li>Processar assinaturas e compras, quando aplicável;</li>
+        <li>Analisar o uso de forma agregada para evoluir o produto (a medição de navegação só com o seu consentimento,
+          nos cookies de medição do site ou na medição de uso do aplicativo; você pode recusar sem perder nenhuma função).</li>
+      </ul>
+
+      <h2>4. Compartilhamento e provedores</h2>
+      <p>
+        <b>Não vendemos</b> seus dados e <b>não os compartilhamos</b> para publicidade de terceiros.
+        Utilizamos provedores (operadores) que processam dados estritamente para operar o serviço:
+      </p>
+      <ul>
+        <li><b>Cloudflare</b> — hospedagem do site, CDN e entrega de imagens;</li>
+        <li><b>Hostinger</b> — servidor onde roda o backend da aplicação;</li>
+        <li><b>Neon</b> — banco de dados PostgreSQL;</li>
+        <li><b>Brevo</b> — envio de e-mails transacionais;</li>
+        <li><b>Asaas</b> — processamento de pagamentos de assinaturas;</li>
+        <li><b>Google</b> — login com conta Google (opcional) e, no plano gratuito da web, anúncios via Google AdSense;</li>
+        <li><b>Sentry</b> — monitoramento de erros (registros técnicos), quando ativo.</li>
+      </ul>
+
+      <h2>5. Anúncios</h2>
+      <p>
+        No <b>plano gratuito da versão web</b> podemos exibir anúncios (Google AdSense) em áreas que
+        não atrapalham o estudo — nunca durante o cronômetro do simulado nem dentro das questões. O
+        <b>aplicativo Android</b>, nesta versão, é gratuito e <b>não exibe anúncios</b>.
+      </p>
+
+      <h2>6. Segurança</h2>
+      <p>
+        Os dados trafegam <b>criptografados em trânsito (HTTPS/TLS)</b>. Senhas são guardadas apenas
+        como <i>hash</i>. Adotamos controles de acesso, rate limiting e boas práticas de segurança
+        para proteger as informações.
+      </p>
+
+      <h2>7. Retenção</h2>
+      <p>
+        Mantemos seus dados enquanto sua conta existir. Os registros de medição de uso são apagados
+        automaticamente após <b>12 meses</b>. Ao solicitar a exclusão, os dados pessoais e o
+        histórico associado são removidos em até <b>30 dias</b>, salvo obrigações legais de guarda
+        (por exemplo, registros fiscais de pagamentos), que podem exigir retenção por prazo definido em lei.
+      </p>
+
+      <h2>8. Seus direitos (LGPD)</h2>
+      <p>Você pode, a qualquer momento, solicitar:</p>
+      <ul>
+        <li>confirmação da existência de tratamento e acesso aos seus dados;</li>
+        <li>correção de dados incompletos ou desatualizados;</li>
+        <li><b>exclusão</b> da conta e dos dados pessoais;</li>
+        <li>portabilidade e informações sobre com quem os dados são compartilhados.</li>
+      </ul>
+      <p>
+        A exclusão de conta pode ser feita diretamente pelo app/site ou por um canal público, sem
+        precisar instalar o aplicativo — veja a página
+        <a routerLink="/exclusao-conta">Exclusão de conta</a>.
+      </p>
+
+      <h2>9. Crianças e adolescentes</h2>
+      <p>
+        A plataforma é destinada a estudantes; menores de idade devem usar o serviço com consentimento
+        e supervisão dos responsáveis legais. Não coletamos intencionalmente dados de crianças abaixo
+        da idade mínima aplicável sem esse consentimento.
+      </p>
+
+      <h2>10. Alterações nesta política</h2>
+      <p>
+        Podemos atualizar esta Política periodicamente. Mudanças relevantes serão comunicadas na
+        plataforma, com atualização da data no topo deste documento.
+      </p>
+
+      <h2>11. Contato</h2>
+      <p>
+        Dúvidas ou solicitações sobre privacidade podem ser enviadas pelo
+        <a routerLink="/fale-conosco">Fale Conosco</a>. Consulte também os
+        <a routerLink="/termos">Termos de Uso</a>.
+      </p>
+
+      <p class="disclaimer">
+        Este documento é um resumo claro do nosso tratamento de dados e não substitui os Termos de Uso.
+      </p>
+    </div>
+  </div>
+</div>

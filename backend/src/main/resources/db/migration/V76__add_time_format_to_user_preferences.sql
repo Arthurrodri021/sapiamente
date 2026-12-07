@@ -1,0 +1,2 @@
+ALTER TABLE user_preferences
+    ADD COLUMN time_format VARCHAR(20) NOT NULL DEFAULT 'MINUTES';

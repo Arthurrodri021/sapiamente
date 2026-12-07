@@ -1,0 +1,152 @@
+<section class="trail-sec" aria-labelledby="lp-trail-title">
+  <div class="container">
+    <header class="head">
+      <h2 id="lp-trail-title">Seu caminho na Sapiamente</h2>
+      <p>Toque em uma fase para ver como cada parte funciona.</p>
+    </header>
+
+    <div class="grid">
+      <!-- MAPA -->
+      <div class="map" role="group" aria-label="Fases da trilha">
+        @for (p of phases; track $index; let i = $index; let last = $last) {
+          <div class="row" [style.--off]="offsets[i]">
+            <div class="node-wrap" [class.label-left]="offsets[i] > 0">
+              <button type="button" class="node" [attr.data-state]="nodeState(i)"
+                      [attr.aria-label]="'Fase ' + (i + 1) + ': ' + p.short"
+                      [attr.aria-current]="selected() === i ? 'step' : null"
+                      (click)="select(i)">
+                @if (nodeState(i) === 'current') { <span class="ring" aria-hidden="true"></span> }
+                <span class="material-icons" aria-hidden="true">{{ nodeState(i) === 'done' ? 'check' : p.icon }}</span>
+              </button>
+              <span class="label" [attr.data-state]="nodeState(i)" aria-hidden="true">
+                <small>Fase {{ i + 1 }}</small>
+                <b>{{ p.short }}</b>
+              </span>
+            </div>
+          </div>
+          @if (!last) {
+            <div class="conn" aria-hidden="true">
+              @for (d of dotOffsets(i); track $index) {
+                <span class="dot" [class.on]="i < selected()" [style.--off]="d"></span>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <!-- PAINEL -->
+      <div class="panel lp-card">
+        @for (p of [phase()]; track selected()) {
+          <div class="panel-in">
+            <div class="p-top">
+              <app-animated-emoji [code]="p.emoji" [size]="64" />
+              <div>
+                <span class="lp-eyebrow">Fase {{ selected() + 1 }} de {{ phases.length }}</span>
+                <h3>{{ p.title }}</h3>
+              </div>
+            </div>
+            <p class="p-text">{{ p.text }}</p>
+
+            <div class="visual">
+              @switch (selected()) {
+                @case (0) {
+                  <div class="chips">
+                    <span class="chip on">Matemática</span>
+                    <span class="chip">Linguagens</span>
+                    <span class="chip">Humanas</span>
+                    <span class="chip">Natureza</span>
+                    <span class="chip">Por banca</span>
+                  </div>
+                }
+                @case (1) {
+                  <div class="timer">
+                    <span class="clock">02:14:37</span>
+                    <span class="t-q">Questão 47 de 90</span>
+                    <span class="bar"><span class="fill" style="width:52%"></span></span>
+                  </div>
+                }
+                @case (2) {
+                  <div class="score">
+                    <small>Nota TRI no ENEM (exemplo)</small>
+                    <b>728,4</b>
+                    <div class="areas">
+                      @for (a of enemAreas; track a.name) {
+                        <div class="area"><span>{{ a.name }}</span><b>{{ a.score }}</b></div>
+                      }
+                    </div>
+                  </div>
+                }
+                @case (3) {
+                  <div class="cal">
+                    @for (c of calendar; track c.day) {
+                      <div class="cal-day" [attr.data-state]="c.state">
+                        <span class="cd-name">{{ c.state === 'today' ? 'Hoje' : c.day }}</span>
+                        <span class="cd-ic">
+                          @switch (c.state) {
+                            @case ('done') { <span class="material-icons" aria-hidden="true">check</span> }
+                            @case ('today') { <app-animated-emoji code="1fa99" [size]="30" /> }
+                            @case ('chest') { <app-animated-emoji code="1f381" [size]="30" /> }
+                            @default { <span class="material-icons" aria-hidden="true">lock</span> }
+                          }
+                        </span>
+                        <span class="cd-prize">{{ c.prize }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+                @case (4) {
+                  <div class="profile">
+                    <div class="pf-main">
+                      <img class="pf-avatar" [src]="'assets/avatars/' + avatar() + '.svg'" alt="" width="72" height="72" />
+                      <div class="pf-level">
+                        <b>Nível 3 · Ouro</b>
+                        <span class="bar"><span class="fill" style="width:60%"></span></span>
+                        <small>Rumo a Platina</small>
+                      </div>
+                    </div>
+                    <div class="pf-pick" role="group" aria-label="Escolha um ícone (exemplo)">
+                      @for (a of avatars; track a) {
+                        <button type="button" class="pf-opt" [class.on]="avatar() === a"
+                                [attr.aria-pressed]="avatar() === a" [attr.aria-label]="'Ícone ' + a"
+                                (click)="avatar.set(a)">
+                          <img [src]="'assets/avatars/' + a + '.svg'" alt="" width="40" height="40" />
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+                @case (5) {
+                  <ol class="rank" aria-label="Ranking da semana (exemplo)">
+                    @for (r of ranking; track r.pos) {
+                      <li class="rk" [class.me]="r.me">
+                        <span class="rk-pos">{{ r.pos }}º</span>
+                        <span class="rk-av" aria-hidden="true">{{ r.name.charAt(0) }}</span>
+                        <span class="rk-name">{{ r.name }}</span>
+                        <span class="rk-pts">{{ r.pts }} XP</span>
+                      </li>
+                    }
+                  </ol>
+                }
+              }
+            </div>
+
+            <div class="p-actions">
+              @if (selected() > 0) {
+                <button type="button" class="back" (click)="prev()">
+                  <span class="material-icons" aria-hidden="true">west</span> Fase anterior
+                </button>
+              } @else {
+                <span></span>
+              }
+              @if (isLast()) {
+                <a class="lp-btn lp-btn--neon" routerLink="/auth/register">Criar conta grátis</a>
+              } @else {
+                <button type="button" class="lp-btn lp-btn--neon" (click)="next()">Próxima fase</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

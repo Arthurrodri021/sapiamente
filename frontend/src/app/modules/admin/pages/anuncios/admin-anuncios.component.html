@@ -1,0 +1,82 @@
+<!-- ── Anúncios (liga/desliga geral + formatos por plataforma) ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">campaign</span>Anúncios</h3>
+  <p class="adm-card-sub">Só o plano gratuito vê anúncios — Premium nunca. O botão geral desliga tudo (web e app) na hora.</p>
+
+  @if (!adsLoaded()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else {
+    <div class="adm-ads-master" [class.on]="adsOn()">
+      <div>
+        <b>{{ adsOn() ? 'Anúncios ligados' : 'Anúncios desligados' }}</b>
+        <span>{{ adsOn() ? 'Os formatos abaixo valem conforme cada opção.' : 'Nenhum anúncio aparece na web nem no app.' }}</span>
+      </div>
+      <label class="adm-switch">
+        <input type="checkbox" [checked]="adsOn()" [disabled]="savingMaster()"
+               (change)="toggleAds($any($event.target).checked)" />
+        <span class="adm-switch-track"></span>
+      </label>
+    </div>
+
+    <div class="adm-ads-groups" [class.off]="!adsOn()">
+      @for (g of adsGroups; track g.platformKey) {
+        <div class="adm-ads-group">
+          <div class="adm-ads-group-head">
+            <span><span class="material-icons">{{ g.icon }}</span>{{ g.title }}</span>
+            <label class="adm-switch">
+              <input type="checkbox" [checked]="isTrue(g.platformKey)"
+                     (change)="setBool(g.platformKey, $any($event.target).checked)" />
+              <span class="adm-switch-track"></span>
+            </label>
+          </div>
+          @for (o of g.switches; track o.key) {
+            <div class="adm-ads-row">
+              <span>{{ o.label }}</span>
+              <label class="adm-switch">
+                <input type="checkbox" [checked]="isTrue(o.key)"
+                       (change)="setBool(o.key, $any($event.target).checked)" />
+                <span class="adm-switch-track"></span>
+              </label>
+            </div>
+          }
+          @for (n of g.numbers; track n.key) {
+            <div class="adm-ads-row">
+              <span>{{ n.label }}</span>
+              <input class="adm-input adm-ads-num" type="number" min="0"
+                     [ngModel]="draft()[n.key]" (ngModelChange)="setValue(n.key, $event)" />
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Blocos do AdMob (app): trocar aqui vale na próxima abertura do app, sem nova versão. -->
+    <div class="adm-ads-group" style="margin-top: 16px;">
+      <div class="adm-ads-group-head">
+        <span><span class="material-icons">view_quilt</span>Blocos do AdMob (app)</span>
+      </div>
+      <p style="font-size: 12.5px; color: var(--text-mid); margin: 4px 0 10px;">
+        Cole o ID do bloco (ca-app-pub-…/…) de cada ponto. O formato do bloco no AdMob precisa ser o indicado,
+        senão o anúncio não carrega. Mudanças valem na próxima vez que o aluno abrir o app.
+        App ID: <code>{{ admobAppId }}</code> — fixo no app; trocar exige publicar nova versão.
+      </p>
+      @for (u of admobUnits; track u.key) {
+        <div class="adm-field" style="margin-bottom: 12px;">
+          <label>{{ u.label }} <span style="color: var(--text-dim); font-weight: 500;">· {{ u.format }} · {{ u.where }}</span></label>
+          <input class="adm-input" type="text" spellcheck="false" placeholder="ca-app-pub-0000000000000000/0000000000"
+                 [style.border-color]="unitValid(u.key) ? null : 'var(--coral)'"
+                 [ngModel]="draft()[u.key]" (ngModelChange)="setValue(u.key, $event)" />
+          @if (!unitValid(u.key)) {
+            <span style="font-size: 11.5px; color: var(--coral-deep);">Formato inválido — use ca-app-pub-0000000000000000/0000000000 (não o App ID com "~").</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+      <button class="adm-btn primary" [disabled]="saving() || !dirty()" (click)="saveSettings()">
+        <span class="material-icons">save</span> {{ saving() ? 'Salvando…' : 'Salvar alterações' }}
+      </button>
+    </div>
+  }
+</div>

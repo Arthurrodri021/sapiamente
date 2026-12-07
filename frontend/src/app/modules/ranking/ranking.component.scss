@@ -1,0 +1,69 @@
+.rk-wrap { max-width: 620px; margin: 0 auto; }
+
+.rk-head {
+  text-align: center;
+  margin-bottom: 18px;
+
+  h1 { font-family: var(--display); font-size: 26px; color: var(--text); margin: 0 0 4px; }
+  p { color: var(--text-mid); font-size: 14px; margin: 0; }
+}
+
+.rk-pills { justify-content: center; margin-bottom: 16px; }
+
+.rk-card { padding: 10px 12px; }
+
+.rk-list { display: flex; flex-direction: column; }
+
+.rk-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 10px;
+  border-radius: var(--r-sm);
+
+  & + .rk-row { border-top: 1px solid var(--line-2); }
+
+  .rk-rank {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text-dim);
+    text-align: center;
+
+    &.top3 { color: var(--gold, #d39a3a); }
+  }
+  .rk-name { font-weight: 700; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk-you { color: var(--teal-deep); font-weight: 800; }
+  .rk-score {
+    font-family: var(--display);
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    small { font-family: var(--font); font-weight: 600; font-size: 11px; color: var(--text-dim); }
+  }
+
+  &.me {
+    background: var(--teal-soft);
+    box-shadow: inset 0 0 0 1px var(--teal);
+    border-top-color: transparent;
+  }
+}
+
+.rk-sep {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin: 8px 0 4px;
+}
+
+.rk-empty {
+  text-align: center;
+  color: var(--text-mid);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 40px 16px;
+}

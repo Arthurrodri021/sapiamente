@@ -1,0 +1,39 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: ${DATASOURCE_URL:jdbc:h2:mem:devdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DATASOURCE_USERNAME:sa}
+    password: ${DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 9
+
+platform:
+  jwt:
+    # Prefira definir JWT_SECRET no .env; o valor abaixo é só um fallback de desenvolvimento.
+    secret: ${JWT_SECRET:ZGV2LXNlY3JldC1rZXktcGxlYXNlLXJlcGxhY2UtaW4tcHJvZHVjdGlvbi1lbnZpcm9ubWVudA==}
+  cors:
+    allowed-origins:
+      - http://localhost:4200
+      - http://localhost:3000
+
+logging:
+  level:
+    com.platform: DEBUG
+    org.springframework.security: INFO
+    org.flywaydb: INFO

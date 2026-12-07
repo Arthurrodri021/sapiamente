@@ -1,0 +1,82 @@
+@if (visible()) {
+  <div class="exc-backdrop" (click)="close()">
+    <div class="exc-card" role="dialog" aria-modal="true" aria-labelledby="exc-title" (click)="$event.stopPropagation()">
+      <button type="button" class="exc-close" (click)="close()" aria-label="Fechar">✕</button>
+
+      @if (mode() === 'countdown') {
+        <span class="exc-kick">📅 Contagem regressiva</span>
+        <h2 id="exc-title">{{ mine().length === 1 ? 'Sua prova' : 'Suas provas' }}</h2>
+
+        <div class="exc-list">
+          @for (e of mine(); track e.id; let i = $index) {
+            <div class="exc-item" [class.today]="e.daysUntil === 0" [style.--i]="i">
+              <div class="exc-days">
+                @if (e.daysUntil === 0) {
+                  <b>Hoje</b>
+                } @else {
+                  <b>{{ e.daysUntil }}</b><span>dia{{ e.daysUntil === 1 ? '' : 's' }}</span>
+                }
+              </div>
+              <div class="exc-info">
+                <span class="exc-name">{{ e.name }}</span>
+                <span class="exc-date">{{ formatDate(e.date) }}</span>
+                @if (e.details) { <span class="exc-details">{{ e.details }}</span> }
+              </div>
+            </div>
+          }
+        </div>
+
+        <p class="exc-msg">
+          @if (mine()[0]?.daysUntil === 0) {
+            É hoje! Respira fundo, confia no que você estudou. Boa prova! 🍀
+          } @else {
+            Cada dia de estudo conta. Bora praticar hoje?
+          }
+        </p>
+
+        @if (canOfferPush()) {
+          <div class="exc-push">
+            <span>🔔 Quer ser avisado quando a prova estiver chegando?</span>
+            <button type="button" class="exc-push-btn" (click)="enablePush()" [disabled]="push.busy()">
+              {{ push.busy() ? 'Ativando…' : 'Ativar avisos' }}
+            </button>
+          </div>
+        }
+
+        <div class="exc-actions">
+          <button type="button" class="exc-btn ghost" (click)="edit()">Editar minhas provas</button>
+          <button type="button" class="exc-btn" (click)="study()">Bora estudar ▸</button>
+        </div>
+
+      } @else {
+        <span class="exc-kick">📅 Datas das provas</span>
+        <h2 id="exc-title">Quais provas você vai prestar?</h2>
+        <p class="exc-sub">Marque as suas e a gente faz a contagem regressiva com você.</p>
+
+        @if (events().length === 0) {
+          <p class="exc-empty">Nenhuma prova cadastrada por enquanto.</p>
+        } @else {
+          <div class="exc-choose">
+            @for (e of events(); track e.id) {
+              <label class="exc-option" [class.on]="picked().has(e.id)">
+                <input type="checkbox" [checked]="picked().has(e.id)" (change)="toggle(e)" />
+                <span class="exc-check" aria-hidden="true">✓</span>
+                <span class="exc-info">
+                  <span class="exc-name">{{ e.name }}</span>
+                  <span class="exc-date">{{ formatDate(e.date) }} · em {{ e.daysUntil }} dia{{ e.daysUntil === 1 ? '' : 's' }}</span>
+                </span>
+              </label>
+            }
+          </div>
+        }
+
+        <div class="exc-actions">
+          <button type="button" class="exc-btn ghost" (click)="close()">Agora não</button>
+          <button type="button" class="exc-btn" (click)="save()" [disabled]="saving()">
+            {{ saving() ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

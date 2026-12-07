@@ -1,0 +1,161 @@
+<!-- ── Cabeçalho da revisão: palco escuro ──────────────────────────────────── -->
+<div class="rev-stage">
+  <div class="rvs-info">
+    <div class="rvs-kicker">Gabarito</div>
+    <div class="rvs-title">Revisão · {{ examTitle() }}</div>
+  </div>
+  <span class="rvs-badge">Somente leitura</span>
+</div>
+
+<div class="rev-grid">
+
+  <!-- ── Esquerda: questão somente leitura ──────────────────────────────── -->
+  <section class="rev-q">
+    @if (!loading() && currentQuestion(); as q) {
+
+      <div class="rvq-head">
+        <div class="rvq-num">
+          Questão <span class="display-num">{{ currentNumber() }}</span><em>/{{ totalQuestions() }}</em>
+        </div>
+        @if (q.subject) {
+          <span class="rvq-subject">{{ q.subject }}</span>
+        }
+      </div>
+
+      <!-- Veredito -->
+      @if (verdict(); as v) {
+        <div [class]="'rvq-verdict ' + v.type">{{ v.text }}</div>
+      }
+
+      <!-- Enunciado -->
+      <div class="rvq-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+
+      <!-- Alternativas (somente leitura) -->
+      <div class="rvq-opts">
+        @for (opt of q.options; track opt.id) {
+          <div [class]="optClass(opt.id)">
+            <span class="ro-key display-num">{{ opt.label || ('ABCDE'[opt.position]) }}</span>
+            <span class="ro-text" [innerHTML]="opt.text | formatText"></span>
+            @if (otag(opt.id); as tag) {
+              <span [class]="'ro-tag ' + (tag.type === 'ok' ? 'ok' : 'no')">{{ tag.text }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Comentários: alternativa correta (sempre) + alternativa errada marcada (se errou) -->
+      @if (reviewComments().length) {
+        <div class="rvq-comments">
+          @for (c of reviewComments(); track c.label + c.type) {
+            <div [class]="'rvq-comment ' + c.type">
+              <span class="rvc-key">{{ c.label }}</span>
+              <span class="rvc-text fmt-body" [innerHTML]="c.text | formatText"></span>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Navegação -->
+      <div class="rvq-nav">
+        <button class="rvn-soft" [disabled]="!hasPrev()" (click)="prev()">‹ Anterior</button>
+        <button class="rvn-teal" [disabled]="!hasNext()" (click)="next()">Próxima ›</button>
+      </div>
+
+    } @else if (loading()) {
+      <app-mascot-loader label="Carregando revisão…" />
+    }
+  </section>
+
+  <!-- ── Direita: resumo + filtro + grade ───────────────────────────────── -->
+  <aside class="rev-side">
+
+    <!-- Resumo em tiles bento -->
+    <div class="rvt-grid">
+      <div class="rvt">
+        <span class="rvt-val display-num">{{ summary.pct.toFixed(1) }}%</span>
+        <span class="rvt-lbl">Aproveitamento</span>
+      </div>
+      <div class="rvt ok">
+        <span class="rvt-val display-num">{{ summary.correct }}</span>
+        <span class="rvt-lbl">Acertos</span>
+      </div>
+      <div class="rvt no">
+        <span class="rvt-val display-num">{{ summary.wrong }}</span>
+        <span class="rvt-lbl">Erros</span>
+      </div>
+    </div>
+
+    <!-- Filtro em pílula -->
+    <div class="rev-pills" role="tablist" aria-label="Filtrar questões">
+      <button class="rp" role="tab"
+              [class.active]="filter() === 'todas'"
+              [attr.aria-selected]="filter() === 'todas'"
+              (click)="setFilter('todas')">Todas</button>
+      <button class="rp" role="tab"
+              [class.active]="filter() === 'erros'"
+              [attr.aria-selected]="filter() === 'erros'"
+              (click)="setFilter('erros')">Só erros</button>
+      <button class="rp" role="tab"
+              [class.active]="filter() === 'acertos'"
+              [attr.aria-selected]="filter() === 'acertos'"
+              (click)="setFilter('acertos')">Só acertos</button>
+    </div>
+
+    <!-- Legenda -->
+    <div class="rvg-legend">
+      <span><i class="lg-ok"></i> Acertou</span>
+      <span><i class="lg-no"></i> Errou</span>
+      <span><i class="lg-blank"></i> Em branco</span>
+    </div>
+
+    <!-- Grade -->
+    <div class="rvg-grid">
+      @for (n of questionNumbers; track n) {
+        <button [class]="gcellClass(n)" (click)="goTo(n)">
+          <span class="display-num">{{ n }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- ── Sua nota (card separado, abaixo da grade) ── -->
+    @if (result(); as res) {
+      <div class="rev-score">
+        <div class="rvsc-title">Sua nota</div>
+
+        @if (res.locked) {
+          <p class="rvsc-note">Sua nota deste simulado está disponível para assinantes Premium.</p>
+          <button type="button" class="res-unlock" (click)="goToPlanos()"><app-lottie-icon class="lottie-inline" src="assets/lottie/lock.json" [size]="20" /> Assine Premium para ver sua nota completa</button>
+        } @else if (triResult?.applied) {
+          <div class="rvsc-tri">
+            @for (a of triResult!.areas; track a.area) {
+              <div class="rvsc-area" [class.est]="a.source !== 'CALIBRATED' || !a.equalized">
+                <div class="rvsc-area-top">
+                  <span class="rvsc-area-name">{{ areaLabel(a.area) }}</span>
+                  <span class="rvsc-area-src">{{ sourceLabel(a.source) }}{{ a.equalized ? ' · escala INEP' : '' }}</span>
+                </div>
+                <div class="rvsc-area-score display-num">{{ a.score | number:'1.1-1' }}</div>
+              </div>
+            }
+          </div>
+          <p class="rvsc-note">Nota estimada por TRI (proficiência θ por EAP). Não é a nota oficial do INEP.</p>
+        } @else if (isEnem && res.score.estimatedScoreMin != null) {
+          <div class="rvsc-enem">
+            <span class="rvsc-enem-val display-num">{{ res.score.estimatedScoreMin }}–{{ res.score.estimatedScoreMax }}</span>
+            <span class="rvsc-enem-unit">/1000</span>
+          </div>
+          <p class="rvsc-note">Estimativa ENEM pelo padrão de acertos por dificuldade. Não é a nota oficial.</p>
+        } @else {
+          <div class="rvsc-simple">
+            <span class="rvsc-simple-val display-num">{{ res.score.percentage | number:'1.1-1' }}%</span>
+            <span class="rvsc-simple-sub">{{ res.score.correctAnswers }} de {{ res.score.totalQuestions }} corretas</span>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Ações -->
+    <button class="rvn-soft block" (click)="goBack()">Voltar aos simulados</button>
+    <button class="rvn-coral block" (click)="setFilter('erros')">Revisar só os erros</button>
+
+  </aside>
+</div>

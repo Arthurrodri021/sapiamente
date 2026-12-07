@@ -1,0 +1,95 @@
+<div class="rv-page">
+  <div class="rv-head">
+    <button type="button" class="rv-close" (click)="back()" aria-label="Sair da revisão">✕</button>
+    <div class="rv-head-txt">
+      <h1>Revisar meus erros 🧠</h1>
+      <p class="rv-sub">As questões que você errou voltam aqui até você fixar de vez.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card rv-msg">Carregando suas questões…</div>
+  } @else if (batchDone()) {
+    @if (reviewed() > 0) {
+      <div class="card rv-summary">
+        <div class="rv-sum-emoji">🧠</div>
+        <h2>Revisão concluída!</h2>
+        <p class="rv-sum-line">
+          {{ reviewed() }} revisada{{ reviewed() === 1 ? '' : 's' }} ·
+          {{ correctCount() }} acerto{{ correctCount() === 1 ? '' : 's' }} ·
+          {{ masteredCount() }} dominada{{ masteredCount() === 1 ? '' : 's' }} 🎉
+        </p>
+        <div class="rv-sum-actions">
+          <button type="button" class="btn-lime" (click)="more()">Revisar mais</button>
+          <a class="btn-soft" routerLink="/dashboard">Voltar ao início</a>
+        </div>
+      </div>
+    } @else {
+      <div class="card rv-summary">
+        <div class="rv-sum-emoji">🎉</div>
+        <h2>Nada para revisar agora!</h2>
+        <p class="rv-sum-line">
+          Você está em dia. Erre algumas questões (ou espere as próximas vencerem) e elas voltam aqui.
+        </p>
+        <a class="btn-lime" routerLink="/dashboard">Voltar ao início</a>
+      </div>
+    }
+  } @else if (current(); as q) {
+    <div class="card rv-q">
+      <div class="rv-q-head">
+        <span class="rv-q-sub">{{ q.subject }}</span>
+        <div class="rv-meta">
+          @if (q.origin) { <span class="rv-origin">📄 {{ q.origin }}</span> }
+          <span class="diff-pill" [class.easy]="q.difficulty === 'EASY'"
+                [class.med]="q.difficulty === 'MEDIUM'" [class.hard]="q.difficulty === 'HARD'">
+            {{ diffLabel[q.difficulty] ?? q.difficulty }}
+          </span>
+        </div>
+      </div>
+
+      <div class="rv-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+
+      <div class="rv-opts">
+        @for (o of q.options; track o.id) {
+          <button type="button" [class]="optClass(o.id)" (click)="pick(o.id)" [disabled]="!!result()">
+            <span class="rv-key display-num">{{ o.label }}</span>
+            <span class="rv-text fmt-body" [innerHTML]="o.text | formatText"></span>
+            @if (result()) {
+              @if (revealCorrect(o.id)) { <span class="rv-tag ok">Correta</span> }
+              @else if (revealSelectedWrong(o.id)) { <span class="rv-tag no">Sua resposta</span> }
+            }
+          </button>
+        }
+      </div>
+
+      @if (result(); as r) {
+        <div class="rv-feedback" [class.ok]="r.correct" [class.no]="!r.correct">
+          @if (r.correct) {
+            <b>Acertou!</b>
+            @if (r.mastered) { Questão dominada — sai da revisão. 🎉 }
+            @else { Ela volta pra você mais pra frente pra fixar. }
+          } @else {
+            <b>Ainda não.</b> Sem problema — ela volta pra revisão até você acertar.
+          }
+        </div>
+
+        @if (comments().length) {
+          <div class="rv-comments">
+            @for (c of comments(); track c.label + c.type) {
+              <div class="rv-comment {{ c.type }}">
+                <span class="rv-ckey">{{ c.label }}</span>
+                <span class="rv-ctext fmt-body" [innerHTML]="c.text | formatText"></span>
+              </div>
+            }
+          </div>
+        }
+
+        <button type="button" class="btn-lime rv-next" (click)="next()">Próxima ▸</button>
+      } @else {
+        <button type="button" class="btn-lime rv-submit" [disabled]="!canSubmit()" (click)="submit()">
+          {{ submitting() ? 'Verificando…' : 'Responder' }}
+        </button>
+      }
+    </div>
+  }
+</div>

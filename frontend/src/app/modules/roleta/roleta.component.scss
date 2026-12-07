@@ -1,0 +1,363 @@
+// Mesmo padrão de posicionamento do Início/Simulados: o container vem do
+// .page-content do layout (1180px) — sem largura/padding próprios aqui.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Aviso de level-up no resumo (antes do redirecionamento ao Início)
+.sh-levelup {
+  display: inline-block;
+  margin: 10px auto 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--lime);
+  font-size: 13.5px;
+  font-weight: 800;
+  animation: levelup-pulse 1.2s ease-in-out infinite;
+}
+@keyframes levelup-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+.intro-sub {
+  color: var(--text-mid);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.heart-break-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+
+// ── Modal de compra de corações ──────────────────────────────────────────────
+.hearts-buy {
+  max-width: 460px;
+
+  .hb-anim { display: block; margin: -6px auto 4px; line-height: 0; }
+
+  .hb-balance {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface-2, #f3f6f8); border: 1px solid var(--line-2, #cdd7dd);
+    border-radius: 999px; padding: 7px 14px; margin: 2px auto 18px;
+    font-size: 13.5px; font-weight: 700; color: var(--text-mid, #555);
+    b { color: var(--text); }
+  }
+
+  .hb-offers {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+  }
+
+  .hb-offer {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: var(--surface); border: 1.5px solid var(--line);
+    border-radius: var(--r-md, 16px); padding: 16px 12px 14px;
+    cursor: pointer; transition: border-color .15s, transform .12s, box-shadow .15s;
+
+    &:hover:not(:disabled) { border-color: var(--teal, #12b5a3); transform: translateY(-2px); box-shadow: var(--sh-card, 0 6px 18px rgba(0,0,0,.08)); }
+    &:disabled { opacity: .5; cursor: not-allowed; }
+
+    &.best { border-color: var(--gold, #e6a700); background: var(--gold-soft, #fff7e0); }
+
+    // Selecionada: anel teal + check visível (independe de ser o pacote)
+    &.selected {
+      border-color: var(--teal, #12b5a3);
+      box-shadow: 0 0 0 3px var(--teal-soft, rgba(18,181,163,.22));
+      .hbo-check { opacity: 1; transform: scale(1); }
+    }
+
+    .hbo-check {
+      position: absolute; top: 8px; left: 9px;
+      width: 18px; height: 18px; border-radius: 999px;
+      background: var(--teal, #12b5a3); color: #fff;
+      font-size: 11px; font-weight: 900; line-height: 18px; text-align: center;
+      opacity: 0; transform: scale(.6); transition: opacity .12s, transform .12s;
+    }
+
+    .hbo-hearts { font-size: 22px; line-height: 1; }
+    .hbo-qty { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .hbo-price {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 15px; color: var(--text);
+      app-lottie-icon { line-height: 0; }
+    }
+
+    .hbo-badge {
+      position: absolute; top: -9px; right: -7px;
+      background: linear-gradient(170deg, var(--coral, #ff6b5e), var(--coral-deep, #e2493c));
+      color: #fff; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; box-shadow: var(--sh-pop, 0 6px 16px rgba(0,0,0,.18));
+    }
+  }
+
+  .hb-error {
+    font-size: 13px; font-weight: 700; color: var(--coral-deep, #d23f31);
+    margin: 0 0 12px;
+  }
+
+  .hb-confirm { margin: 2px 0 12px; }
+
+  .hb-refill {
+    display: inline-block;
+    font-size: 13px; font-weight: 700; color: var(--coral-deep, #d23f31);
+    margin: -8px 0 16px;
+    b { font-variant-numeric: tabular-nums; }
+  }
+}
+
+// Contagem de recarga dos corações no card "Ofensiva diária" (tela de seleção)
+.daily-info .hearts-refill {
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--coral-deep, #d23f31);
+  b { font-variant-numeric: tabular-nums; }
+}
+
+.roleta-filters-locked {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; cursor: pointer;
+  background: var(--surface-2, #f3f6f8); border: 1px dashed var(--line-2, #cdd7dd);
+  border-radius: var(--r-md, 16px); padding: 12px 16px; margin: 8px 0 4px;
+  color: var(--text);
+
+  .rfl-ico { font-size: 18px; flex-shrink: 0; }
+  .rfl-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--text-mid, #555); }
+  .rfl-cta { flex-shrink: 0; font-weight: 800; font-size: 13px; color: var(--teal-deep, #0a7); }
+
+  &:hover { border-color: var(--teal, #12b5a3); }
+}
+
+/* Pílulas de Área (foco do perfil) */
+.roleta-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.area-pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text-mid);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+
+  &:hover { border-color: var(--teal); color: var(--text); }
+  // Selecionado (modo claro): fundo escuro + texto claro, igual ao item ativo do header.
+  &.sel {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    box-shadow: none;
+  }
+}
+
+// Selecionado (modo escuro): verde neon do sistema + texto preto, igual ao header.
+:host-context(html.dark) .area-pill.sel {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #04201d;
+  box-shadow: var(--sh-lime);
+}
+
+/* Selo de origem da questão (prova/ano) no palco */
+.rl-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #eaf5f2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ═══════════════════ GAMIFICAÇÃO DA TRILHA (Nível + Power-ups) ═══════════════════ */
+
+/* Corações da partida (Free) — fileira igual à do app */
+.rl-lives {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0 10px;
+
+  .life { transition: opacity .3s ease, transform .3s ease; }
+  .life.lost { opacity: .6; transform: scale(.9); }
+}
+
+/* HUD: Nível da Trilha + barra de progresso (no palco escuro) */
+.rl-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+.rl-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold), #c98a2e);
+  color: #2a1a05;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rl-level-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.rl-level-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--lime));
+  transition: width 0.4s ease;
+}
+.rl-level-need {
+  color: #cfe9e2;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Barra de power-ups disponíveis (antes de responder) */
+.rl-powerups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.rl-pu-label {
+  color: #9fdbcf;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rl-pu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(123, 224, 184, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #eaf5f2;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+
+  .material-icons { font-size: 18px; color: var(--lime); }
+  &:hover:not(:disabled) { transform: translateY(-1px); background: rgba(123, 224, 184, 0.18); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.rl-pu-qty { color: var(--lime); }
+
+/* Bloco de revelação do power-up "Responder a questão" */
+.rl-reveal {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  background: rgba(74, 222, 128, 0.12);
+  color: #eaf5f2;
+}
+.rl-reveal-head { font-weight: 800; margin-bottom: 6px; }
+.rl-reveal-comment { font-size: 14px; line-height: 1.5; color: #dff3ec; }
+
+/* Splash de level-up + power-up */
+.rl-levelup {
+  position: relative;
+  width: min(440px, 92vw);
+  padding: 28px 24px 22px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #0b3b3f, #06272a);
+  border: 1px solid rgba(123, 224, 184, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  color: #eaf5f2;
+  overflow: hidden;
+}
+.lu-confetti {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.lu-title {
+  position: relative;
+  font-family: var(--display, inherit);
+  font-size: 24px;
+  font-weight: 800;
+}
+.lu-sub {
+  position: relative;
+  color: var(--lime);
+  font-weight: 700;
+  margin-top: 2px;
+}
+.lu-powerup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+}
+.lu-pu-icon {
+  font-size: 40px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.lu-pu-name { font-weight: 800; font-size: 16px; }
+.lu-pu-qty { color: var(--lime); }
+.lu-pu-desc { font-size: 13px; color: #cfe9e2; margin: 2px 0 6px; }
+.lu-rarity {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.16);
+  color: #eaf5f2;
+
+  &[data-rarity='RARE'] { background: rgba(139, 92, 246, 0.3); color: #d6c8ff; }
+  &[data-rarity='EPIC'] { background: rgba(249, 181, 68, 0.3); color: #ffe6ad; }
+}
+.lu-doubled {
+  position: relative;
+  color: var(--gold);
+  font-weight: 800;
+  margin: 4px 0 8px;
+}
+.lu-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}

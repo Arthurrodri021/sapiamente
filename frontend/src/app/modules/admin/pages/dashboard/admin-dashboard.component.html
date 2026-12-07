@@ -1,0 +1,180 @@
+@if (loading()) {
+  <app-admin-spinner label="Aguarde" />
+} @else if (error() && !data()) {
+  <div class="adm-card adm-empty">
+    <span class="material-icons">error_outline</span>
+    <b>Erro ao carregar</b>
+    <span>Não foi possível buscar os dados do painel.</span>
+    <button class="adm-btn sm" (click)="load()">
+      <span class="material-icons">refresh</span> Tentar novamente
+    </button>
+  </div>
+} @else if (data(); as d) {
+
+  <!-- ══ 1. Faixa de status ══ -->
+  <div class="adm-status-band" [class.warn]="alerts().length > 0" role="status">
+    <span class="material-icons">{{ alerts().length > 0 ? 'warning' : 'check_circle' }}</span>
+    <span>
+      @if (alerts().length > 0) {
+        <b>{{ alerts().length }} {{ alerts().length === 1 ? 'alerta ativo' : 'alertas ativos' }}</b> · demais serviços operacionais
+      } @else {
+        <b>Todos os serviços operacionais</b>
+      }
+    </span>
+    @if (updatedAt(); as t) {
+      <span class="adm-status-time">atualizado {{ t | date:'HH:mm:ss' }}</span>
+    }
+    <div class="adm-status-services">
+      @for (svc of services(); track svc.label) {
+        <span class="adm-svc" [class.warn]="svc.state === 'warn'" [class.off]="svc.state === 'off'"
+              [title]="svc.state === 'off' ? 'Não configurado' : (svc.state === 'warn' ? 'Com alertas' : 'Operacional')">
+          <i></i>{{ svc.label }}
+        </span>
+      }
+      <button class="adm-btn sm ghost" (click)="load()" title="Atualizar">
+        <span class="material-icons">refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ 2. KPIs ══ -->
+  <div class="adm-kpi-grid">
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">swap_vert</span>Requisições</span>
+      <b>{{ d.system.totalRequests | number:'1.0-0' }}</b>
+      <small class="adm-kpi-foot">desde o boot</small>
+    </div>
+    <div class="adm-kpi" [class.alert]="d.system.errorRatePct > errorThresholdPct">
+      <span class="adm-kpi-label"><span class="material-icons">error</span>Taxa de erro</span>
+      <b>{{ d.system.errorRatePct | number:'1.2-2' }}<small>%</small></b>
+      <small class="adm-kpi-foot">{{ d.system.errorRequests | number:'1.0-0' }} erros (4xx/5xx)</small>
+      @if (d.system.errorRatePct > errorThresholdPct) {
+        <span class="adm-kpi-chip">Acima de {{ errorThresholdPct }}%</span>
+      }
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">speed</span>Latência média</span>
+      <b>{{ d.system.avgLatencyMs | number:'1.0-0' }}<small>ms</small></b>
+      <small class="adm-kpi-foot">http.server.requests</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">timer</span>Uptime</span>
+      <b>{{ uptimeLabel() }}</b>
+      <small class="adm-kpi-foot">JVM {{ d.system.jvmMemUsedMb }}/{{ d.system.jvmMemMaxMb }} MB · {{ memPct() }}%</small>
+    </div>
+  </div>
+
+  <!-- ══ 3. Gráfico req/min + alertas ══ -->
+  <div class="adm-charts-row">
+    <div class="adm-card adm-chart-block">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">timeline</span>Requisições por minuto (60min)</h3>
+          <p class="adm-card-sub">Série do Prometheus (rate de http_server_requests)</p>
+        </div>
+        <div class="adm-card-actions">
+          <a class="adm-btn sm ghost" routerLink="/admin/sistema">
+            Saúde do sistema <span class="material-icons">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+      @if (d.system.timeSeriesAvailable) {
+        <adm-area-chart [points]="reqSeriesPoints()" color="var(--a-teal)" [height]="210" [axes]="true" />
+      } @else {
+        <div class="adm-empty">
+          <span class="material-icons">cloud_off</span>
+          <b>Em breve</b>
+          <span>Configure <code>PROMETHEUS_URL</code> (stack de observabilidade) para acender a série.</span>
+        </div>
+      }
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">notifications</span>Alertas</h3>
+          <p class="adm-card-sub">Derivados das métricas atuais</p>
+        </div>
+      </div>
+      <div class="adm-alerts">
+        @for (a of alerts(); track a.title) {
+          <div class="adm-alert" [class]="a.level">
+            <span class="material-icons">{{ a.level === 'err' ? 'error' : 'warning' }}</span>
+            <div><b>{{ a.title }}</b><span>{{ a.detail }}</span></div>
+          </div>
+        } @empty {
+          <div class="adm-alert ok">
+            <span class="material-icons">check_circle</span>
+            <div><b>Nenhum alerta</b><span>Erros, memória e pool dentro do esperado.</span></div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 4. Negócio e conteúdo ══ -->
+  <span class="adm-eyebrow" style="margin: 8px 0 -6px;">Negócio e conteúdo</span>
+  <div class="adm-stat-strip">
+    <a class="adm-stat" routerLink="/admin/usuarios">
+      <span>Usuários</span>
+      <b>{{ d.operational.totalUsers | number:'1.0-0' }}</b>
+      <small>+{{ d.operational.newUsers7d }} em 7 dias</small>
+    </a>
+    <a class="adm-stat" routerLink="/admin/usuarios">
+      <span>Ativos hoje</span>
+      <b>{{ d.operational.activeUsersToday | number:'1.0-0' }}</b>
+      <small>com tentativa hoje</small>
+    </a>
+    <a class="adm-stat" routerLink="/admin/planos">
+      <span>Assinaturas</span>
+      <b>{{ d.operational.activeSubscriptions | number:'1.0-0' }}</b>
+      <small>ativas</small>
+    </a>
+    <a class="adm-stat" routerLink="/admin/planos">
+      <span>Receita estimada</span>
+      <b>R$ {{ d.operational.estimatedMonthlyRevenue | number:'1.2-2' }}</b>
+      <small>por mês</small>
+    </a>
+    <a class="adm-stat" routerLink="/admin/editar-provas">
+      <span>Questões</span>
+      <b>{{ d.operational.totalQuestions | number:'1.0-0' }}</b>
+      <small>{{ d.operational.totalExams }} simulados</small>
+    </a>
+    <a class="adm-stat" routerLink="/admin/conteudo">
+      <span>Denúncias pendentes</span>
+      <b [class.err]="d.operational.pendingReports > 0">{{ d.operational.pendingReports | number:'1.0-0' }}</b>
+      <small>questões reportadas</small>
+    </a>
+  </div>
+
+  <!-- Detalhes do acervo e das assinaturas (mesmos números de antes) -->
+  <div class="adm-grid-2">
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">inventory_2</span>Acervo e atividade</h3>
+      <p class="adm-card-sub">Contagens reais do banco</p>
+      <div class="adm-ministats">
+        <div><b>{{ d.operational.totalExams | number:'1.0-0' }}</b><span>Simulados ({{ d.operational.publishedExams }} publicados)</span></div>
+        <div><b>{{ d.operational.totalQuestions | number:'1.0-0' }}</b><span>Questões</span></div>
+        <div><b>{{ d.operational.attemptsToday | number:'1.0-0' }}</b><span>Tentativas hoje</span></div>
+        <div><b>{{ d.operational.attemptsWeek | number:'1.0-0' }}</b><span>Tentativas (7d)</span></div>
+        <div><b>{{ d.operational.totalAttempts | number:'1.0-0' }}</b><span>Tentativas (total)</span></div>
+        <div><b>{{ d.operational.activeCoupons | number:'1.0-0' }}</b><span>Cupons ativos</span></div>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">workspace_premium</span>Assinaturas por plano</h3>
+      <p class="adm-card-sub">Assinaturas ativas</p>
+      @if (d.operational.planBreakdown.length > 0) {
+        <div class="adm-ministats">
+          @for (p of d.operational.planBreakdown; track p.planId) {
+            <div><b>{{ p.subscriptions | number:'1.0-0' }}</b><span>{{ p.planName }}</span></div>
+          }
+        </div>
+      } @else {
+        <div class="adm-empty"><span class="material-icons">info</span><span>Nenhuma assinatura ativa.</span></div>
+      }
+    </div>
+  </div>
+
+}

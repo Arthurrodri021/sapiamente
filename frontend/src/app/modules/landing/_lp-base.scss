@@ -1,0 +1,110 @@
+// Base visual da página inicial (tema claro gamificado). Usado via `@use` pela landing e
+// pelos seus componentes filhos; cada um recebe uma cópia escopada (encapsulamento do Angular),
+// então nada daqui vaza para o app logado, admin ou blog. Classes com prefixo `lp-` para não
+// colidir com as globais (.btn, .btn-primary…).
+
+// Tokens — aplicados no :host da landing e herdados pelos filhos (custom properties herdam).
+// Ajustes de contraste (AA 4.5:1) sobre o spec: --lp-teal-text #0e8a7e→#0b7a6f,
+// --lp-neon-text #4d7c0f→#467209 (também usado nas fases concluídas), --lp-faint-2 #8a9a94→#687973.
+@mixin lp-tokens {
+  --lp-page-bg: #f3f6f4;
+  --lp-section-alt: #e8efeb;
+  --lp-surface: #ffffff;
+  --lp-surface-2: #f3f6f4;
+  --lp-hud-bg: #f7faf8;
+  --lp-border: #dbe4df;
+  --lp-border-soft: rgba(11, 36, 32, .08);
+  --lp-depth: #d5dfda;
+  --lp-text: #0f201b;
+  --lp-text-2: #3d514b;
+  --lp-muted: #4a5d57;
+  --lp-faint: #5b6d67;
+  --lp-faint-2: #687973;
+  --lp-brand-dark: #0b2420;
+  --lp-neon: #a6e22e;
+  --lp-neon-depth: #6c9a14;
+  --lp-neon-text: #467209;
+  --lp-teal: #2dd4bf;
+  --lp-teal-text: #0b7a6f;
+  --lp-teal-depth: #0b6f66;
+  --lp-error: #e5484d;
+  --lp-error-depth: #a8262b;
+  --lp-error-text: #c62828;
+  --lp-warn-text: #b45309;
+  --lp-locked: #dfe7e2;
+  --lp-locked-depth: #c3cfca;
+  --lp-locked-icon: #7d8f89;
+  --lp-track: rgba(11, 36, 32, .1);
+  --lp-font: 'Lexend', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --lp-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+// Foco visível em tudo que é interativo.
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--lp-teal-text);
+  outline-offset: 2px;
+}
+
+// ── Botão "em relevo" ────────────────────────────────────────────────────────
+.lp-btn {
+  --d: 5px;
+  --depth: var(--lp-neon-depth);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--lp-font); font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 14px; padding: 13px 22px; border-radius: 14px;
+  border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 var(--d) 0 var(--depth);
+  transition: background .15s, color .15s;
+  &:active { transform: translateY(var(--d)); box-shadow: none; }
+  &[disabled] { opacity: .6; cursor: default; transform: none; box-shadow: 0 var(--d) 0 var(--depth); }
+}
+.lp-btn--sm { --d: 4px; font-size: 13px; padding: 11px 20px; border-radius: 12px; }
+.lp-btn--lg { --d: 6px; font-size: 15px; padding: 17px 28px; border-radius: 16px; }
+
+.lp-btn--neon {
+  background: var(--lp-neon); color: var(--lp-brand-dark); --depth: var(--lp-neon-depth);
+  &:hover:not([disabled]) { background: var(--lp-brand-dark); color: var(--lp-neon); --depth: #000; }
+}
+.lp-btn--teal {
+  background: transparent; color: var(--lp-teal-text); border: 2px solid var(--lp-teal-text);
+  --depth: var(--lp-teal-depth);
+}
+.lp-btn--outline {
+  background: transparent; color: var(--lp-text); border: 2px solid rgba(11, 36, 32, .25);
+  --depth: rgba(0, 0, 0, .25);
+}
+.lp-btn--dark { background: var(--lp-brand-dark); color: #fff; --depth: #04110e; }
+.lp-btn--error { background: var(--lp-error); color: #fff; --depth: var(--lp-error-depth); }
+
+// ── Card em relevo ───────────────────────────────────────────────────────────
+.lp-card {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 var(--lp-depth);
+}
+
+.lp-eyebrow {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--lp-neon-text);
+}
+
+// ── Animações ────────────────────────────────────────────────────────────────
+@keyframes lp-ring  { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes lp-pop   {
+  0% { transform: translateY(6px) scale(.6); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+@keyframes lp-shake {
+  0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+}
+@keyframes lp-bob   { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes lp-fade-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

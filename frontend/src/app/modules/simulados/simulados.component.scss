@@ -1,0 +1,360 @@
+:host { display: block; width: 100%; }
+
+.simx { width: 100%; }
+
+// ── Cabeçalho ─────────────────────────────────────────────────────────────────
+.simx-head { margin: 6px 0 18px; }
+
+.simx-kicker {
+  font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--teal-deep);
+}
+
+.simx-title {
+  font-family: var(--display); font-size: 40px; font-weight: 700;
+  letter-spacing: -0.5px; color: var(--text); margin: 4px 0 6px;
+}
+
+.simx-sub {
+  font-size: 15px; font-weight: 600; color: var(--text-mid); margin: 0;
+}
+
+.simx-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 200px; color: var(--text-dim); font-size: 16px; font-weight: 600;
+}
+
+// ── Filtros em pílula ─────────────────────────────────────────────────────────
+.simx-pills {
+  display: inline-flex; gap: 4px; padding: 5px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 999px; margin-bottom: 22px;
+  max-width: 100%; overflow-x: auto;      // não estoura no mobile; rola se não couber
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.sp {
+  border: none; cursor: pointer; font-family: var(--font);
+  font-size: 13.5px; font-weight: 700; color: var(--text-mid);
+  background: transparent; padding: 9px 18px; border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+  flex-shrink: 0; white-space: nowrap;
+
+  &:hover { color: var(--text); }
+
+  // Selecionado (modo claro): fundo escuro + texto claro, igual ao item ativo do header.
+  &.active {
+    background: var(--ink); color: #fff;
+  }
+}
+
+// Selecionado (modo escuro): verde neon do sistema + texto preto, igual ao header/roleta.
+:host-context(html.dark) .sp.active {
+  background: var(--lime); color: #04201d; box-shadow: var(--sh-lime);
+}
+
+// ── Em andamento: palco escuro ────────────────────────────────────────────────
+.stage {
+  display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  border-radius: var(--r-lg);
+  background: radial-gradient(120% 120% at 100% 0%, var(--stage-c1), var(--stage-c2));
+  color: #fff; padding: 26px 28px; margin-bottom: 22px;
+  box-shadow: var(--sh-card);
+}
+
+.stage-body { flex: 1; min-width: 0; }
+
+.stage-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--lime);
+}
+
+.stage-title {
+  font-family: var(--display); font-size: 24px; font-weight: 700;
+  letter-spacing: -0.3px; margin: 6px 0 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.stage-meta {
+  font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 12px;
+
+  .display-num { color: #fff; font-size: 15px; }
+}
+
+.stage-track {
+  height: 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); overflow: hidden;
+
+  i {
+    display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--lime), var(--lime-deep));
+    transition: width 0.4s ease;
+  }
+}
+
+.stage-side {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+
+.stage-pct {
+  font-size: 38px; color: var(--lime); line-height: 1;
+
+  small { font-size: 20px; }
+}
+
+// ── Seções ────────────────────────────────────────────────────────────────────
+.simx-section { margin-bottom: 26px; }
+
+.simx-h2 {
+  font-family: var(--display); font-size: 22px; font-weight: 700;
+  letter-spacing: -0.3px; color: var(--text); margin: 0 0 14px;
+}
+
+// Filtros (Prova/Ano/Tipo) — reusa .roleta-filters global; só ajusta o espaçamento aqui.
+.simx-filters { margin-bottom: 16px; }
+
+/* Caixa de busca inteligente da lista de simulados */
+// Busca recolhida (só a lupa); abre em 0,5s ao passar o mouse, ao receber foco (teclado/toque)
+// e fica aberta enquanto houver texto (.open).
+.simx-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line-2);
+  border-radius: var(--r-md); padding: 0 12px;
+  margin-bottom: 12px; max-width: 480px;
+  width: 46px; overflow: hidden; white-space: nowrap; cursor: text;
+  transition: width 0.5s ease, border-color 0.15s ease;
+}
+.simx-search:hover, .simx-search:focus-within, .simx-search.open { width: 100%; }
+.simx-search:focus-within { border-color: var(--teal, #15B5A6); }
+@media (prefers-reduced-motion: reduce) { .simx-search { transition: border-color 0.15s ease; } }
+.simx-search-ico { flex-shrink: 0; font-size: 20px; color: var(--text-dim); }
+.simx-search-input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  padding: 11px 0; font-size: 14px; color: var(--text);
+}
+.simx-search-input::placeholder { color: var(--text-dim); }
+.simx-search-clear {
+  display: inline-flex; border: none; background: transparent; cursor: pointer;
+  color: var(--text-dim); padding: 2px; border-radius: 999px;
+}
+.simx-search-clear:hover { color: var(--text); background: var(--surface-2); }
+.simx-search-clear .material-icons { font-size: 18px; }
+
+.simx-empty {
+  background: var(--surface); border: 1px dashed var(--line-2);
+  border-radius: var(--r-md); padding: 26px;
+  text-align: center; color: var(--text-dim);
+  font-size: 14px; font-weight: 600; margin-bottom: 22px;
+
+  small { font-size: 13px; }
+}
+
+// ── Disponíveis: cards bento ──────────────────────────────────────────────────
+.avail-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.av-card {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--sh-soft);
+  padding: 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover { transform: translateY(-2px); box-shadow: var(--sh-card); }
+}
+
+.av-tags { display: flex; align-items: center; gap: 8px; }
+
+.av-type {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--teal-deep);
+  background: var(--teal-soft); border-radius: 999px; padding: 4px 10px;
+}
+
+.av-year {
+  font-size: 12px; color: var(--text-dim);
+}
+
+.av-title {
+  font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.3;
+}
+
+.av-meta {
+  display: flex; gap: 14px; align-items: center;
+  font-size: 13px; font-weight: 600; color: var(--text-mid);
+
+  b { font-size: 14px; color: var(--text); }
+
+  .av-cost {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--gold-deep, #b8860b);
+    &.free { color: var(--lime-deep, #4caf50); font-weight: 800; }
+  }
+}
+
+.av-cta { margin-top: auto; align-self: flex-start; }
+.cta-cost { display: inline-flex; align-items: center; gap: 5px; line-height: 1; }
+
+/* Lista de simulados em andamento — um palco por card, com respiro entre eles. */
+.stage-list { display: flex; flex-direction: column; }
+
+// ── Concluídos ────────────────────────────────────────────────────────────────
+.done-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.done-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--sh-soft);
+  padding: 22px;
+}
+
+.done-title {
+  font-size: 15px; font-weight: 800; color: var(--text);
+  margin-bottom: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.done-hero {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--surface-2); border-radius: var(--r-md);
+  padding: 16px 12px 14px; margin-bottom: 12px;
+}
+
+.done-score {
+  font-size: 32px; color: var(--text); line-height: 1.1;
+
+  small { font-size: 17px; color: var(--text-dim); }
+}
+
+.done-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-dim);
+}
+
+// Nota TRI por área / estimada da prova concluída — mesma linguagem visual da revisão "Sua nota".
+.done-tri {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--teal-soft); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 12px 13px 11px; margin-bottom: 12px;
+
+  &.est { border-style: dashed; border-color: var(--line-2); }
+
+  .dt-label {
+    align-self: center;
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--teal-deep);
+  }
+
+  // Uma linha por área que o aluno fez: nome à esquerda, nota à direita.
+  .dt-areas { display: flex; flex-direction: column; gap: 4px; }
+  .dt-area {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  }
+  .dt-area-name {
+    font-size: 11.5px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dt-area-score { font-size: 19px; font-weight: 800; color: var(--teal-deep); line-height: 1.1; }
+
+  .dt-val { align-self: center; font-size: 26px; font-weight: 800; color: var(--teal-deep); line-height: 1.15; }
+  .dt-hint { align-self: center; font-size: 10px; color: var(--text-dim); }
+}
+
+// Modo escuro: o tom "deep" some no fundo escuro — usa o teal vivo (igual à revisão).
+:host-context(html.dark) .done-tri {
+  .dt-label, .dt-val, .dt-area-score { color: var(--teal); }
+}
+
+.done-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+
+.ds-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 10px 8px;
+}
+
+.ds-val { font-size: 18px; color: var(--text); }
+
+.ds-lbl {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--text-dim);
+}
+
+// Verde neon do sistema (mesmo do .btn-lime): lime + texto escuro + brilho.
+.done-cta {
+  width: 100%; margin-top: 12px;
+  border: none; cursor: pointer; font-family: var(--font);
+  font-size: 13.5px; font-weight: 800; color: var(--teal-ink);
+  background: linear-gradient(170deg, var(--lime), var(--lime-deep));
+  border-radius: 999px; padding: 11px 18px;
+  box-shadow: var(--sh-lime);
+  transition: filter 0.15s ease, transform 0.1s ease;
+
+  &:hover { filter: brightness(1.06); }
+  &:active { transform: scale(0.98); }
+}
+
+// ── Responsivo ────────────────────────────────────────────────────────────────
+@media (max-width: 920px) {
+  .avail-grid, .done-grid { grid-template-columns: repeat(2, 1fr); }
+  .stage { flex-direction: column; align-items: stretch; }
+  .stage-side { flex-direction: row; justify-content: space-between; }
+}
+
+@media (max-width: 620px) {
+  .avail-grid, .done-grid { grid-template-columns: 1fr; }
+  .simx-title { font-size: 30px; }
+  .stage { padding: 20px 18px; gap: 16px; }
+  .av-card, .done-card { padding: 18px; }
+  .stage-pct { font-size: 32px; }
+}
+
+@media (max-width: 400px) {
+  .simx-title { font-size: 26px; }
+  .av-card, .done-card { padding: 16px; }
+}
+
+// ── Seleção de língua estrangeira (seletor no card) ────────────────────────────
+.av-lang {
+  display: flex; flex-direction: column; gap: 6px; margin: -2px 0 2px;
+}
+
+.av-lang-label {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 700; color: var(--teal-deep);
+  .material-icons { font-size: 15px; }
+}
+
+.av-lang-opts { display: flex; gap: 8px; }
+
+.av-lang-opt {
+  flex: 1; cursor: pointer; font-family: var(--font);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; color: var(--text-mid);
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 7px 10px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+
+  // Bandeira SVG (renderiza em qualquer SO — Windows não mostra emoji de bandeira).
+  .flag {
+    width: 20px; height: 12px; flex-shrink: 0;
+    border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+    display: block;
+  }
+
+  &:hover { border-color: var(--teal); }
+  &:active { transform: scale(0.97); }
+
+  &.active {
+    color: var(--teal-deep); border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+}

@@ -1,0 +1,202 @@
+:host { display: block; }
+
+.blog {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// ── Hero ──────────────────────────────────────────────────────────────────────
+.bl-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 40px 44px;
+  border-radius: var(--r-xl);
+  background: var(--teal-deep);
+  color: #fff;
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+}
+
+.bl-hero-copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.bl-eyebrow {
+  color: var(--lime);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.bl-hero h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(30px, 4.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.bl-hero p {
+  margin: 0;
+  max-width: 560px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+// Busca recolhida (só a lupa); abre em 0,5s ao passar o mouse, ao receber foco (teclado/toque)
+// e fica aberta enquanto houver texto (.open).
+.bl-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: text;
+  margin-top: 8px;
+  padding: 6px 6px 6px 15px;
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: var(--sh-soft);
+  transition: width 0.5s ease, box-shadow 0.2s ease;
+
+  &:hover, &:focus-within, &.open { width: 100%; }
+
+  .material-icons { flex-shrink: 0; color: var(--text-dim); font-size: 21px; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    outline: none;
+    background: transparent !important;
+    color: var(--text) !important;
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 8px 0;
+
+    &::placeholder { color: var(--text-dim); }
+  }
+
+  button {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--lime);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+
+    &:hover { filter: brightness(1.25); }
+  }
+
+  &:focus-within { box-shadow: 0 0 0 3px var(--lime), var(--sh-soft); }
+}
+@media (prefers-reduced-motion: reduce) { .bl-search { transition: none; } }
+
+.bl-mascot {
+  width: 190px;
+  height: auto;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.25));
+  animation: blMascot 4s ease-in-out infinite;
+}
+@keyframes blMascot {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+// ── Chips ─────────────────────────────────────────────────────────────────────
+// Ativo: --ink com texto --paper no claro; --lime com texto --ink no escuro.
+.bl-pills .pill.active { background: var(--ink); color: var(--paper); }
+:host-context(html.dark) .bl-pills .pill.active { background: var(--lime); color: var(--ink); }
+
+.bl-result-info { margin: -8px 0 0; font-size: 14px; color: var(--text-mid); }
+
+// ── Grid ──────────────────────────────────────────────────────────────────────
+.bl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+// ── Paginação ─────────────────────────────────────────────────────────────────
+.bl-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bl-page {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover:not(:disabled):not(.active) { background: var(--surface-2); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &.active { background: var(--ink); color: var(--paper); border-color: transparent; }
+}
+:host-context(html.dark) .bl-page.active { background: var(--lime); color: var(--ink); }
+
+.bl-page-gap { color: var(--text-dim); padding: 0 2px; }
+
+// ── Estados (erro / vazio) ────────────────────────────────────────────────────
+.bl-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-soft);
+
+  h2 { margin: 4px 0 0; font-family: var(--display); font-size: 22px; color: var(--text); }
+  p  { margin: 0 0 10px; max-width: 460px; color: var(--text-mid); line-height: 1.55; }
+}
+.bl-state-ico { font-size: 40px; line-height: 1; }
+
+.bl-ad { display: block; margin-top: 8px; }
+
+// ── Responsivo ────────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .bl-grid { grid-template-columns: 1fr; }
+  .bl-hero { grid-template-columns: 1fr; padding: 28px 22px 0; }
+  .bl-mascot { width: 120px; justify-self: end; margin-top: -8px; }
+}
+
+@media (max-width: 430px) {
+  .bl-search { padding-left: 12px; }
+  .bl-search button { padding: 10px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .bl-mascot { animation: none; } }

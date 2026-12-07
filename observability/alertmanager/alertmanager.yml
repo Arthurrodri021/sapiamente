@@ -1,0 +1,52 @@
+# Roteamento de alertas. Canal escolhido: e-mail via Brevo (SMTP relay).
+#
+# LOCAL (docker-compose.observability.yml): mantenha os 4 campos SMTP como placeholders —
+#   os alertas continuam visíveis nas UIs (http://localhost:9093 e Prometheus /alerts) e,
+#   como o smarthost é fictício, nenhum e-mail sai. Nada quebra.
+# PRODUÇÃO (quando subir a stack na VPS): substitua os 4 valores marcados com <...> pelos
+#   segredos SMTP do Brevo. Ver docs/OBSERVABILIDADE.md §5.
+#
+#   Onde obter no Brevo (painel → SMTP & API → aba "SMTP"):
+#     <BREVO_SMTP_LOGIN> = "Login" do SMTP (um e-mail, ex.: 8a1b2c001@smtp-brevo.com)
+#     <BREVO_SMTP_KEY>   = uma "SMTP key" (começa com xsmtpsib-...) — NÃO é a API key (xkeysib-...)
+#   Os endereços:
+#     <EMAIL_DESTINO>    = onde você quer RECEBER os alertas (ex.: primaldevsdevs@gmail.com)
+#     <EMAIL_REMETENTE>  = remetente autenticado no seu domínio Brevo (ex.: alertas@sapiamente.com)
+
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 3h
+  routes:
+    # Críticos repetem com mais frequência.
+    - matchers:
+        - severity="critical"
+      receiver: default
+      repeat_interval: 1h
+
+receivers:
+  - name: default
+    # E-mail via Brevo (SMTP relay). Placeholders <...> = preencher só em produção.
+    email_configs:
+      - to: 'primaldevsdevs@gmail.com'
+        from: 'alertas@sapiamente.com'
+        smarthost: 'smtp-relay.brevo.com:587'
+        auth_username: 'af13ab001@smtp-brevo.com'
+        # A SMTP key (segredo) NÃO fica aqui — é lida do arquivo gitignored montado no compose.
+        # Copie observability/alertmanager/smtp_password.example → smtp_password e cole a chave.
+        auth_password_file: '/etc/alertmanager/smtp_password'
+        require_tls: true
+        send_resolved: true
+        headers:
+          Subject: '[Sapiamente/{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+
+# Silencia um alerta de warning quando já existe um critical com o mesmo alertname.
+inhibit_rules:
+  - source_matchers: [ severity="critical" ]
+    target_matchers: [ severity="warning" ]
+    equal: [ alertname ]

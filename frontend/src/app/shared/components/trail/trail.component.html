@@ -1,0 +1,74 @@
+<div #wrap class="trail-wrap" [style.height.px]="H" (wheel)="onWheel($event)">
+  <div class="trail-inner" [style.width.px]="W" [style.height.px]="H">
+
+    <!-- Segmentos: base cinza (todo o vão) + preenchimento até a posição ATUAL (fillPct) -->
+    <svg [attr.width]="W" [attr.height]="H" [attr.viewBox]="'0 0 ' + W + ' ' + H">
+      @for (seg of segments(); track $index) {
+        <path class="t-seg" [attr.d]="seg.d" fill="none" stroke-width="12" stroke-linecap="round" />
+        @if (seg.fillPct > 0) {
+          <path class="t-fill" [class.flow]="seg.kind === 'flow'"
+                pathLength="100"
+                [attr.stroke-dasharray]="seg.fillPct + ' 100'"
+                [attr.d]="seg.d" fill="none" stroke-width="12" stroke-linecap="round" />
+        }
+      }
+    </svg>
+
+    <!-- Subníveis (degraus numerados entre os nós grandes) -->
+    @for (dot of subDots(); track $index) {
+      <div class="subdot"
+           [class.done]="dot.state === 'done'"
+           [class.active]="dot.state === 'active'"
+           [class.empty]="dot.state === 'empty'"
+           [class.pulsing]="pulse() && dot.state === 'active'"
+           [style.left.px]="dot.x" [style.top.px]="dot.y">
+        <span class="subdot-num">{{ dot.num }}</span>
+      </div>
+    }
+
+    <!-- Nós grandes (matérias = trilhas) -->
+    @for (node of layout(); track node.i) {
+      <button type="button"
+           class="t-node"
+           [class.done]="node.state === 'done'"
+           [class.current]="node.state === 'current'"
+           [class.locked]="node.state === 'locked'"
+           [style.left.px]="node.x"
+           [style.top.px]="node.y"
+           [style.width.px]="NODE"
+           [style.height.px]="NODE"
+           [disabled]="node.state === 'locked'"
+           (click)="onNodeClick(node)">
+        <span class="t-num">{{ nodeText(node) }}</span>
+      </button>
+
+      <div class="t-label" [style.left.px]="node.x" [style.top.px]="node.y + NODE / 2 + 12">
+        {{ node.label }}
+      </div>
+    }
+
+    <!-- "Você está aqui": anel + faíscas + caption no nó ATUAL (grande OU subnível) -->
+    @if (currentPoint(); as cp) {
+      @for (s of sparks(); track $index) {
+        <span class="t-spark" [style.left.px]="s.x" [style.top.px]="s.y">
+          <app-lottie-icon src="assets/lottie/star.json" [size]="26" [respectReducedMotion]="false" />
+        </span>
+      }
+      <span class="nfx" [style.left.px]="cp.x" [style.top.px]="cp.y">
+        <app-lottie-icon src="assets/lottie/ring.json" [size]="cp.big ? 92 : 58" [respectReducedMotion]="false" />
+      </span>
+      @if (celebrate) {
+        <span class="t-confetti" [style.left.px]="cp.x" [style.top.px]="cp.y - 30">
+          <app-lottie-icon src="assets/lottie/confetti.json" [size]="130" [loop]="false" />
+        </span>
+      }
+      @if (info(); as f) {
+        <div class="t-here" [style.left.px]="cp.x" [style.top.px]="cp.y - (cp.big ? 54 : 36)">
+          <em>Você está aqui</em>
+          <span>{{ f.atEnd ? 'nível máximo' : 'faltam ' + f.xpToNext + ' XP' }}</span>
+        </div>
+      }
+    }
+
+  </div>
+</div>

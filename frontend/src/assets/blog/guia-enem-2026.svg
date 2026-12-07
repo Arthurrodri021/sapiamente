@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="'Space Grotesk','Segoe UI',Arial,sans-serif">
+  <rect width="1600" height="900" fill="#B7F23D"/>
+  <circle cx="1390" cy="170" r="330" fill="#062421" opacity="0.08"/>
+  <circle cx="1480" cy="760" r="210" fill="#062421" opacity="0.10"/>
+  <circle cx="1180" cy="520" r="90" fill="none" stroke="#062421" stroke-width="10" opacity="0.18"/>
+  <g fill="#062421" opacity="0.22"><circle cx="1040" cy="250" r="6"/><circle cx="1086" cy="250" r="6"/><circle cx="1132" cy="250" r="6"/><circle cx="1178" cy="250" r="6"/><circle cx="1040" cy="296" r="6"/><circle cx="1086" cy="296" r="6"/><circle cx="1132" cy="296" r="6"/><circle cx="1178" cy="296" r="6"/><circle cx="1040" cy="342" r="6"/><circle cx="1086" cy="342" r="6"/><circle cx="1132" cy="342" r="6"/><circle cx="1178" cy="342" r="6"/><circle cx="1040" cy="388" r="6"/><circle cx="1086" cy="388" r="6"/><circle cx="1132" cy="388" r="6"/><circle cx="1178" cy="388" r="6"/></g>
+  <text x="124" y="328" font-size="34" font-weight="700" letter-spacing="8" fill="#062421" opacity="0.75">GUIA COMPLETO</text>
+  <text x="120" y="470" font-size="150" font-weight="700" fill="#062421" letter-spacing="-4">ENEM 2026</text>
+  <rect x="124" y="526" width="120" height="10" rx="5" fill="#062421"/>
+  <text x="124" y="598" font-size="38" font-weight="600" fill="#062421" opacity="0.85">Datas · Provas · Conteúdos · Estratégia</text>
+  <text x="124" y="820" font-size="30" font-weight="700" letter-spacing="2" fill="#062421" opacity="0.6">sapiamente.com/blog</text>
+</svg>

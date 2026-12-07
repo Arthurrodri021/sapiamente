@@ -1,0 +1,109 @@
+<!-- ── Criar / editar prova ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title">
+    <span class="material-icons">event</span>{{ editingId() ? 'Editar prova' : 'Cadastrar prova' }}
+  </h3>
+  <p class="adm-card-sub">
+    As provas ativas e futuras aparecem para o aluno escolher no popup de contagem regressiva
+    (ao entrar no app) e geram o lembrete "prova chegando".
+  </p>
+
+  <div class="adm-filters">
+    <div class="adm-field grow">
+      <label>Nome</label>
+      <input class="adm-input" placeholder="ENEM 2026 — 1º dia" maxlength="120"
+             [ngModel]="form().name" (ngModelChange)="updateForm('name', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Prova (família)</label>
+      <input class="adm-input" placeholder="ENEM" maxlength="40" style="text-transform: uppercase;"
+             [ngModel]="form().examType" (ngModelChange)="updateForm('examType', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Data</label>
+      <input class="adm-input" type="date"
+             [ngModel]="form().date" (ngModelChange)="updateForm('date', $event)" />
+    </div>
+  </div>
+  <div class="adm-filters" style="margin-top: 10px;">
+    <div class="adm-field grow">
+      <label>Detalhes (opcional)</label>
+      <input class="adm-input" placeholder="Linguagens, Humanas e Redação · 13h30" maxlength="255"
+             [ngModel]="form().details" (ngModelChange)="updateForm('details', $event)" />
+    </div>
+    <label class="adm-field" style="flex-direction: row; align-items: center; gap: 8px; align-self: flex-end; padding-bottom: 10px;">
+      <input type="checkbox" [ngModel]="form().active" (ngModelChange)="updateForm('active', $event)" />
+      Ativa
+    </label>
+    @if (editingId()) {
+      <button class="adm-btn" (click)="cancelEdit()">
+        <span class="material-icons">close</span> Cancelar
+      </button>
+    }
+    <button class="adm-btn teal" [disabled]="!canSave()" (click)="save()">
+      <span class="material-icons">{{ editingId() ? 'save' : 'add' }}</span>
+      {{ saving() ? 'Salvando…' : (editingId() ? 'Salvar' : 'Cadastrar') }}
+    </button>
+  </div>
+</div>
+
+<!-- ── Lista ── -->
+<div class="adm-card flush">
+  <div class="adm-card-head">
+    <div><h3 class="adm-card-title"><span class="material-icons">calendar_month</span>Provas cadastradas</h3></div>
+  </div>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar as provas</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (events().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr><th>Data</th><th>Prova</th><th>Família</th><th>Detalhes</th><th>Alunos</th><th>Status</th><th style="width: 90px;"></th></tr>
+        </thead>
+        <tbody>
+          @for (e of events(); track e.id) {
+            <tr>
+              <td class="adm-mono">{{ formatDate(e.date) }}</td>
+              <td><b>{{ e.name }}</b></td>
+              <td>{{ e.examType }}</td>
+              <td>{{ e.details || '—' }}</td>
+              <td class="adm-mono">{{ e.students }}</td>
+              <td>
+                @if (!e.active) {
+                  <span class="adm-tag neutral">Inativa</span>
+                } @else if (e.date < today) {
+                  <span class="adm-tag warn">Encerrada</span>
+                } @else {
+                  <span class="adm-tag ok">Ativa</span>
+                }
+              </td>
+              <td style="text-align: right; white-space: nowrap;">
+                <button class="adm-icon-btn" title="Editar" aria-label="Editar prova" (click)="edit(e)">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="adm-icon-btn danger" title="Excluir" aria-label="Excluir prova" (click)="remove(e)">
+                  <span class="material-icons">delete</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">event</span>
+      <b>Nenhuma prova cadastrada</b>
+      <span>Cadastre a primeira no formulário acima.</span>
+    </div>
+  }
+</div>

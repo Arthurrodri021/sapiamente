@@ -1,0 +1,38 @@
+.app-invite {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2400; // abaixo do banner de cookies (2500) e do aceite de termos (3000)
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 12px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line-2, #e7ecf2);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(6, 40, 35, 0.2);
+  animation: inviteIn 0.24s ease;
+}
+
+.ai-mascot { width: 52px; height: 52px; object-fit: contain; }
+
+.ai-text {
+  b { display: block; font-family: var(--display); font-size: 15.5px; color: var(--text); }
+  p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-mid, #6b7280); }
+}
+
+.ai-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+
+  button { flex: 1; padding: 11px 16px; font-size: 14px; white-space: nowrap; }
+}
+
+@keyframes inviteIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .app-invite { animation: none; } }

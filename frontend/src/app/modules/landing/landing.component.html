@@ -1,0 +1,161 @@
+<!-- ░░ HEADER: o mesmo do sistema (visitante) — barra, menu, logo e tamanhos idênticos ░░ -->
+<app-topbar />
+
+<main>
+  <!-- ░░ HERO ░░ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="seal">Concursos · ENEM · Vestibulares</span>
+        <h1>Estude em fases, mantenha a ofensiva <app-animated-emoji class="h1-emoji" code="1f525" size="0.95em" /> e suba na liga.</h1>
+        <p class="lead">
+          Simulados e trilha de questões com corações, moedas, desafios e ranking semanal.
+          No ENEM, a nota TRI sai no resultado, por área e no total.
+        </p>
+        <div class="hero-cta">
+          <a class="lp-btn lp-btn--lg lp-btn--neon" routerLink="/auth/register">Começar grátis</a>
+          <a class="lp-btn lp-btn--lg lp-btn--outline" routerLink="/auth/login">Já tenho conta</a>
+        </div>
+        <p class="hero-note">
+          Sem cartão de crédito. Ou teste <span class="side-txt">ao lado</span><span class="below-txt">aqui embaixo</span>:
+          3&nbsp;questões, sem&nbsp;cadastro.<span class="material-icons" aria-hidden="true"></span>
+        </p>
+      </div>
+
+      <app-landing-quiz />
+    </div>
+  </section>
+
+  <!-- ░░ TRILHA (mapa + painel) ░░ -->
+  <app-landing-trail />
+
+  <!-- ░░ DIFERENCIAL TRI ░░ -->
+  <section class="block">
+    <div class="container">
+      <div class="diff lp-card">
+        <div class="diff-copy">
+          <span class="lp-eyebrow">Diferencial exclusivo do ENEM</span>
+          <h2>Nota do ENEM na hora. <span class="hl">Chega de calculadora TRI.</span></h2>
+          <p class="diff-lead">
+            Para concursos, ENEM e vestibulares você já tem simulados, dashboard e gamificação.
+            E no ENEM tem um algo a mais: na maioria das plataformas você faz o simulado e ainda
+            precisa jogar seus acertos numa calculadora TRI por fora. Na Sapiamente, não —
+            a nota TRI já aparece no resultado, por área e no total.
+          </p>
+          <div class="cmp">
+            <div class="cmp-row bad">
+              <span class="cmp-ic material-icons" aria-hidden="true">close</span>
+              <div><b>Antes (nas outras)</b><span>Terminou o simulado → abre outra ferramenta → digita os acertos → torce pra estimativa bater.</span></div>
+            </div>
+            <div class="cmp-row good">
+              <span class="cmp-ic material-icons" aria-hidden="true">bolt</span>
+              <div><b>Agora, na Sapiamente</b><span>Terminou o simulado → a nota TRI do ENEM já está na tela, por área e no total. Zero passos extras.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-mock">
+          <ol class="flow">
+            <li><span class="material-icons" aria-hidden="true">edit_note</span>Faça o simulado</li>
+            <li><span class="material-icons" aria-hidden="true">bolt</span>TRI automático</li>
+            <li><span class="material-icons" aria-hidden="true">insights</span>Nota na hora</li>
+          </ol>
+          <div class="big">
+            <small>Sua nota no ENEM</small>
+            <b>728,4</b>
+            <span>sem sair da tela de resultado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ DO BLOG (só aparece quando há artigos publicados) ░░ -->
+  @if (latestPosts().length) {
+    <section class="block block-tight">
+      <div class="container">
+        <div class="blog-head">
+          <div>
+            <span class="lp-eyebrow">Do blog</span>
+            <h2>Dicas para estudar melhor</h2>
+          </div>
+          <a class="lp-btn lp-btn--sm lp-btn--outline" routerLink="/blog">Ver todos os artigos</a>
+        </div>
+        <div class="blog-grid">
+          @for (p of latestPosts(); track p.slug) {
+            <app-blog-card [post]="p" [headingLevel]="3" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ░░ FAIXA FINAL ░░ -->
+  <section class="final">
+    <div class="container final-in">
+      <span class="final-mascot"><img src="assets/landing/mascot-answer.png" alt="" width="108" height="108" /></span>
+      <div class="final-copy">
+        <h2>A fase 1 já está liberada.</h2>
+        <p>Grátis, sem cartão de crédito.</p>
+      </div>
+      <a class="lp-btn lp-btn--lg lp-btn--dark" routerLink="/auth/register">Criar conta grátis</a>
+    </div>
+  </section>
+
+  <!-- ░░ Anúncio (público, rodapé) ░░ -->
+  <div class="container ad-wrap">
+    <app-ad-slot [slot]="adSlots.landingRodape"></app-ad-slot>
+  </div>
+</main>
+
+<!-- ░░ FOOTER ░░ -->
+<footer class="lp-foot">
+  <div class="container foot-grid">
+    <div class="foot-about">
+      <a class="brand" routerLink="/" aria-label="Sapiamente — página inicial">
+        <span class="foot-logo"><img src="assets/landing/mascot-answer.png" alt="" width="40" height="40" /></span>
+        <span class="brand-txt"><b>Sapiamente</b></span>
+      </a>
+      <p>Sua preparação para concursos, ENEM e vestibulares — de forma divertida, com dashboard de evolução, gamificação e, no ENEM, nota TRI na hora.</p>
+      <div class="foot-btns">
+        <a class="lp-btn lp-btn--sm lp-btn--outline" routerLink="/auth/login">Entrar</a>
+        <a class="lp-btn lp-btn--sm lp-btn--neon" routerLink="/auth/register">Criar conta</a>
+      </div>
+      <div class="foot-links"><a routerLink="/blog">Blog</a><a routerLink="/termos">Termos de Uso</a></div>
+    </div>
+
+    <div class="foot-contact lp-card" id="fale-conosco">
+      <div class="fc-head">
+        <app-animated-emoji code="1f4ac" [size]="40" />
+        <h2>Fale Conosco</h2>
+      </div>
+      @if (sent()) {
+        <div class="contact-ok" role="status">
+          <span class="material-icons" aria-hidden="true">check_circle</span>
+          <p>Mensagem enviada! Responderemos no seu e-mail.</p>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submitContact()">
+          <div class="field-row">
+            <input type="text" formControlName="name" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name" />
+            <input type="email" formControlName="email" placeholder="Seu e-mail" aria-label="Seu e-mail" autocomplete="email" />
+          </div>
+          <select formControlName="topic" aria-label="Tema da mensagem">
+            <option value="" disabled>Selecione um tema…</option>
+            @for (t of topics(); track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+          <textarea formControlName="message" rows="4" placeholder="Escreva sua mensagem (mín. 10 caracteres)…" aria-label="Sua mensagem"></textarea>
+          <button type="submit" class="lp-btn lp-btn--neon" [disabled]="sending()">
+            {{ sending() ? 'Enviando…' : 'Enviar mensagem' }}
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+  <div class="container foot-bottom">
+    <p class="copy">© Sapiamente — Plataforma de estudos.</p>
+    <p class="credit">Alguns emojis animados: Noto Emoji (Google), licença CC BY 4.0.</p>
+  </div>
+</footer>

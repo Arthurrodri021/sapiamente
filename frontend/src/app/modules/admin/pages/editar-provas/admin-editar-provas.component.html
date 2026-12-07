@@ -1,0 +1,91 @@
+<!-- ── Filtros + busca + ação principal ── -->
+<div class="adm-toolbar">
+  <div class="adm-pills">
+    @for (s of statuses; track s.id) {
+      <button type="button" class="adm-pill" [class.active]="statusFilter() === s.id"
+              (click)="statusFilter.set(s.id)">
+        {{ s.label }} <span class="adm-chip-count">{{ statusCount(s.id) }}</span>
+      </button>
+    }
+  </div>
+  <label class="adm-toolbar-search">
+    <span class="material-icons">search</span>
+    <input type="text" placeholder="Nome, código, tipo ou ano…" aria-label="Buscar provas"
+           [ngModel]="q()" (ngModelChange)="q.set($event)" />
+  </label>
+  <div class="adm-toolbar-end">
+    <a class="adm-btn primary" routerLink="/admin/provas">
+      <span class="material-icons">add</span> Nova prova
+    </a>
+  </div>
+</div>
+
+<!-- ── Lista ── -->
+<div class="adm-card flush">
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th class="adm-th-sort" (click)="setSort('name')">Prova <span class="material-icons adm-sort-ico">{{ sortIcon('name') }}</span></th>
+            <th>Código</th>
+            <th class="adm-th-sort" (click)="setSort('examType')">Tipo <span class="material-icons adm-sort-ico">{{ sortIcon('examType') }}</span></th>
+            <th class="adm-th-sort" (click)="setSort('year')">Ano <span class="material-icons adm-sort-ico">{{ sortIcon('year') }}</span></th>
+            <th class="adm-th-sort" (click)="setSort('questionsCount')">Questões <span class="material-icons adm-sort-ico">{{ sortIcon('questionsCount') }}</span></th>
+            <th class="adm-th-sort" (click)="setSort('status')">Status <span class="material-icons adm-sort-ico">{{ sortIcon('status') }}</span></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of filtered(); track e.provaId) {
+            <tr>
+              <td><b>{{ e.name }}</b></td>
+              <td><span class="adm-mono" style="color: var(--a-muted); font-size: 12.5px;">{{ e.examCode }}</span></td>
+              <td>{{ e.examType || '—' }}</td>
+              <td>{{ e.year || '—' }}</td>
+              <td class="adm-mono">{{ e.questionsCount }}</td>
+              <td>
+                <span class="adm-tag"
+                      [class.ativo]="e.status === 'PUBLISHED'"
+                      [class.pendente]="e.status !== 'PUBLISHED'">{{ statusLabel(e.status) }}</span>
+              </td>
+              <td style="text-align: right; white-space: nowrap;">
+                <div style="display: inline-flex; gap: 6px;">
+                  <a class="adm-icon-btn" title="Editar" aria-label="Editar prova"
+                     [routerLink]="['/admin', 'provas', e.provaId, 'revisar']">
+                    <span class="material-icons">edit</span>
+                  </a>
+                  <button type="button" class="adm-icon-btn"
+                          [title]="exportingId() === e.provaId ? 'Gerando…' : 'Exportar JSON'"
+                          aria-label="Exportar JSON"
+                          [disabled]="exportingId() === e.provaId"
+                          (click)="exportExam(e)">
+                    <span class="material-icons">{{ exportingId() === e.provaId ? 'hourglass_top' : 'download' }}</span>
+                  </button>
+                  <button type="button" class="adm-icon-btn danger"
+                          [title]="deletingId() === e.provaId ? 'Excluindo…' : 'Excluir'"
+                          aria-label="Excluir prova"
+                          [disabled]="deletingId() === e.provaId"
+                          (click)="deleteExam(e)">
+                    <span class="material-icons">{{ deletingId() === e.provaId ? 'hourglass_top' : 'delete' }}</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+          @if (filtered().length === 0) {
+            <tr><td colspan="7">
+              <div class="adm-empty">
+                <span class="material-icons">inbox</span>
+                <b>Nenhuma prova encontrada</b>
+                <span>Ajuste a busca ou o filtro de status.</span>
+              </div>
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,578 @@
+// ══════════════════════════════════════════════════════════════════════════════
+//  Desafios — placeholder da Fase 8 (Gamificação), 100% tokens do Design System
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Preenche a largura do layout central (1180px), como Início/Simulados — o MainLayout
+// (.page-content) já cuida das margens e do padding lateral/inferior.
+.desafios-page {
+  width: 100%;
+}
+
+// ── Saudação (padrão do app) ──────────────────────────────────────────────────
+.greet {
+  margin: 6px 0 22px;
+
+  .kicker {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--teal-deep);
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin: 4px 0 6px;
+  }
+
+  .greet-sub {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin: 0;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+// ── Ofensiva ──────────────────────────────────────────────────────────────────
+.streak-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 26px;
+}
+
+.streak-info {
+  min-width: 0;
+
+  .streak-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-deep);
+  }
+
+  .streak-num {
+    font-size: 44px;
+    color: var(--text);
+    line-height: 1.1;
+    margin: 2px 0;
+
+    .streak-unit {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+  }
+
+  .streak-msg {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin: 4px 0 0;
+  }
+}
+
+// ── Desafios semanais (em breve) ──────────────────────────────────────────────
+.soon-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 26px;
+  text-align: center;
+  overflow: visible;
+
+  .soon-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    margin: 4px 0 0;
+  }
+
+  p {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-mid);
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0;
+  }
+}
+
+// ── Desafio do Dia (Dinâmica 1) ───────────────────────────────────────────────
+.dc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 26px;
+  text-align: center;
+  overflow: visible;
+
+  .dc-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    background: linear-gradient(180deg, var(--teal) 0%, var(--teal-deep) 100%);
+    color: #fff;
+    white-space: nowrap;
+
+    &.ok   { background: linear-gradient(180deg, var(--lime) 0%, var(--lime-deep) 100%); color: #04201d; }
+    &.soon { background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%); }
+  }
+
+  h2 { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0 0; }
+  p  { font-size: 14px; font-weight: 600; color: var(--text-mid); line-height: 1.6; max-width: 420px; margin: 0; }
+
+  .dc-result { font-size: 14px; color: var(--text); b { color: var(--teal-deep); } }
+  .btn-lime, .btn-soft { margin-top: 6px; }
+}
+
+// ── Modo de jogo ──────────────────────────────────────────────────────────────
+.dc-play { max-width: 760px; margin: 0 auto; }
+
+.dc-play-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 18px;
+
+  h1 { font-family: var(--display); font-size: 26px; color: var(--text); margin: 0; flex: 1; }
+  .dc-close {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--surface-2); color: var(--text-mid); font-size: 15px; cursor: pointer;
+    &:hover { color: var(--text); }
+  }
+  .dc-progress { font-family: var(--display); font-weight: 800; color: var(--teal-deep); }
+}
+
+.dc-q { padding: 20px 22px; margin-bottom: 16px; }
+
+.dc-q-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+  .dc-q-n { font-weight: 800; font-size: 13px; color: var(--teal-deep); white-space: nowrap; }
+  .dc-q-sub { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.dc-stem { color: var(--text); font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+
+.dc-opts { display: flex; flex-direction: column; gap: 8px; }
+
+.dc-opt {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  color: var(--text); cursor: pointer; transition: all 0.15s;
+
+  &:hover { border-color: var(--teal); }
+  &.sel { border-color: var(--teal); background: var(--teal-soft); box-shadow: var(--sh-glow-teal); }
+
+  .dc-opt-label {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line-2);
+    font-size: 13px; font-weight: 800; color: var(--text-mid);
+  }
+  &.sel .dc-opt-label { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .dc-opt-text { font-size: 14px; line-height: 1.5; }
+}
+
+.dc-submit { display: block; width: 100%; margin-top: 8px; padding: 14px; }
+
+// ── Layout empilhado (Desafio do Dia + Ranking) ───────────────────────────────
+.d-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+// ── 3 cards de desafio (uma dinâmica cada) ────────────────────────────────────
+.chal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.chal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px 18px 20px;
+  overflow: visible;
+
+  h3 { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--text); margin: 2px 0 0; }
+  .chal-desc {
+    font-size: 12.5px; font-weight: 600; color: var(--text-mid);
+    line-height: 1.5; margin: 0; min-height: 38px;
+  }
+  .chal-reset {
+    font-size: 12px; font-weight: 700; color: var(--teal-deep);
+    background: var(--teal-soft); padding: 4px 12px; border-radius: 999px; margin-top: 2px;
+  }
+  .chal-btn { margin-top: 8px; padding: 9px 22px; }
+  .chal-status {
+    margin-top: 8px; font-size: 12.5px; font-weight: 800; padding: 6px 14px; border-radius: 999px;
+    &.ok { background: rgba(74, 222, 128, .16); color: var(--lime-deep, #15803d); }
+    &.soon { background: var(--surface-2); color: var(--text-dim); }
+  }
+
+  &.is-soon .chal-tag {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    padding: 3px 12px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px; white-space: nowrap;
+    background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%); color: #fff;
+  }
+}
+
+// ── Metas (desafios do admin) — botão na linha da saudação + modal ────────────
+.greet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  .greet-sub { margin: 0; }
+}
+
+.metas-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--violet, #8b5cf6) 0%, var(--violet-deep, #6d28d9) 100%);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(109, 40, 217, .30);
+  transition: transform .15s ease, box-shadow .15s ease;
+
+  &:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(109, 40, 217, .42); }
+
+  .metas-btn-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: rgba(255, 255, 255, .25); font-size: 11px; font-weight: 800;
+  }
+}
+
+// ── Modal de metas ────────────────────────────────────────────────────────────
+.metas-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15, 23, 42, .55);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: metas-fade .15s ease;
+}
+
+@keyframes metas-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.metas-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg, 20px);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .3);
+  padding: 22px 22px 24px;
+
+  h2 { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--text); margin: 0 0 14px; }
+  .metas-empty { color: var(--text-mid); font-size: 14px; margin: 8px 0 0; }
+}
+
+.metas-modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  color: var(--text-dim); font-size: 14px; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+  &:hover { color: var(--text); border-color: var(--text-dim); }
+}
+
+.metas-list { display: flex; flex-direction: column; gap: 12px; }
+
+.meta-item {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  background: var(--surface-2);
+
+  &.done { border-color: var(--lime, #4ade80); background: rgba(74, 222, 128, .10); }
+
+  .meta-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .meta-title { font-weight: 800; font-size: 14px; color: var(--text); }
+    .meta-scope {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+      color: var(--teal-deep); background: var(--teal-soft); padding: 3px 10px; border-radius: 999px;
+    }
+  }
+  .meta-desc { font-size: 12.5px; font-weight: 600; color: var(--text-mid); margin: 4px 0 0; line-height: 1.5; }
+
+  .meta-bar {
+    margin: 10px 0 8px; height: 8px; border-radius: 999px; background: var(--line-2); overflow: hidden;
+    span {
+      display: block; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--teal-deep) 100%);
+      transition: width .3s ease;
+    }
+  }
+  &.done .meta-bar span { background: linear-gradient(90deg, var(--lime, #4ade80) 0%, var(--lime-deep, #15803d) 100%); }
+
+  .meta-foot {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    .meta-prog { font-family: var(--display); font-weight: 800; font-size: 13px; color: var(--text); }
+    .meta-reward { display: flex; gap: 10px; font-size: 12px; font-weight: 700; color: var(--gold-deep, #b45309); }
+    .meta-done-tag { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--lime-deep, #15803d); }
+  }
+}
+
+// Atalho de cada dinâmica para o placar dela na página Ranking.
+.chal-rank-link {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+// ── Morte Súbita (Dinâmica 3) ─────────────────────────────────────────────────
+.sv-play { max-width: 760px; margin: 0 auto; }
+
+.sv-hud {
+  display: flex; align-items: center; gap: 12px; margin: 4px 0 18px;
+
+  .dc-close {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--surface-2); color: var(--text-mid); font-size: 15px; cursor: pointer;
+    &:hover { color: var(--text); }
+  }
+  .sv-streak {
+    flex: 1; text-align: center;
+    font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--text);
+  }
+  .sv-life { font-weight: 800; font-size: 15px; color: var(--coral, var(--wrong)); }
+}
+
+.sv-q { padding: 20px 22px; }
+
+.sv-q-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px;
+  .sv-q-sub { font-size: 12px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+}
+
+.sv-stem { color: var(--text); font-size: 15px; line-height: 1.6; margin-bottom: 16px; }
+
+.sv-opts { display: flex; flex-direction: column; gap: 8px; }
+
+.sv-opt {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: var(--surface-2);
+  color: var(--text); cursor: pointer; transition: all 0.15s;
+
+  &:hover:not(:disabled) { border-color: var(--teal); }
+  &:disabled { cursor: default; }
+  &.sel { border-color: var(--teal); background: var(--teal-soft); }
+
+  // Feedback pós-resposta: verde na correta, coral na marcada errada.
+  &.correct {
+    border-color: var(--lime, #4ade80);
+    background: rgba(74, 222, 128, .16);
+    box-shadow: inset 0 0 0 1px var(--lime, #4ade80);
+  }
+  &.wrong {
+    border-color: var(--wrong, #f87171);
+    background: var(--wrong-soft, rgba(248, 113, 113, .14));
+    box-shadow: inset 0 0 0 1px var(--wrong, #f87171);
+  }
+
+  .sv-opt-label {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line-2);
+    font-size: 13px; font-weight: 800; color: var(--text-mid);
+  }
+  &.correct .sv-opt-label { background: var(--lime, #4ade80); border-color: var(--lime, #4ade80); color: #04201d; }
+  &.wrong .sv-opt-label   { background: var(--wrong, #f87171); border-color: var(--wrong, #f87171); color: #fff; }
+  .sv-opt-text { font-size: 14px; line-height: 1.5; }
+}
+
+// Tela de fim (morte súbita / vitória)
+.sv-over {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 6px; padding: 40px 26px;
+
+  h1 { font-family: var(--display); font-size: 28px; font-weight: 700; color: var(--text); margin: 6px 0 2px; }
+  .sv-over-sub { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin: 6px 0 0; }
+  .sv-over-streak { font-family: var(--display); font-size: 52px; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .sv-over-rank { font-size: 14px; color: var(--text-mid); margin: 2px 0 0; b { color: var(--teal-deep); } }
+  .sv-over-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .btn-ghost {
+    padding: 11px 22px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: transparent; color: var(--text-mid); font-weight: 700; cursor: pointer;
+    &:hover { color: var(--text); border-color: var(--text-dim); }
+  }
+}
+
+// ── Maratona (Dinâmica 2) ─────────────────────────────────────────────────────
+.ma-play { max-width: 760px; margin: 0 auto; }
+
+.ma-hud {
+  display: flex; align-items: center; gap: 12px; margin: 4px 0 18px;
+
+  .dc-close {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--surface-2); color: var(--text-mid); font-size: 15px; cursor: pointer;
+    &:hover:not(:disabled) { color: var(--text); }
+  }
+  .ma-points {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--text);
+
+    .ma-gain {
+      font-size: 15px; color: var(--lime-deep, #15803d); font-weight: 800;
+      animation: ma-gain-pop 0.85s ease forwards;
+    }
+  }
+  .ma-combo {
+    font-weight: 800; font-size: 15px; color: var(--text-mid);
+    padding: 4px 12px; border-radius: 999px; background: var(--surface-2);
+    small { font-family: var(--display); font-size: 13px; color: var(--text-dim); }
+
+    &.hot {
+      background: var(--gold-soft, rgba(250, 204, 21, .18));
+      color: var(--gold-deep, #b45309);
+      small { color: var(--gold-deep, #b45309); }
+    }
+  }
+}
+
+@keyframes ma-gain-pop {
+  0%   { opacity: 0; transform: translateY(6px); }
+  25%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.ma-end-btn { display: block; margin: 16px auto 0; }
+
+// Grupo do canto superior direito da questão: origem + dificuldade, na mesma linha (todos os desafios).
+.q-meta {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+
+// Lado esquerdo do cabeçalho do Desafio Diário (nº da questão + matéria).
+.dc-q-left {
+  display: inline-flex; align-items: baseline; gap: 8px; min-width: 0;
+}
+
+// Selo de origem da questão ("📄 ENEM 2023") — Desafio Diário / Morte Súbita / Maratona.
+.dc-origin {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700; color: var(--text-dim);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 8px;
+  white-space: nowrap;
+}
+
+// ── Modal de opção pós-conclusão do Desafio do Dia ────────────────────────────
+.dc-result-modal {
+  text-align: center;
+  .dc-result-emoji { display: flex; justify-content: center; }
+  h2 { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--text); margin: 6px 0 4px; }
+  .dc-result-sub { font-size: 14px; color: var(--text-mid); margin: 0 0 18px; b { color: var(--teal-deep); } }
+  .dc-result-actions { display: flex; flex-direction: column; gap: 10px; }
+}
+
+// ── Revisão do Desafio do Dia (gabarito + explicações) ────────────────────────
+.dc-review-wrap { max-width: 760px; margin: 0 auto; }
+.dc-review-title { font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--text); margin: 0; }
+.dc-review-foot { display: block; margin: 4px auto 8px; }
+
+.dc-rev-opt {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--line);
+
+  .dc-rev-key { font-weight: 800; font-size: 13px; color: var(--text-mid); flex-shrink: 0; }
+  .dc-rev-text { font-size: 14px; color: var(--text); flex: 1; }
+  .dc-rev-tag {
+    flex-shrink: 0; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+    &.ok { background: var(--lime); color: var(--teal-ink); }
+    &.no { background: var(--coral); color: #fff; }
+  }
+
+  &.ok { background: rgba(183, 242, 61, 0.14); border-color: var(--lime-deep); }
+  &.no { background: rgba(255, 107, 94, 0.12); border-color: var(--coral-deep); }
+}
+
+.dc-rev-comments { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.dc-rev-comment {
+  display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+  border-left: 3px solid var(--line-2);
+  .dc-rev-ckey { font-weight: 800; color: var(--text-mid); flex-shrink: 0; }
+  .dc-rev-ctext { color: var(--text-mid); }
+  &.ok { background: rgba(183, 242, 61, 0.10); border-left-color: var(--lime-deep); }
+  &.no { background: rgba(255, 107, 94, 0.08); border-left-color: var(--coral-deep); }
+}
+.ma-sum-line { font-size: 14px; font-weight: 600; color: var(--text-mid); margin: 4px 0 0; }
+
+// ── Responsivo ────────────────────────────────────────────────────────────────
+@media (max-width: 860px) {
+  .greet h1 { font-size: 32px; }
+  .chal-grid { grid-template-columns: 1fr; }
+}

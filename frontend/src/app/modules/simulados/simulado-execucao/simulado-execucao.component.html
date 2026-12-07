@@ -1,0 +1,354 @@
+<!-- ── Resultado (overlay) ─────────────────────────────────────────────────── -->
+@if (showResult()) {
+  <div class="res-overlay">
+    <div class="res-card">
+
+      <!-- Hero escuro: confete + anel de % + troféu -->
+      <div class="res-hero">
+        <div class="res-confetti" aria-hidden="true">
+          <app-lottie-icon src="assets/lottie/confetti.json" [size]="200" [loop]="false" />
+        </div>
+
+        <div class="res-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-val" cx="60" cy="60" r="52"
+                    [attr.stroke-dasharray]="ringCircumference"
+                    [attr.stroke-dashoffset]="ringOffset" />
+          </svg>
+          <div class="res-pct display-num" [class.res-blur]="isFreePlan">
+            {{ resultScore()?.percentage?.toFixed(0) }}<small>%</small>
+          </div>
+        </div>
+
+        <div class="res-trophy">
+          <app-lottie-icon [src]="resultTrophy" [size]="72" />
+        </div>
+
+        <div class="res-title">Simulado concluído!</div>
+        <div class="res-sub">{{ examTitle() }}</div>
+        <div class="res-detail">
+          <b class="display-num" [class.res-blur]="isFreePlan">{{ resultScore()?.correct }}</b> acertos de
+          <b class="display-num" [class.res-blur]="isFreePlan">{{ resultScore()?.total }}</b> questões
+        </div>
+
+        @if (isFreePlan) {
+          <button type="button" class="res-unlock" (click)="goToPlanos()">
+            <app-lottie-icon class="lottie-inline" src="assets/lottie/lock.json" [size]="20" /> Assine Premium para ver sua nota completa
+          </button>
+        }
+
+        <div class="res-chips">
+          @if (resultScore()?.xpEarned) {
+            <span class="res-chip xp">
+              <app-lottie-icon src="assets/lottie/xp.json" [size]="18" />
+              +{{ resultScore()!.xpEarned }} XP
+            </span>
+          }
+          @if (resultScore()?.totalTimeSeconds) {
+            <span class="res-chip">
+              <app-lottie-icon src="assets/lottie/clock.json" [size]="18" />
+              {{ formattedTotalTime }} no total
+            </span>
+          }
+          @if (resultScore()?.avgTimePerQuestionSeconds) {
+            <span class="res-chip">
+              <app-lottie-icon src="assets/lottie/clock.json" [size]="18" />
+              {{ formattedAvgTime }} por questão
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- Corpo claro -->
+      <div class="res-body">
+
+        @if (triResult()?.applied) {
+          <div class="res-tri">
+            <div class="res-sec-title">
+              Nota TRI por área
+              <span class="res-tri-badge">ENEM · 3PL</span>
+            </div>
+            <p class="res-tri-sub">
+              Estimada por Teoria de Resposta ao Item (proficiência θ por EAP, escala 100·θ+500).
+              Depende do padrão de respostas, não só do total de acertos.
+            </p>
+            <div class="res-tri-grid">
+              @for (a of triResult()!.areas; track a.area) {
+                <div class="res-tri-card" [class.low]="a.lowPrecision"
+                     [class.synthetic]="a.source !== 'CALIBRATED' || !a.equalized">
+                  <div class="rtc-area">
+                    {{ areaLabel(a.area) }}
+                    <span class="rtc-source">{{ sourceLabel(a.source) }}{{ a.equalized ? ' · escala INEP' : '' }}</span>
+                  </div>
+                  <div class="rtc-score display-num" [class.res-blur]="isFreePlan">{{ a.score | number:'1.1-1' }}</div>
+                  <div class="rtc-meta">
+                    θ {{ a.theta | number:'1.2-2' }} · PSD {{ a.psd | number:'1.2-2' }} · {{ a.itemsUsed }} itens
+                  </div>
+                  @if (a.lowPrecision) {
+                    <div class="rtc-warn">Baixa precisão (poucos itens)</div>
+                  }
+                </div>
+              }
+            </div>
+            @if (triHasSynthetic) {
+              <div class="res-note">
+                Esta prova (ou parte dela) não tem parâmetros calibrados do INEP. A nota TRI foi
+                estimada com <b>parâmetros sintéticos por dificuldade</b> — preserva o efeito do
+                padrão de respostas, mas <b>não</b> reproduz a nota oficial. Importe o CSV de itens
+                (microdados) para calibrar.
+              </div>
+            } @else if (triHasUnequalized) {
+              <div class="res-note">
+                Nota estimada com parâmetros calibrados (a, b, c), mas <b>sem equalização</b> para a
+                escala do INEP — está na <b>métrica interna</b> (500 + 100·θ). Importe os coeficientes
+                de equalização da prova para aproximar da nota oficial. Não é a nota oficial.
+              </div>
+            } @else {
+              <div class="res-note">
+                Nota TRI com parâmetros calibrados <b>e equalizada</b> para a escala oficial do INEP
+                (aproximação por linking). Cada área tem escala própria — não compare áreas entre si.
+                Continua sendo uma <b>estimativa</b>, não a nota oficial.
+              </div>
+            }
+          </div>
+        }
+
+        @if (resultScore()?.subjectPerformance?.length) {
+          <div class="res-subjects">
+            <div class="res-sec-title">Desempenho por área</div>
+            @for (s of resultScore()!.subjectPerformance; track s.subject) {
+              <div class="rsb-row">
+                <div class="rsb-label">{{ s.subject }}</div>
+                <div class="rsb-track">
+                  <i [style.width.%]="s.percentage"
+                     [class.hi]="s.percentage >= 70"
+                     [class.mid]="s.percentage >= 40 && s.percentage < 70"
+                     [class.low]="s.percentage < 40"></i>
+                </div>
+                <div class="rsb-pct display-num" [class.res-blur]="isFreePlan">{{ s.percentage.toFixed(0) }}%</div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (resultScore()?.strategy === 'ENEM_APPROXIMATION') {
+          <div class="res-enem">
+            <div class="re-range">
+              Estimativa ENEM:
+              <b class="display-num" [class.res-blur]="isFreePlan">{{ resultScore()!.estimatedScoreMin }} – {{ resultScore()!.estimatedScoreMax }}</b>
+              <small>/1000</small>
+            </div>
+            <div class="re-coher">
+              Coerência: <span [class]="coherenceClass">{{ coherenceLabel }}</span>
+            </div>
+            @if (resultScore()?.difficultyBreakdown; as db) {
+              <div class="re-diff">
+                <span class="re-pill easy">Fácil: <b class="display-num">{{ db.easyCorrect }}/{{ db.easyTotal }}</b></span>
+                <span class="re-pill medium">Médio: <b class="display-num">{{ db.mediumCorrect }}/{{ db.mediumTotal }}</b></span>
+                <span class="re-pill hard">Difícil: <b class="display-num">{{ db.hardCorrect }}/{{ db.hardTotal }}</b></span>
+              </div>
+            }
+          </div>
+        }
+
+        @if (resultScore()?.strategy === 'ENEM_APPROXIMATION') {
+          <div class="res-note">
+            Estimativa baseada no seu padrão de acertos por dificuldade. A nota oficial do ENEM usa TRI com parâmetros estatísticos próprios do INEP e pode variar.
+          </div>
+        } @else {
+          <div class="res-note">
+            Pontuação baseada no percentual de acertos do simulado.
+          </div>
+        }
+
+        <div class="res-actions">
+          <button class="btn-lime" (click)="goToReview()">Rever questões</button>
+          <button class="res-back" (click)="goToSimulados()">Voltar aos simulados</button>
+        </div>
+
+        <!-- Anúncio (plano gratuito) — página de resultado -->
+        @if (isFreePlan) {
+          <app-ad-slot style="display:block;margin-top:18px"
+                       [slot]="adSlots.simuladoResultado" [width]="728" [height]="90" [upgradeLink]="true"></app-ad-slot>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Conteúdo da execução (escala global −20%) ───────────────────────────── -->
+<div class="ex-exec">
+
+<!-- ── Cabeçalho da prova: palco escuro ────────────────────────────────────── -->
+<div class="ex-stage">
+  <div class="exs-info">
+    <div class="exs-kicker">Simulado em andamento</div>
+    <div class="exs-title">{{ examTitle() }}</div>
+  </div>
+
+  <div class="exs-progress">
+    <div class="exs-count">
+      <span class="display-num">{{ answeredCount }}/{{ totalQuestions() }}</span> respondidas
+    </div>
+    <div class="exs-track">
+      <i [style.width.%]="totalQuestions() > 0 ? (answeredCount / totalQuestions() * 100) : 0"></i>
+    </div>
+  </div>
+
+  <div class="exs-timer" [class.timer-warning]="timerWarning">
+    <app-lottie-icon src="assets/lottie/clock.json" [size]="22" />
+    <span class="display-num">{{ timerDisplay }}</span>
+  </div>
+</div>
+
+<!-- ── Prova: 2 colunas ────────────────────────────────────────────────────── -->
+<div class="ex-grid">
+
+  <!-- Questão + alternativas -->
+  <section class="ex-q">
+    @if (!loading() && currentQuestion(); as q) {
+      <div class="exq-head">
+        <div class="exq-num">
+          Questão <span class="display-num">{{ currentNumber() }}</span><em>/{{ totalQuestions() }}</em>
+        </div>
+        <div class="exq-head-right">
+          <span class="exq-subject">{{ q.subject || 'Geral' }}</span>
+          <button type="button" class="exq-report" title="Reportar problema nesta questão" (click)="openReport()">
+            <span class="material-icons">flag</span> Reportar
+          </button>
+        </div>
+      </div>
+
+      <div class="exq-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+
+      @if (isMultiple) {
+        <div class="exq-multi-hint">Múltipla escolha — marque todas as alternativas corretas.</div>
+      }
+
+      <div class="exq-opts">
+        @for (opt of q.options; track opt.id) {
+          <button [class]="optClass(opt.id)" (click)="selectOption(opt.id)">
+            <span class="exo-key display-num">{{ opt.label || ('ABCDE'[opt.position]) }}</span>
+            <span class="exo-text" [innerHTML]="opt.text | formatText"></span>
+          </button>
+        }
+      </div>
+
+      <div class="exq-nav">
+        <button class="exn-soft" [disabled]="currentNumber() <= 1" (click)="prev()">‹ Anterior</button>
+        <button class="exn-soft" (click)="next()">Pular questão</button>
+        <button class="exn-teal"
+                [disabled]="totalQuestions() > 0 && currentNumber() >= totalQuestions()"
+                (click)="next()">
+          Próxima ›
+        </button>
+      </div>
+    } @else if (loading()) {
+      <app-mascot-loader label="Carregando simulado…" />
+    }
+  </section>
+
+  <!-- Grade lateral -->
+  <aside class="ex-side">
+    <div class="exg-title">
+      Grade de questões (<span class="display-num">{{ totalQuestions() }}</span>)
+    </div>
+
+    <div class="exg-legend">
+      <span><i class="lg-none"></i> Não respondida</span>
+      <span><i class="lg-cur"></i> Atual</span>
+      <span><i class="lg-ans"></i> Respondida</span>
+    </div>
+
+    <div class="exg-grid">
+      @for (n of questionNumbers; track n) {
+        <button [class]="gcellClass(n)" (click)="goTo(n)">
+          <span class="display-num">{{ n }}</span>
+        </button>
+      }
+    </div>
+
+    <button class="exn-soft block"
+            [disabled]="pausing() || finishing()"
+            (click)="pause()">
+      {{ pausing() ? 'Pausando…' : 'Pausar simulado' }}
+    </button>
+    <button class="btn-lime block ex-finish"
+            [disabled]="finishing() || pausing()"
+            (click)="finish()">
+      {{ finishing() ? 'Finalizando…' : 'Finalizar simulado' }}
+    </button>
+  </aside>
+</div>
+
+</div>
+<!-- /.ex-exec -->
+
+<!-- ── Denúncia de questão (modal) ─────────────────────────────────────────── -->
+@if (reportOpen()) {
+  <div class="rep-overlay" (click)="closeReport()">
+    <div class="rep-card" (click)="$event.stopPropagation()">
+      <div class="rep-head">
+        <span class="material-icons">flag</span>
+        <b>Reportar questão</b>
+      </div>
+      <p class="rep-sub">O que está errado nesta questão? Sua denúncia vai para a moderação.</p>
+
+      <div class="rep-reasons">
+        @for (r of reportReasons; track r.code) {
+          <button type="button"
+                  class="rep-reason"
+                  [class.sel]="reportReason() === r.code"
+                  (click)="setReportReason(r.code)">
+            {{ r.label }}
+          </button>
+        }
+      </div>
+
+      <textarea class="rep-comment"
+                rows="3"
+                maxlength="500"
+                placeholder="Detalhe o problema (opcional)…"
+                [value]="reportComment()"
+                (input)="onReportComment($event)"></textarea>
+
+      <div class="rep-actions">
+        <button type="button" class="exn-soft" [disabled]="reportSending()" (click)="closeReport()">Cancelar</button>
+        <button type="button" class="btn-lime"
+                [disabled]="!reportReason() || reportSending()"
+                (click)="submitReport()">
+          {{ reportSending() ? 'Enviando…' : 'Enviar denúncia' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Aviso ao sair no meio da prova (outra aba do menu / voltar) ──────────── -->
+@if (leaveOpen()) {
+  <div class="rep-overlay" (click)="stayInExam()">
+    <div class="rep-card leave-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="rep-head">
+        <span class="material-icons">timer</span>
+        <b>Sair do simulado?</b>
+      </div>
+      <p class="rep-sub">
+        Seu simulado está em andamento. O que você quer fazer antes de sair?
+        Se sair sem pausar, o tempo continua correndo.
+      </p>
+
+      <div class="leave-actions">
+        <button type="button" class="btn-lime" [disabled]="!!leaveBusy()" (click)="stayInExam()">
+          Continuar no simulado
+        </button>
+        <button type="button" class="exn-teal" [disabled]="!!leaveBusy()" (click)="pauseAndLeave()">
+          {{ leaveBusy() === 'pause' ? 'Pausando…' : 'Pausar e sair' }}
+        </button>
+        <button type="button" class="exn-soft" [disabled]="!!leaveBusy()" (click)="finishFromLeave()">
+          Finalizar simulado
+        </button>
+      </div>
+    </div>
+  </div>
+}

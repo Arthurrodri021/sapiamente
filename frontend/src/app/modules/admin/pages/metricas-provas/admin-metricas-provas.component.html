@@ -1,0 +1,73 @@
+<!-- ── Lista de provas com métricas ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">bar_chart</span>Métricas de provas</h3>
+  <p class="adm-card-sub">Uso de cada prova: acessos (tentativas iniciadas), usuários distintos, concluídas e % média. Clique numa prova para ver os acessos por dia.</p>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Prova</th><th>Status</th><th>Acessos</th><th>Usuários</th><th>Concluídas</th><th>% média</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of metrics(); track m.provaId) {
+            <tr style="cursor: pointer;" [style.background]="selected()?.provaId === m.provaId ? 'var(--surface-2)' : null"
+                (click)="select(m)">
+              <td><b>{{ m.name }}</b><br><span style="font-size: 11.5px; color: var(--text-dim);">{{ m.examCode }}</span></td>
+              <td>
+                <span class="adm-tag" [class.ativo]="m.status === 'PUBLISHED'" [class.pendente]="m.status !== 'PUBLISHED'">
+                  {{ statusLabel(m.status) }}
+                </span>
+              </td>
+              <td><b class="display-num">{{ m.totalAttempts }}</b></td>
+              <td>{{ m.distinctUsers }}</td>
+              <td>{{ m.finishedAttempts }}</td>
+              <td>{{ m.avgPercentage != null ? (m.avgPercentage + '%') : '—' }}</td>
+            </tr>
+          }
+          @if (metrics().length === 0) {
+            <tr><td colspan="6">
+              <div class="adm-empty"><span class="material-icons">inbox</span><b>Nenhuma prova no sistema</b></div>
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- ── Gráfico de acessos por dia da prova selecionada ── -->
+@if (selected(); as s) {
+  <div class="adm-card">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+      <div style="flex: 1; min-width: 0;">
+        <h4 class="adm-card-title" style="margin: 0;"><span class="material-icons">show_chart</span>Acessos por dia · {{ s.name }}</h4>
+        <p class="adm-card-sub" style="margin: 2px 0 0;">{{ accessTotal() }} acesso(s) nos últimos {{ period() }} dias</p>
+      </div>
+      <div class="adm-pills">
+        @for (p of periods; track p) {
+          <button type="button" class="adm-pill" [class.active]="period() === p" (click)="setPeriod(p)">{{ p }}d</button>
+        }
+      </div>
+    </div>
+
+    @if (loadingChart()) {
+      <app-admin-spinner label="Aguarde" />
+    } @else {
+      <apx-chart
+        [series]="chartSeries()"
+        [chart]="chartOptions.chart"
+        [xaxis]="chartXAxis()"
+        [yaxis]="chartOptions.yaxis"
+        [plotOptions]="chartOptions.plotOptions"
+        [dataLabels]="chartOptions.dataLabels"
+        [colors]="chartOptions.colors"
+        [grid]="chartOptions.grid"
+        [tooltip]="chartOptions.tooltip" />
+    }
+  </div>
+}

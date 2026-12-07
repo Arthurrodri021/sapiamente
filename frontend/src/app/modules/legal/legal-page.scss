@@ -1,0 +1,148 @@
+/* Estilo compartilhado das páginas legais públicas (privacidade, exclusão de conta). */
+.legal-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--background);
+  padding: 40px 24px;
+}
+
+.legal-card {
+  width: 100%;
+  max-width: 820px;
+  padding: 40px 48px 44px;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--button-teal);
+  transition: opacity 0.2s;
+
+  .material-icons { font-size: 18px; }
+  &:hover { opacity: 0.75; }
+}
+
+.doc-meta {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0 0 24px;
+}
+
+.legal-body {
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.65;
+
+  .intro { color: var(--text-secondary); }
+
+  h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 28px 0 8px;
+  }
+
+  p { margin: 0 0 12px; }
+
+  ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    li { margin-bottom: 6px; }
+  }
+
+  a {
+    color: var(--button-teal);
+    font-weight: 700;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+    font-size: 14px;
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--card-blue-soft, rgba(0,0,0,0.03)); font-weight: 700; }
+  }
+
+  .disclaimer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+}
+
+/* Aviso/placeholder para o dono preencher antes de publicar. */
+.fill-note {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--warning, #FACC15);
+  background: rgba(250, 204, 21, 0.10);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+/* Bloco de destaque (ex.: como solicitar exclusão). */
+.callout {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--card-blue-soft, rgba(18, 181, 234, 0.06));
+
+  h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--text-primary); }
+  p { margin: 0 0 8px; }
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--button-teal);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s;
+  &:hover { opacity: 0.9; text-decoration: none; }
+  .material-icons { font-size: 18px; }
+}
+
+@media (max-width: 640px) {
+  .legal-card { padding: 32px 22px 36px; }
+  .legal-page { padding: 24px 14px; }
+}

@@ -1,0 +1,642 @@
+<div class="perfil-page">
+
+  @if (loading()) {
+    <app-mascot-loader label="Carregando seu perfil…" />
+  }
+
+  @if (!loading() && profile) {
+
+    <!-- ── Cabeçalho da seção ─────────────────────────────────────────────── -->
+    <div class="sec-head">
+      <span class="kicker">Sua conta</span>
+      <h1>Perfil</h1>
+    </div>
+
+    <!-- ── Hero (sempre visível) ──────────────────────────────────────────── -->
+    <div class="card prof-hero">
+      <div class="hero-avatar">
+        <app-lottie-icon class="avatar-ring" src="assets/lottie/ring.json" [size]="96" />
+        <div class="avatar">
+          @if (avatarUrl) {
+            <img [src]="avatarUrl" alt="Foto de perfil" />
+          } @else {
+            {{ initials }}
+          }
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <div class="name-row">
+          <h2>{{ profile.name }}</h2>
+          <span class="tier-badge">Nível {{ profile.level }} · {{ tierName }}</span>
+          <span class="plan-badge" [class.premium]="isPremium">{{ planLabel }}</span>
+          @if (!isPremium) {
+            <a routerLink="/planos" [queryParams]="{ from: 'perfil' }" class="status-upgrade">Assinar Premium →</a>
+          }
+        </div>
+        <p class="email">{{ profile.email }}</p>
+        @if (!profile.emailVerified) {
+          <p class="email-warning">⚠️ E-mail não confirmado. <a routerLink="/auth/resend-confirmation">Reenviar</a></p>
+        }
+
+        <div class="hero-xp">
+          <div class="xp-meta">
+            @if (isMaxLevel) {
+              <span class="max-level-flag"><app-lottie-icon src="assets/lottie/trophy.json" [size]="18" /> Nível máximo alcançado</span>
+            } @else {
+              <span>Rumo ao próximo nível</span>
+              <span class="xp-nums">{{ xpInLevel }} / {{ levelThreshold }} XP</span>
+            }
+          </div>
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" [style.width.%]="xpPercent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Abas (pílulas) ─────────────────────────────────────────────────── -->
+    <div class="pills" role="tablist">
+      <button class="pill" role="tab" [attr.aria-selected]="activeView() === 'perfil'"
+              [class.active]="activeView() === 'perfil'" (click)="setView('perfil')">
+        Visão geral
+      </button>
+      <button class="pill" role="tab" [attr.aria-selected]="activeView() === 'desempenho'"
+              [class.active]="activeView() === 'desempenho'" (click)="setView('desempenho')">
+        Evolução
+      </button>
+      <button class="pill" role="tab" [attr.aria-selected]="activeView() === 'roleta'"
+              [class.active]="activeView() === 'roleta'" (click)="setView('roleta')">
+        Trilha
+      </button>
+      <button class="pill" role="tab" [attr.aria-selected]="activeView() === 'dados'"
+              [class.active]="activeView() === 'dados'" (click)="setView('dados')">
+        Configurações
+      </button>
+    </div>
+
+    <!-- ── Aba: Visão geral ───────────────────────────────────────────────── -->
+    @if (activeView() === 'perfil') {
+
+      <div class="sec-head sm"><h3>Estatísticas</h3></div>
+
+      <!-- XP total não aparece aqui: vive no header (Handoff §6.1) -->
+      <div class="pstat-grid">
+        <div class="card pstat">
+          <app-lottie-icon src="assets/lottie/target.json" [size]="34" />
+          <div class="pstat-value display-num">{{ (dash()?.summary?.averageAccuracy ?? 0) | number:'1.0-0' }}%</div>
+          <div class="pstat-label">Acertos</div>
+        </div>
+        <div class="card pstat">
+          <app-lottie-icon src="assets/lottie/doc.json" [size]="34" />
+          <div class="pstat-value display-num">{{ dash()?.summary?.completedAttempts ?? 0 }}</div>
+          <div class="pstat-label">Simulados concluídos</div>
+        </div>
+        <div class="card pstat">
+          <app-lottie-icon src="assets/lottie/flame.json" [size]="34" [playing]="profile.streakDays > 0" [grayscale]="profile.streakDays === 0" />
+          <div class="pstat-value streak display-num">{{ profile.streakDays }} dias</div>
+          <div class="pstat-label">Ofensiva</div>
+        </div>
+        <div class="card pstat">
+          <app-lottie-icon src="assets/lottie/clock.json" [size]="34" />
+          <div class="pstat-value display-num">{{ studyHoursLabel }}</div>
+          <div class="pstat-label">Estudo total</div>
+        </div>
+      </div>
+
+      <div class="sum-grid">
+
+        <!-- Medalhas -->
+        <div class="card bento">
+          <div class="bento-head">
+            <span class="bento-title">Medalhas</span>
+            <span class="bento-count">{{ unlockedAchievements.length }}/{{ totalAchievements }}</span>
+          </div>
+          @if (totalAchievements > 0) {
+            <div class="medal-grid">
+              @for (a of sortedAchievements; track a.code) {
+                <div class="medal" [class.locked]="!a.unlocked"
+                     (mouseenter)="onMedalHover(a, $event)" (mouseleave)="onMedalLeave()">
+                  <div class="medal-anim" [class.recent]="a.code === highlightedMedalCode">
+                    @if (a.code === highlightedMedalCode) {
+                      <app-lottie-icon class="medal-sparkle" src="assets/lottie/star.json" [size]="64" />
+                    }
+                    <app-lottie-icon src="assets/lottie/medal-ring.json" [size]="44"
+                                     [playing]="a.unlocked" [grayscale]="!a.unlocked" />
+                    <span class="medal-emoji"><app-medal-icon [code]="a.code" [icon]="a.icon" [size]="26" [locked]="!a.unlocked" /></span>
+                  </div>
+                  <div class="medal-name">{{ a.name }}</div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="bento-empty">Complete simulados para ganhar medalhas.</div>
+          }
+        </div>
+
+        <!-- Conquistas recentes -->
+        <div class="card bento">
+          <div class="bento-head">
+            <span class="bento-title">Conquistas recentes</span>
+          </div>
+          @if (recentAchievements.length > 0) {
+            <ul class="ach-list">
+              @for (a of recentAchievements; track a.code) {
+                <li class="ach-item">
+                  <app-medal-icon class="ach-emoji" [code]="a.code" [icon]="a.icon" [size]="32" />
+                  <div class="ach-text">
+                    <div class="ach-title">{{ a.name }}</div>
+                    <div class="ach-sub">
+                      +{{ a.xpReward }} XP
+                      @if (a.unlockedAt) { · {{ achievementDate(a.unlockedAt) }} }
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="bento-empty">Nenhuma conquista desbloqueada ainda — bora estudar! 🚀</div>
+          }
+        </div>
+
+      </div>
+
+      @if (!isPremium) {
+        <p class="plan-cta">Plano Gratuito — <a routerLink="/planos" [queryParams]="{ from: 'perfil' }">Conheça o Premium</a></p>
+      }
+
+      <!-- Painel gamificado flutuante (hover da medalha) — fixo, escapa o scroll -->
+      @if (hoveredMedal(); as a) {
+        <div class="medal-pop floating" [class.unlocked]="a.unlocked"
+             [style.left.px]="hoverPos().x" [style.top.px]="hoverPos().y">
+          <div class="mp-head">
+            <app-medal-icon class="mp-emoji" [code]="a.code" [icon]="a.icon" [size]="24" [locked]="!a.unlocked" />
+            <span class="mp-name">{{ a.name }}</span>
+          </div>
+          <span class="mp-status" [class.on]="a.unlocked">
+            <app-lottie-icon [src]="a.unlocked ? 'assets/lottie/lock-open.json' : 'assets/lottie/lock.json'" [size]="16" />
+            {{ a.unlocked ? 'Desbloqueado' : 'Bloqueado' }}
+          </span>
+          @if (a.description) {
+            <div class="mp-desc">
+              <span class="mp-label">{{ a.unlocked ? 'Como conquistou' : 'Como desbloquear' }}</span>
+              {{ a.description }}
+            </div>
+          }
+          @if (a.unlocked && a.unlockedAt) {
+            <div class="mp-date">Conquistado em {{ achievementDate(a.unlockedAt) }}</div>
+          }
+          @if (a.xpReward > 0) {
+            <div class="mp-xp">+{{ a.xpReward }} XP</div>
+          }
+        </div>
+      }
+
+      <!-- Compartilhar nível/ofensiva (#11) -->
+      @if (profile) {
+        <div class="card share-card">
+          <app-share-buttons [text]="profileShareText()" label="Compartilhe seu progresso" />
+        </div>
+      }
+
+    }
+
+    <!-- ── Aba: Configurações (Handoff §6.3) ──────────────────────────────── -->
+    @if (activeView() === 'dados') {
+
+      <div class="dados-grid">
+
+        <!-- Grade 2×2 (desktop: Dados | Preferências / Senha | Conta). Cards da mesma linha
+             têm a mesma altura e o botão principal de cada um fica no rodapé. -->
+
+          <!-- Dados da conta -->
+          <div class="card bento cfg-card cfg-dados">
+            <div class="bento-head"><span class="bento-title">Dados da conta</span></div>
+
+            <div class="user-photo-card photo-block">
+              <div class="photo-wrap">
+                @if (avatarUrl) {
+                  <img class="photo" [src]="avatarUrl" alt="Foto de perfil" />
+                } @else {
+                  <div class="photo placeholder">{{ initials }}</div>
+                }
+              </div>
+              <div class="photo-name">{{ profile.name }}</div>
+
+              <button type="button" class="template-toggle" (click)="toggleTemplates()"
+                      [attr.aria-expanded]="showTemplates()">
+                @if (!showTemplates()) { <app-lottie-icon src="assets/lottie/masks.json" [size]="40" /> }
+                {{ showTemplates() ? 'Ocultar avatares' : 'Escolher um avatar' }}
+              </button>
+
+              @if (showTemplates()) {
+                @if (avatarCollectionLoading() && avatarTemplates().length === 0) {
+                  <div class="photo-hint">Carregando seus ícones…</div>
+                } @else {
+                  <div class="template-section">
+                    <div class="template-section-title">
+                      Seus ícones <span class="template-count">{{ unlockedTemplates().length }}/{{ avatarTemplates().length }}</span>
+                    </div>
+                    <div class="template-grid">
+                      @for (t of unlockedTemplates(); track t.id) {
+                        <div class="template-cell">
+                          <button type="button" class="template-tile"
+                                  [class.applying]="applyingTemplate() === t.id"
+                                  [disabled]="applyingTemplate() !== null"
+                                  (click)="applyTemplate(t)"
+                                  [title]="unlockedDate(t) ? t.label + ' — ganho em ' + unlockedDate(t) : t.label"
+                                  [attr.aria-label]="t.label">
+                            <img [src]="t.asset" [alt]="t.label" loading="lazy" />
+                            @if (applyingTemplate() === t.id) {
+                              <span class="template-spinner">…</span>
+                            }
+                          </button>
+                          @if (unlockedDate(t); as when) {
+                            <span class="template-date" [attr.aria-label]="'Ganho em ' + when">{{ when }}</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                    <div class="photo-hint">Aplicado como sua foto de perfil — você pode trocar quando quiser.</div>
+                  </div>
+
+                  @if (avatarCurrentSeason(); as season) {
+                    <div class="template-season">✨ Época de <b>{{ season }}</b>: os ícones temáticos saem no prêmio de quarta-feira!</div>
+                  }
+
+                  @if (lockedAnimals().length > 0) {
+                    <div class="template-section">
+                      <div class="template-section-title">Para ganhar <span class="template-sub">🎁 prêmio diário de quarta</span></div>
+                      <div class="template-grid">
+                        @for (t of lockedAnimals(); track t.id) {
+                          <button type="button" class="template-tile locked" (click)="applyTemplate(t)"
+                                  [title]="t.label + ' — ' + t.howToUnlock" [attr.aria-label]="t.label + ' (bloqueado)'">
+                            <img [src]="t.asset" [alt]="t.label" loading="lazy" />
+                            <span class="template-lock material-icons" aria-hidden="true">lock</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (lockedSeasonal().length > 0) {
+                    <div class="template-section">
+                      <div class="template-section-title">Sazonais <span class="template-sub">só na época</span></div>
+                      <div class="template-grid">
+                        @for (t of lockedSeasonal(); track t.id) {
+                          <button type="button" class="template-tile locked" [class.in-season]="t.inSeason"
+                                  (click)="applyTemplate(t)"
+                                  [title]="t.label + ' — ' + t.howToUnlock" [attr.aria-label]="t.label + ' (bloqueado)'">
+                            <img [src]="t.asset" [alt]="t.label" loading="lazy" />
+                            <span class="template-lock material-icons" aria-hidden="true">lock</span>
+                            @if (t.inSeason) { <span class="template-now">Agora!</span> }
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                }
+              }
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <div class="field">
+                <label for="name">Nome completo</label>
+                <input id="name" type="text" formControlName="name" placeholder="Seu nome completo" />
+              </div>
+
+              <div class="field">
+                <label for="emailRead">E-mail</label>
+                <div class="email-row">
+                  <input id="emailRead" type="email" [value]="profile.email" disabled />
+                  <button type="button" class="btn-ghost" (click)="toggleEmailChangeForm()">
+                    {{ showEmailChangeForm ? 'Cancelar' : 'Alterar' }}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary save-btn" [disabled]="form.invalid || saving">
+                {{ saving ? 'Salvando...' : 'Salvar alterações' }}
+              </button>
+            </form>
+
+            @if (showEmailChangeForm) {
+              <form [formGroup]="emailChangeForm" (ngSubmit)="requestEmailChange()" class="email-change-form">
+                <div class="field">
+                  <label for="newEmail">Novo e-mail</label>
+                  <input id="newEmail" type="email" formControlName="newEmail" placeholder="novo@exemplo.com" autocomplete="email" />
+                  @if (emailChangeForm.get('newEmail')?.invalid && emailChangeForm.get('newEmail')?.touched) {
+                    <span class="field-error">Informe um e-mail válido.</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="confirmNewEmail">Confirmar novo e-mail</label>
+                  <input id="confirmNewEmail" type="email" formControlName="confirmNewEmail" placeholder="novo@exemplo.com" autocomplete="email" />
+                  @if (emailChangeForm.errors?.['emailMismatch'] && emailChangeForm.get('confirmNewEmail')?.touched) {
+                    <span class="field-error">Os e-mails não coincidem.</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="emailChangePassword">Senha atual</label>
+                  <input id="emailChangePassword" type="password" formControlName="currentPassword" placeholder="••••••••" autocomplete="current-password" />
+                  @if (emailChangeForm.get('currentPassword')?.invalid && emailChangeForm.get('currentPassword')?.touched) {
+                    <span class="field-error">Informe sua senha atual.</span>
+                  }
+                </div>
+                <button type="submit" class="btn-primary save-btn" [disabled]="emailChangeForm.invalid || emailChangeSending">
+                  {{ emailChangeSending ? 'Enviando...' : 'Enviar link de verificação' }}
+                </button>
+              </form>
+            }
+          </div>
+
+          <!-- Alterar senha -->
+          <div class="card bento cfg-card cfg-senha">
+            <div class="bento-head"><span class="bento-title">Alterar senha</span></div>
+            <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+              <div class="field">
+                <label for="curPass">Senha atual</label>
+                <input id="curPass" type="password" formControlName="currentPassword" placeholder="••••••••" autocomplete="current-password" />
+              </div>
+              <div class="field">
+                <label for="newPass">Nova senha</label>
+                <input id="newPass" type="password" formControlName="newPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password" />
+                @if (passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched) {
+                  <span class="field-error">A nova senha deve ter no mínimo 8 caracteres.</span>
+                }
+              </div>
+              <div class="field">
+                <label for="confirmPass">Confirmar nova senha</label>
+                <input id="confirmPass" type="password" formControlName="confirmNewPassword" placeholder="••••••••" autocomplete="new-password" />
+                @if (passwordForm.errors?.['passwordMismatch'] && passwordForm.get('confirmNewPassword')?.touched) {
+                  <span class="field-error">As senhas não coincidem.</span>
+                }
+              </div>
+              <button type="submit" class="btn-primary save-btn" [disabled]="passwordForm.invalid || passwordSaving">
+                {{ passwordSaving ? 'Alterando...' : 'Atualizar senha' }}
+              </button>
+            </form>
+          </div>
+
+          <!-- Preferências -->
+          <div class="card bento cfg-card cfg-prefs">
+            <div class="bento-head"><span class="bento-title">Preferências</span></div>
+
+            <div class="cfg-section">Notificações</div>
+            <div class="cfg-row">
+              <span>Simulados</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifySimulados"
+                      role="switch" [attr.aria-checked]="prefs().notifySimulados"
+                      (click)="togglePref('notifySimulados')"><i></i></button>
+            </div>
+            @if (prefs().notifySimulados) {
+              <div class="cfg-row">
+                <span class="cfg-label"><app-lottie-icon src="assets/lottie/mail.json" [size]="32" /> Resumo de evolução por e-mail</span>
+                <div class="seg2" role="group" aria-label="Frequência do resumo">
+                  <button type="button" class="seg2-opt" [class.active]="prefs().digestFrequency === 'WEEKLY'"
+                          [attr.aria-pressed]="prefs().digestFrequency === 'WEEKLY'"
+                          (click)="setDigestFrequency('WEEKLY')">Semanal</button>
+                  <button type="button" class="seg2-opt" [class.active]="prefs().digestFrequency === 'MONTHLY'"
+                          [attr.aria-pressed]="prefs().digestFrequency === 'MONTHLY'"
+                          (click)="setDigestFrequency('MONTHLY')">Mensal</button>
+                </div>
+              </div>
+            }
+            <div class="cfg-row">
+              <span>Streak</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifyStreak"
+                      role="switch" [attr.aria-checked]="prefs().notifyStreak"
+                      (click)="togglePref('notifyStreak')"><i></i></button>
+            </div>
+            <div class="cfg-row">
+              <span>Conquistas</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifyAchievements"
+                      role="switch" [attr.aria-checked]="prefs().notifyAchievements"
+                      (click)="togglePref('notifyAchievements')"><i></i></button>
+            </div>
+
+            <div class="cfg-section">Notificações no navegador</div>
+            @if (!push.supported()) {
+              <p class="push-hint">
+                Este navegador não suporta notificações push. No iPhone/iPad, adicione o Sapiamente à
+                Tela de Início (Compartilhar → Adicionar à Tela de Início) e abra por lá.
+              </p>
+            } @else {
+              <div class="cfg-row">
+                <span class="cfg-label">
+                  <app-lottie-icon src="assets/lottie/bolt.json" [size]="32" />
+                  <span class="push-label">
+                    Avisos neste navegador
+                    <small class="push-status" [class.on]="push.subscribed()" [class.blocked]="push.permission() === 'denied'">
+                      @if (push.subscribed()) { Ativadas }
+                      @else if (push.permission() === 'denied') { Bloqueadas pelo navegador }
+                      @else { Desativadas }
+                    </small>
+                  </span>
+                </span>
+                <button type="button" class="toggle" [class.on]="push.subscribed()"
+                        role="switch" [attr.aria-checked]="push.subscribed()" aria-label="Avisos neste navegador"
+                        [disabled]="push.busy() || (!push.subscribed() && push.permission() === 'denied')"
+                        (click)="togglePush()"><i></i></button>
+              </div>
+              @if (push.permission() === 'denied') {
+                <p class="push-hint warn">
+                  Para liberar: clique no cadeado (ou ícone de ajustes) ao lado do endereço do site,
+                  em <b>Notificações</b> escolha <b>Permitir</b> e recarregue a página.
+                </p>
+              }
+            }
+            <div class="cfg-row">
+              <span class="cfg-label"><app-animated-emoji code="2764_fe0f" [size]="32" /> Corações recarregados</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifyHearts"
+                      role="switch" [attr.aria-checked]="prefs().notifyHearts" aria-label="Corações recarregados"
+                      (click)="togglePref('notifyHearts')"><i></i></button>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-label"><app-lottie-icon src="assets/lottie/target.json" [size]="32" /> Desafio diário</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifyDailyChallenge"
+                      role="switch" [attr.aria-checked]="prefs().notifyDailyChallenge" aria-label="Desafio diário"
+                      (click)="togglePref('notifyDailyChallenge')"><i></i></button>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-label"><app-lottie-icon src="assets/lottie/calendar-check.json" [size]="32" /> Provas chegando</span>
+              <button type="button" class="toggle" [class.on]="prefs().notifyExams"
+                      role="switch" [attr.aria-checked]="prefs().notifyExams" aria-label="Provas chegando"
+                      (click)="togglePref('notifyExams')"><i></i></button>
+            </div>
+
+            <div class="cfg-section">Aparência</div>
+            <div class="cfg-row">
+              <span class="cfg-label"><app-lottie-icon src="assets/lottie/moon.json" [size]="32" /> Modo escuro</span>
+              <button type="button" class="toggle" [class.on]="prefs().darkMode"
+                      role="switch" [attr.aria-checked]="prefs().darkMode"
+                      (click)="toggleDarkMode()"><i></i></button>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-label"><app-lottie-icon src="assets/lottie/sun.json" [size]="32" /> Alto contraste</span>
+              <button type="button" class="toggle" [class.on]="theme.highContrast()"
+                      role="switch" [attr.aria-checked]="theme.highContrast()"
+                      (click)="toggleHighContrast()"><i></i></button>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-label"><app-lottie-icon src="assets/lottie/stopwatch.json" [size]="32" /> Formato de tempo no simulado</span>
+              <div class="seg2" role="group" aria-label="Formato de tempo">
+                <button type="button" class="seg2-opt" [class.active]="prefs().timeFormat === 'MINUTES'"
+                        [attr.aria-pressed]="prefs().timeFormat === 'MINUTES'"
+                        (click)="setTimeFormat('MINUTES')">Só minutos</button>
+                <button type="button" class="seg2-opt" [class.active]="prefs().timeFormat === 'HOURS_MINUTES'"
+                        [attr.aria-pressed]="prefs().timeFormat === 'HOURS_MINUTES'"
+                        (click)="setTimeFormat('HOURS_MINUTES')">Hora e minuto</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary save-btn cfg-save" [disabled]="prefsSaving() || !prefsLoaded()"
+                    (click)="savePreferences()">
+              {{ prefsSaving() ? 'Salvando…' : 'Salvar preferências' }}
+            </button>
+          </div>
+
+          <!-- Conta -->
+          <div class="card bento cfg-card cfg-conta">
+            <div class="bento-head"><span class="bento-title">Conta</span></div>
+
+            <div class="cfg-row">
+              <span>Minhas provas <small class="cfg-hint">datas e contagem regressiva</small></span>
+              <button type="button" class="cfg-link as-btn" (click)="editMyExams()">Escolher provas →</button>
+            </div>
+            <div class="cfg-row">
+              <span>Fale Conosco</span>
+              <a class="cfg-link" routerLink="/fale-conosco">Enviar mensagem →</a>
+            </div>
+            <div class="cfg-row">
+              <span>Termos de uso</span>
+              <a class="cfg-link" routerLink="/termos">Ler termos →</a>
+            </div>
+            <div class="cfg-row">
+              <span>Sessão</span>
+              <button type="button" class="btn-secondary acct-btn" (click)="logout()">Sair</button>
+            </div>
+            <div class="cfg-row danger-row">
+              <span>Zona de perigo</span>
+              @if (!confirmingDelete()) {
+                <button type="button" class="btn-danger acct-btn" (click)="startDeleteAccount()">Excluir conta</button>
+              } @else {
+                <span class="confirm-cluster">
+                  <span class="confirm-label">Excluir mesmo?</span>
+                  <button type="button" class="btn-danger acct-btn" (click)="confirmDeleteAccount()">Sim, excluir</button>
+                  <button type="button" class="btn-secondary acct-btn" (click)="abortDeleteAccount()">Manter</button>
+                </span>
+              }
+            </div>
+          </div>
+
+      </div>
+
+    }
+
+    <!-- ── Aba: Evolução ──────────────────────────────────────────────────── -->
+    @if (activeView() === 'desempenho') {
+
+      @if (historyLoading()) {
+        <div class="card perf-card">
+          <app-mascot-loader [size]="80" label="Carregando histórico…" />
+        </div>
+      } @else {
+        <div class="card perf-card">
+          <div class="perf-header">
+            <div class="perf-title">Evolução de Desempenho</div>
+            @if (hasHistory) {
+              <div class="perf-meta">
+                <span class="perf-avg">Média: <strong>{{ avgPerformance | number:'1.1-1' }}%</strong></span>
+                <span class="perf-trend" [class]="trendClass">{{ trendLabel }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Seletor de período -->
+          <div class="period-selector">
+            @for (p of PERIODS; track p) {
+              <button
+                class="period-btn"
+                [class.active]="selectedPeriod() === p"
+                [disabled]="!enabledPeriods()[p]"
+                (click)="selectedPeriod.set(p)">
+                {{ p }}d
+              </button>
+            }
+          </div>
+
+          @if (hasHistory) {
+            <apx-chart
+              [series]="chartSeries()"
+              [chart]="chartOptions.chart"
+              [xaxis]="chartXAxis()"
+              [yaxis]="chartOptions.yaxis"
+              [stroke]="chartOptions.stroke"
+              [fill]="chartOptions.fill"
+              [dataLabels]="chartOptions.dataLabels"
+              [colors]="chartOptions.colors"
+              [grid]="chartOptions.grid"
+              [tooltip]="chartOptions.tooltip"
+              [markers]="chartOptions.markers"
+            ></apx-chart>
+          } @else {
+            <div class="perf-empty">
+              Faça pelo menos 2 simulados para ver a evolução do seu desempenho.
+            </div>
+          }
+        </div>
+      }
+
+    }
+
+    <!-- ── Aba: Trilha (#9) ─────────────────────────────────────────────── -->
+    @if (activeView() === 'roleta') {
+      @if (roletaLoading()) {
+        <div class="card perf-card"><app-mascot-loader [size]="80" label="Carregando evolução da roleta…" /></div>
+      } @else if (roletaStats(); as rs) {
+        @if (rs.totalSessions > 0) {
+          <div class="rstat-grid">
+            <div class="card rstat"><span class="rstat-label">Acurácia</span><span class="rstat-value display-num">{{ rs.accuracyPercent | number:'1.0-0' }}%</span></div>
+            <div class="card rstat"><span class="rstat-label">Sessões</span><span class="rstat-value display-num">{{ rs.totalSessions }}</span></div>
+            <div class="card rstat"><span class="rstat-label">Questões</span><span class="rstat-value display-num">{{ rs.totalAnswered }}</span></div>
+            <div class="card rstat"><span class="rstat-label">Melhor sequência</span><span class="rstat-value display-num">{{ rs.bestStreak }}</span></div>
+            <div class="card rstat"><span class="rstat-label">XP na roleta</span><span class="rstat-value display-num">{{ rs.totalXp }}</span></div>
+            <div class="card rstat"><span class="rstat-label">Moedas</span><span class="rstat-value display-num">{{ rs.totalCoins }}</span></div>
+          </div>
+
+          <div class="card perf-card">
+            <div class="perf-title">Desempenho por área</div>
+            <div class="rarea-list">
+              @for (a of rs.byArea; track a.area) {
+                <div class="rarea-row">
+                  <span class="rarea-name">{{ areaLabels[a.area] || a.area }}</span>
+                  <div class="rarea-bar"><i [style.width.%]="a.accuracyPercent"></i></div>
+                  <span class="rarea-pct display-num">{{ a.accuracyPercent | number:'1.0-0' }}% <small>({{ a.correct }}/{{ a.answered }})</small></span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="card perf-card">
+            <div class="perf-title">Acurácia ao longo do tempo</div>
+            @if (rs.accuracyByDay.length > 1) {
+              <div class="rday-chart">
+                @for (d of rs.accuracyByDay; track d.date) {
+                  <div class="rday-col" [title]="d.date + ': ' + (d.accuracyPercent | number:'1.0-0') + '%'">
+                    <div class="rday-bar" [style.height.%]="d.accuracyPercent || 2"></div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="perf-empty">Jogue em mais dias para ver a evolução da acurácia.</div>
+            }
+          </div>
+        } @else {
+          <div class="card perf-card"><div class="perf-empty">Você ainda não completou sessões na roleta. Jogue para ver sua evolução aqui.</div></div>
+        }
+      }
+    }
+
+  }
+</div>

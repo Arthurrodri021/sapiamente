@@ -1,0 +1,137 @@
+# Regras de alerta do backend — avaliadas pelo Prometheus, roteadas pelo Alertmanager.
+# Thresholds são padrões conservadores para dev; ajuste por ambiente conforme o tráfego real.
+# Todas usam métricas que já existem (http_server_requests, up, JVM, HikariCP) — sem mudança no backend.
+
+groups:
+  # ── Disponibilidade ─────────────────────────────────────────────────────────
+  - name: platform-backend-availability
+    rules:
+      - alert: BackendDown
+        expr: up{job="platform-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend fora do ar"
+          description: "O target {{ $labels.job }} não responde ao scrape há mais de 1 minuto."
+
+  # ── HTTP / segurança ────────────────────────────────────────────────────────
+  - name: platform-backend-http
+    rules:
+      - alert: HighErrorRate5xx
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="platform-backend",status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{application="platform-backend"}[5m])), 0.001)
+          > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taxa de erro 5xx > 5%"
+          description: "Mais de 5% das requisições retornaram 5xx nos últimos 5 minutos."
+
+      - alert: AuthUnauthorizedSpike
+        expr: sum(rate(http_server_requests_seconds_count{application="platform-backend",status=~"401|403"}[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pico de 401/403"
+          description: "Volume anormal de 401/403 (> 1/s por 5 min) — possível credential stuffing / brute force."
+
+      - alert: RateLimitSpike
+        expr: sum(rate(http_server_requests_seconds_count{application="platform-backend",status="429"}[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pico de 429 (rate limit)"
+          description: "Rate limiting disparando com frequência (> 0,5/s por 5 min) — tráfego abusivo/anômalo."
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="platform-backend"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência p95 > 1s"
+          description: "O p95 das requisições passou de 1s por 10 minutos."
+
+      - alert: PaymentWebhookErrors
+        expr: sum(rate(http_server_requests_seconds_count{application="platform-backend",uri=~"/api/billing/webhook.*",status=~"4..|5.."}[10m])) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Erros no webhook de pagamento"
+          description: "O webhook do gateway está retornando erro — assinaturas podem não estar sendo ativadas."
+
+      - alert: PasswordResetSpike
+        expr: sum(rate(http_server_requests_seconds_count{application="platform-backend",uri="/api/auth/forgot-password"}[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pico de recuperação de senha"
+          description: "Volume anormal de /api/auth/forgot-password (> 0,5/s por 5 min) — possível abuso do fluxo de reset."
+
+  # ── Healthcheck externo (black-box via Blackbox Exporter) ────────────────────
+  - name: platform-blackbox
+    rules:
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Endpoint {{ $labels.instance }} inacessível"
+          description: "A sonda black-box falhou (probe_success=0) por 1 min em {{ $labels.instance }} — app fora do ar / rede / borda."
+
+      - alert: ProbeSlow
+        expr: probe_duration_seconds > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sonda lenta em {{ $labels.instance }}"
+          description: "A resposta HTTP da sonda passou de 2s por 5 min em {{ $labels.instance }}."
+
+      - alert: SslCertExpiringSoon
+        # Só para alvos https (probe_ssl_earliest_cert_expiry > 0). Fica dormente nos alvos http locais.
+        expr: probe_ssl_earliest_cert_expiry > 0 and (probe_ssl_earliest_cert_expiry - time()) < 86400 * 14
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificado TLS expirando em {{ $labels.instance }}"
+          description: "O certificado de {{ $labels.instance }} expira em menos de 14 dias."
+
+  # ── Recursos ────────────────────────────────────────────────────────────────
+  - name: platform-backend-resources
+    rules:
+      - alert: JvmHeapHigh
+        expr: |
+          sum(jvm_memory_used_bytes{application="platform-backend",area="heap"})
+          /
+          clamp_min(sum(jvm_memory_max_bytes{application="platform-backend",area="heap"} > 0), 1)
+          > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Heap JVM > 90%"
+          description: "Uso de heap acima de 90% por 10 minutos — risco de pressão de GC / OOM."
+
+      - alert: DbPoolSaturation
+        expr: |
+          hikaricp_connections_active{application="platform-backend"}
+          /
+          clamp_min(hikaricp_connections_max{application="platform-backend"}, 1)
+          > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pool de conexões quase saturado"
+          description: "Conexões ativas acima de 90% do pool HikariCP por 5 minutos."

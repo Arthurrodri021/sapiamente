@@ -1,0 +1,23 @@
+<div class="rk-wrap">
+  <div class="rk-head">
+    <h1>Ranking</h1>
+    <p>Suba na Liga da semana e dispute o topo em cada dinâmica.</p>
+  </div>
+
+  <div class="pills rk-pills">
+    <button type="button" class="pill" [class.active]="leagueActive()" (click)="selectLeague()">🏆 Liga</button>
+    @for (b of boards; track b.id) {
+      <button type="button" class="pill" [class.active]="!leagueActive() && active().id === b.id" (click)="select(b)">
+        {{ b.label }}
+      </button>
+    }
+  </div>
+
+  <div class="card rk-card">
+    @if (leagueActive()) {
+      <app-league />
+    } @else {
+      <app-leaderboard [board]="active().id" [period]="active().period" [scoreLabel]="active().scoreLabel" />
+    }
+  </div>
+</div>

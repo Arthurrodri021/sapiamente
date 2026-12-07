@@ -1,0 +1,17 @@
+@if (!consent.decided()) {
+  <div class="cookie-bar" role="dialog" aria-label="Consentimento de cookies">
+    <div class="cookie-text">
+      <span class="cookie-emoji">🍪</span>
+      <p>
+        Usamos cookies essenciais para o funcionamento do site e, com o seu consentimento,
+        cookies de anúncios e medição. Você pode rejeitar os não essenciais sem perder as
+        funções principais. Saiba mais na
+        <a routerLink="/privacidade">Política de Privacidade</a>.
+      </p>
+    </div>
+    <div class="cookie-actions">
+      <button type="button" class="btn-soft" (click)="consent.reject()">Rejeitar</button>
+      <button type="button" class="btn-primary" (click)="consent.accept()">Aceitar</button>
+    </div>
+  </div>
+}

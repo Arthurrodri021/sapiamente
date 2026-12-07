@@ -1,0 +1,26 @@
+@if (show()) {
+  <div class="tc-overlay">
+    <div class="tc-modal card">
+      <div class="tc-icon"><span class="material-icons">gavel</span></div>
+      <h2>Termos de Uso e Privacidade</h2>
+      <p class="tc-sub">
+        Atualizamos nossos Termos de Uso e Política de Privacidade. Para continuar usando a
+        Sapiamente, você precisa ler e aceitar as condições.
+      </p>
+
+      <a class="tc-read" routerLink="/termos" target="_blank" rel="noopener">
+        <span class="material-icons">description</span> Ler os Termos completos
+      </a>
+
+      <div class="tc-actions">
+        <button type="button" class="btn-primary" (click)="accept()" [disabled]="saving()">
+          {{ saving() ? 'Registrando...' : 'Eu aceito' }}
+        </button>
+        <button type="button" class="btn-soft" (click)="decline()" [disabled]="saving()">
+          Não aceito
+        </button>
+      </div>
+      <p class="tc-note">Ao recusar, você será desconectado e não poderá usar a plataforma.</p>
+    </div>
+  </div>
+}

@@ -1,0 +1,279 @@
+// ══════════════════════════════════════════════════════════════════════════════
+//  Corpo do artigo do blog (.blog-prose) — global para servir o artigo público
+//  (/blog/:slug) E a pré-visualização do editor no admin com o MESMO visual.
+//  HTML gerado por modules/blog/blog-markdown.ts. Cores só por tokens (--prose-* em
+//  styles.scss, com variantes de dark e alto contraste).
+// ══════════════════════════════════════════════════════════════════════════════
+.blog-prose {
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: anywhere;
+
+  > :first-child { margin-top: 0; }
+
+  p { margin: 0 0 1.15em; }
+
+  h2 {
+    margin: 1.8em 0 0.6em;
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    color: var(--text);
+    scroll-margin-top: 96px;
+  }
+  h3 {
+    margin: 1.5em 0 0.5em;
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  h4 { margin: 1.3em 0 0.4em; font-size: 18px; font-weight: 800; color: var(--text); }
+
+  a {
+    color: var(--prose-link);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    &:hover { text-decoration-thickness: 3px; }
+  }
+
+  strong { font-weight: 800; }
+
+  // list-style explícito: o preflight do Tailwind zera os marcadores de ul/ol.
+  ul, ol { margin: 0 0 1.15em; padding-left: 1.4em; }
+  ul { list-style: disc; }
+  li { margin: 0.3em 0; }
+  li::marker { color: var(--teal); font-weight: 700; }
+
+  blockquote {
+    margin: 1.4em 0;
+    padding: 16px 20px;
+    border-left: 4px solid var(--prose-quote-bar);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--prose-quote-bg);
+    color: var(--text);
+    font-style: italic;
+    > :last-child { margin-bottom: 0; }
+  }
+
+  code {
+    padding: 0.12em 0.42em;
+    border-radius: 6px;
+    background: var(--prose-code-bg);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+  }
+  pre {
+    margin: 1.4em 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    border-radius: var(--r-sm);
+    background: var(--prose-code-bg);
+    border: 1px solid var(--line);
+    code { padding: 0; background: none; font-size: 14.5px; line-height: 1.6; }
+  }
+
+  .bp-math {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0 0.2em;
+    border-radius: 6px;
+    background: var(--prose-code-bg);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  img { max-width: 100%; height: auto; border-radius: var(--r-md); }
+  figure { margin: 1.6em 0; img { display: block; width: 100%; } }
+
+  hr { margin: 2em 0; border: none; border-top: 1px solid var(--line-2); }
+
+  // Lista numerada como passos (círculo com o número).
+  ol {
+    list-style: none;
+    counter-reset: bp-step;
+    padding-left: 0;
+
+    > li {
+      counter-increment: bp-step;
+      position: relative;
+      padding-left: 2.6em;
+      margin: 0.7em 0;
+      &::before {
+        content: counter(bp-step);
+        position: absolute;
+        left: 0;
+        top: 0.1em;
+        width: 1.75em;
+        height: 1.75em;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--teal-soft);
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 0.85em;
+        font-weight: 700;
+      }
+    }
+  }
+
+  // ── Caixas de destaque ([!DICA] / [!ATENCAO] / [!INFO] / [!RESUMO]) ──
+  .bp-callout {
+    margin: 1.6em 0;
+    padding: 18px 20px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.94em;
+    line-height: 1.65;
+    > :last-child { margin-bottom: 0; }
+    ul, ol { margin-bottom: 0; }
+  }
+  .bp-callout-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px !important;
+    font-family: var(--display);
+    font-size: 1.04em;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .bp-callout--dica    { background: var(--ok-soft);   border-color: transparent; }
+  .bp-callout--atencao { background: var(--warn-soft); border-color: transparent; }
+  .bp-callout--info    { background: var(--teal-soft); border-color: transparent; }
+  .bp-callout--resumo  { box-shadow: var(--sh-soft); border-left: 4px solid var(--teal); }
+
+  // ── Cartões de datas (```datas) ──
+  .bp-dates {
+    list-style: none;
+    padding: 0;
+    margin: 1.4em 0 1.8em;
+    display: grid;
+    // auto-fit: poucos cartões se esticam para ocupar a linha inteira (sem buraco à direita).
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .bp-date {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--teal);
+    box-shadow: var(--sh-soft);
+  }
+  .bp-date-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .bp-date-when {
+    font-family: var(--display);
+    font-size: 19px;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .bp-date-desc { font-size: 14.5px; line-height: 1.5; color: var(--text-mid); }
+
+  // ── Tabelas ──
+  .bp-table-wrap {
+    margin: 1.4em 0 1.8em;
+    overflow-x: auto;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-soft);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line-2);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    vertical-align: top;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 700; }
+
+  // ── Gráfico de barras (```barras) — uma série, sem legenda; valor ao lado ──
+  .bp-bars {
+    margin: 1.6em 0;
+    padding: 20px 22px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--sh-soft);
+    ul { list-style: none; padding: 0; margin: 0; }
+  }
+  .bp-bars-title {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .bp-bar {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr) 46px;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 5px 0;
+    font-size: 14px;
+  }
+  .bp-bar-label { color: var(--text-mid); font-weight: 600; }
+  .bp-bar-track { height: 14px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .bp-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--bars-fill);
+  }
+  .bp-bar-value { font-family: var(--display); font-weight: 700; color: var(--text); text-align: right; }
+  .bp-bar:hover .bp-bar-fill { filter: brightness(1.12); }
+  .bp-bars-source { margin: 12px 0 0 !important; font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
+
+  @for $w from 0 through 100 {
+    .bp-w-#{$w} { width: $w * 1%; }
+  }
+}
+
+// Barras: --teal-deep passa de 3:1 sobre a superfície clara; no escuro, --teal.
+.blog-prose { --bars-fill: var(--teal-deep); }
+html.dark .blog-prose { --bars-fill: var(--teal); }
+
+@media (max-width: 560px) {
+  .blog-prose { font-size: 17px; h2 { font-size: 24px; } h3 { font-size: 20px; } }
+}

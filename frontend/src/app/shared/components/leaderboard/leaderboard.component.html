@@ -1,0 +1,98 @@
+@if (loading()) {
+  <div class="lb-empty">Carregando…</div>
+} @else if (data(); as d) {
+  @if (d.top.length) {
+    <div class="lb-list">
+      @for (e of d.top; track e.rank) {
+        <div class="lb-row" [class.me]="e.isMe"
+             (mouseenter)="onEnter(e.userId, $event)" (mouseleave)="onLeave()">
+          <span class="lb-rank">
+            @if (e.rank <= 3) {
+              <app-lottie-icon class="lb-trophy" [src]="trophyFor(e.rank)" [size]="30" />
+            } @else {
+              {{ e.rank }}
+            }
+          </span>
+          <span class="lb-ava">
+            @if (e.hasAvatar) {
+              <img [src]="avatarUrl(e.userId)" alt="" loading="lazy" />
+            } @else {
+              {{ initial(e.name) }}
+            }
+          </span>
+          <span class="lb-name">{{ e.name }}@if (e.isMe) {<span class="lb-you"> · você</span>}</span>
+          <span class="lb-score">{{ e.score }} <small>{{ scoreLabel }}</small></span>
+        </div>
+      }
+    </div>
+    @if (d.me && d.me.rank > d.top.length) {
+      <div class="lb-sep">sua posição</div>
+      <div class="lb-row me"
+           (mouseenter)="onEnter(d.me.userId, $event)" (mouseleave)="onLeave()">
+        <span class="lb-rank">
+          @if (d.me.rank <= 3) {
+            <app-lottie-icon class="lb-trophy" [src]="trophyFor(d.me.rank)" [size]="30" />
+          } @else {
+            {{ d.me.rank }}
+          }
+        </span>
+        <span class="lb-ava">
+          @if (d.me.hasAvatar) {
+            <img [src]="avatarUrl(d.me.userId)" alt="" loading="lazy" />
+          } @else {
+            {{ initial(d.me.name) }}
+          }
+        </span>
+        <span class="lb-name">{{ d.me.name }}<span class="lb-you"> · você</span></span>
+        <span class="lb-score">{{ d.me.score }} <small>{{ scoreLabel }}</small></span>
+      </div>
+    }
+  } @else {
+    <div class="lb-empty">Ninguém pontuou ainda nesta janela.<br>Jogue para aparecer aqui! <app-lottie-icon class="lottie-inline" src="assets/lottie/trophy.json" [size]="24" /></div>
+  }
+} @else {
+  <div class="lb-empty">Não foi possível carregar o ranking.</div>
+}
+
+<!-- ── Cartão do jogador (hover) ─────────────────────────────────────────── -->
+@if (hover(); as h) {
+  <div class="lb-card" [style.left.px]="h.x + 16" [style.top.px]="h.y + 16">
+    @if (h.card; as c) {
+      <div class="lb-card-head">
+        <span class="lb-card-ava">
+          @if (c.hasAvatar) {
+            <img [src]="avatarUrl(c.userId)" alt="" />
+          } @else {
+            {{ initial(c.name) }}
+          }
+        </span>
+        <b class="lb-card-name">{{ c.name }}</b>
+      </div>
+
+      @if (c.rankings.length) {
+        <div class="lb-card-sec">Rankings</div>
+        @for (r of c.rankings; track r.board) {
+          <div class="lb-card-rank">
+            <span>{{ r.label }}</span>
+            <b>#{{ r.rank }} · {{ r.score }}</b>
+          </div>
+        }
+      } @else {
+        <div class="lb-card-none">Ainda não está em nenhum ranking.</div>
+      }
+
+      <div class="lb-card-sec">Conquistas</div>
+      @if (c.achievements.length) {
+        <div class="lb-card-achs">
+          @for (a of c.achievements; track a.name) {
+            <app-medal-icon class="lb-card-ach" [title]="a.name" [code]="a.code" [icon]="a.icon" [size]="24" />
+          }
+        </div>
+      } @else {
+        <div class="lb-card-none">Sem conquistas ainda.</div>
+      }
+    } @else {
+      <div class="lb-card-loading">Carregando…</div>
+    }
+  </div>
+}

@@ -1,0 +1,90 @@
+<div class="guest-page">
+  <header class="guest-top">
+    <a routerLink="/" class="brand">Sapiamente</a>
+    <a routerLink="/auth/login" class="btn-ghost-link">Entrar</a>
+  </header>
+
+  @switch (screen()) {
+    @case ('loading') {
+      <div class="guest-stage center">
+        <app-mascot-loader label="Preparando sua roleta…" />
+      </div>
+    }
+
+    @case ('error') {
+      <div class="guest-stage center">
+        <h2>Ops!</h2>
+        <p>Não foi possível carregar a amostra agora. Tente novamente em instantes.</p>
+        <a routerLink="/" class="btn-primary">Voltar ao início</a>
+      </div>
+    }
+
+    @case ('play') {
+      <div class="guest-hud">
+        <span class="hud-progress">Questão {{ displayNumber() }} de {{ GUEST_LIMIT }}</span>
+        <span class="hud-score">✓ {{ correctCount() }} acertos</span>
+      </div>
+
+      @if (current(); as q) {
+        <div class="guest-stage">
+          <div class="q-meta">
+            <span class="q-subject">{{ q.subject || 'Questão' }}</span>
+            @if (q.origin) { <span class="q-origin">📄 {{ q.origin }}</span> }
+            <span class="diff-pill" [attr.data-diff]="q.difficulty">{{ diffLabel(q.difficulty) }}</span>
+          </div>
+
+          <div class="q-statement" [innerHTML]="q.statement | formatText"></div>
+
+          <div class="q-options">
+            @for (opt of q.options; track opt.id) {
+              <button
+                type="button"
+                class="q-opt"
+                [attr.data-state]="optionState(opt.id)"
+                [disabled]="answered() || submitting()"
+                (click)="select(opt.id)">
+                <span class="opt-label">{{ opt.label }}</span>
+                <span class="opt-text" [innerHTML]="opt.text | formatText"></span>
+              </button>
+            }
+          </div>
+
+          @if (answered()) {
+            <div class="q-feedback" [class.ok]="lastCorrect()" [class.no]="!lastCorrect()">
+              {{ lastCorrect() ? 'Boa! Você acertou.' : 'Quase! Veja a alternativa correta em destaque.' }}
+            </div>
+          }
+
+          <div class="q-actions">
+            @if (!answered()) {
+              <button type="button" class="btn-primary"
+                      [disabled]="!selectedOptionId() || submitting()" (click)="confirm()">
+                {{ submitting() ? 'Verificando…' : 'Confirmar' }}
+              </button>
+            } @else {
+              <button type="button" class="btn-primary" (click)="next()">
+                {{ answeredTotal() >= GUEST_LIMIT ? 'Ver resultado' : 'Próxima questão' }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    @case ('wall') {
+      <div class="guest-stage center wall">
+        <div class="wall-emoji">🎉</div>
+        <h2>Você mandou bem!</h2>
+        <p class="wall-score">Você acertou <strong>{{ correctCount() }}</strong> de {{ answeredTotal() }} questões.</p>
+        <p class="wall-msg">
+          Crie sua conta grátis para continuar praticando, ganhar XP, moedas, subir no ranking
+          e acompanhar sua evolução.
+        </p>
+        <div class="wall-actions">
+          <a routerLink="/auth/register" class="btn-primary">Criar conta grátis</a>
+          <a routerLink="/auth/login" class="btn-secondary">Já tenho conta</a>
+        </div>
+      </div>
+    }
+  }
+</div>

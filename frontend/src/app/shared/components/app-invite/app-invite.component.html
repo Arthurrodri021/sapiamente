@@ -1,0 +1,15 @@
+@if (visible()) {
+  <div class="app-invite" role="dialog" aria-label="Usar o aplicativo Sapiamente">
+    <img class="ai-mascot" src="assets/mascote/projeto-answer-sapo-gamificacao-512.png" alt="" width="52" height="52" />
+    <div class="ai-text">
+      <b>O Sapiamente tem app!</b>
+      <p>Estude com mais praticidade no celular. Se já tiver o app, abrimos ele com a sua conta.</p>
+    </div>
+    <div class="ai-actions">
+      <button type="button" class="btn-soft" (click)="notNow()">Agora não</button>
+      <button type="button" class="btn-lime" [disabled]="opening()" (click)="openApp()">
+        {{ opening() ? 'Abrindo…' : 'Abrir no app' }}
+      </button>
+    </div>
+  </div>
+}

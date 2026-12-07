@@ -1,0 +1,16 @@
+# Normaliza tudo para LF no repositório (compatível com deploy Linux)
+* text=auto eol=lf
+
+# Binários — sem conversão
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.jar  binary
+*.class binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.eot   binary

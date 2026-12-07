@@ -1,0 +1,94 @@
+/* ============================================================
+   Questões reportadas — detalhe expansível + histórico
+   (o modal de pré-visualização .pv-* vive no tema global _admin-theme.scss)
+   ============================================================ */
+
+/* Botão "Ver detalhes" */
+.rep-expand {
+  display: inline-flex; align-items: center; gap: 3px;
+  margin-left: auto;
+  background: none; border: none; cursor: pointer;
+  font-size: 12px; font-weight: 700; color: var(--teal-deep, #0A8C7E);
+  padding: 2px 4px; border-radius: 8px;
+  transition: 0.15s ease;
+}
+.rep-expand:hover { background: rgba(15, 183, 166, 0.10); }
+.rep-expand .material-icons { font-size: 17px; }
+
+/* Container do detalhe */
+.rep-detail-loading {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 10px; font-size: 12.5px; color: var(--text-dim);
+}
+.rep-detail-loading .material-icons { font-size: 16px; }
+
+.rep-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface-2, #F5F8F4);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* Quebra por motivo */
+.rep-reasons {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+}
+.rep-reason-chip {
+  font-size: 11.5px; font-weight: 600; color: var(--text-mid);
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 3px 9px; border-radius: 999px;
+}
+.rep-reason-chip b { color: var(--coral-deep, #D14637); margin-left: 2px; }
+
+/* Comentários dos alunos */
+.rep-comments { display: flex; flex-direction: column; gap: 8px; }
+.rep-comment {
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rep-comment-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11.5px;
+}
+.rep-reporter { font-weight: 800; color: var(--text); }
+.rep-reason-tag {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  color: var(--teal-deep, #0A8C7E);
+  background: rgba(15, 183, 166, 0.10);
+  padding: 2px 7px; border-radius: 999px;
+}
+.rep-date { margin-left: auto; color: var(--text-dim); }
+.rep-comment-text { margin: 5px 0 0; font-size: 13px; color: var(--text); font-style: italic; }
+.rep-comment-empty { margin: 5px 0 0; font-size: 12.5px; color: var(--text-dim); }
+
+/* Ações do detalhe */
+.rep-detail-actions {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px dashed var(--line-2);
+}
+
+/* ── Histórico ── */
+.rep-hist-action {
+  flex-shrink: 0; width: 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 8px 0; border-radius: 13px;
+  background: rgba(15, 183, 166, 0.10);
+  color: var(--teal-deep, #0A8C7E);
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.rep-hist-action .material-icons { font-size: 20px; }
+.rep-hist-action.removido {
+  background: rgba(255, 107, 94, 0.12);
+  color: var(--coral-deep, #D14637);
+}
+
+.rep-hist-meta { font-size: 11.5px; color: var(--text-dim); }
+.rep-hist-foot {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 6px; font-size: 11.5px; color: var(--text-dim);
+}
+.rep-hist-foot .material-icons { font-size: 14px; }

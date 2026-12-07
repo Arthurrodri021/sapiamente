@@ -1,0 +1,98 @@
+<section class="quiz lp-card" aria-label="Minijogo: teste 3 questões sem cadastro">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="segs" aria-hidden="true">
+      @for (done of segments(); track $index) {
+        <span class="seg" [class.on]="done"></span>
+      }
+    </div>
+    <div class="counters">
+      <span class="ctr">
+        <app-animated-emoji code="2764_fe0f" [size]="22" />
+        <b>{{ hearts() }}</b><span class="sr">corações</span>
+      </span>
+      <span class="ctr" [class.off]="!streak()">
+        <app-animated-emoji code="1f525" [size]="22" />
+        <b>{{ streak() }}</b><span class="sr">dia de ofensiva</span>
+      </span>
+      <span class="ctr pts">
+        <app-animated-emoji code="1f31f" [size]="22" />
+        <b>{{ points() }}</b><span class="sr">pontos</span>
+        @for (k of (popId() ? [popId()] : []); track k) {
+          <span class="pop" aria-hidden="true">+10</span>
+        }
+      </span>
+    </div>
+  </div>
+
+  @if (!finished()) {
+    <!-- PERGUNTA -->
+    @for (q of [question()]; track index()) {
+      <div class="body">
+        <div class="meta">
+          <span class="chip-area">{{ q.area }}</span>
+          <span class="count">Questão {{ index() + 1 }} de {{ total }}</span>
+        </div>
+        <p class="statement" #statement tabindex="-1">{{ q.statement }}</p>
+
+        <div class="opts" role="group" [attr.aria-label]="'Alternativas da questão ' + (index() + 1)">
+          @for (opt of q.options; track $index; let i = $index) {
+            <button type="button" class="opt" [attr.data-state]="optionState(i)"
+                    [attr.aria-pressed]="selected() === i" [disabled]="answered()"
+                    (click)="choose(i)">
+              <span class="letter">{{ letters[i] }}</span>
+              <span class="opt-text">{{ opt }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- FEEDBACK -->
+    <div class="feedback" [class.ok]="answered() && correct()" [class.bad]="answered() && !correct()" aria-live="polite">
+      @if (!answered()) {
+        <p class="hint">Toque em uma alternativa para responder.</p>
+      } @else {
+        <div class="fb-row">
+          @if (correct()) {
+            <app-animated-emoji class="fb-ic" code="1f389" [size]="46" />
+          } @else {
+            <!-- Chave = nº do erro: o componente é montado de novo e a animação recomeça a cada erro. -->
+            @for (k of [wrongCount()]; track k) {
+              <app-animated-emoji class="fb-ic" code="1f494" [size]="46" [loop]="true" />
+            }
+          }
+          <div class="fb-text">
+            @if (correct()) {
+              <b class="fb-title ok-t">Mandou bem!</b>
+              <span>+10 pontos</span>
+            } @else {
+              <b class="fb-title bad-t">Quase. −1 coração</b>
+              <span>Resposta certa: {{ correctLabel() }}</span>
+            }
+          </div>
+          <button #continueBtn type="button" class="lp-btn"
+                  [class.lp-btn--neon]="correct()" [class.lp-btn--error]="!correct()" (click)="next()">
+            {{ isLast() ? 'Ver resultado' : 'Continuar' }}
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- RESULTADO -->
+    <div class="result">
+      <app-animated-emoji code="1f3c6" [size]="104" />
+      <h3 class="r-title" #resultTitle tabindex="-1">Fase concluída!</h3>
+      <p class="r-sub">Você acertou {{ hits() }} de {{ total }} e fez {{ points() }} pontos.</p>
+      <div class="r-chips">
+        <span class="r-chip warn"><app-animated-emoji code="1f525" [size]="20" /> Ofensiva acesa: 1 dia</span>
+        <span class="r-chip"><app-animated-emoji code="2764_fe0f" [size]="20" />
+          {{ hearts() }} {{ hearts() === 1 ? 'coração restante' : 'corações restantes' }}</span>
+      </div>
+      <div class="r-actions">
+        <a class="lp-btn lp-btn--neon" routerLink="/auth/register">Criar conta e salvar</a>
+        <button type="button" class="again" (click)="restart()">Jogar de novo</button>
+      </div>
+    </div>
+  }
+</section>

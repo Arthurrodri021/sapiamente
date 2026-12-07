@@ -1,0 +1,235 @@
+<!-- ── Editor ── -->
+@if (editorOpen()) {
+  <div class="adm-card" #editorCard>
+    <div class="adm-card-head">
+      <div>
+        <h3 class="adm-card-title">
+          <span class="material-icons">edit_note</span>
+          {{ editingId() ? 'Editar artigo' : 'Novo artigo' }}
+        </h3>
+        <p class="adm-card-sub">
+          Conteúdo em Markdown. A pré-visualização ao lado usa o mesmo renderizador do blog público.
+        </p>
+      </div>
+    </div>
+
+    <div class="blog-form">
+      <div class="bf-field span-2">
+        <label>Título</label>
+        <input class="adm-input" maxlength="200" placeholder="Como montar um cronograma de estudos para o ENEM"
+               [ngModel]="form().title" (ngModelChange)="updateForm('title', $event)" />
+      </div>
+      <div class="bf-field span-2">
+        <label>Slug (URL)</label>
+        <input class="adm-input" maxlength="160" placeholder="como-montar-um-cronograma"
+               [class.invalid]="form().slug && !slugValid()"
+               [ngModel]="form().slug" (ngModelChange)="updateSlug($event)" />
+        <small [class.err]="form().slug && !slugValid()">
+          @if (form().slug && !slugValid()) {
+            Use só letras minúsculas, números e hífens.
+          } @else {
+            sapiamente.com/blog/{{ form().slug || '…' }}
+          }
+        </small>
+      </div>
+      <div class="bf-field span-full">
+        <label>Resumo</label>
+        <textarea class="adm-textarea" maxlength="500" rows="2"
+                  placeholder="Uma ou duas frases que aparecem no card e como descrição do artigo."
+                  [ngModel]="form().excerpt" (ngModelChange)="updateForm('excerpt', $event)"></textarea>
+      </div>
+      <div class="bf-field">
+        <label>Categoria</label>
+        <select class="adm-input" [ngModel]="form().category" (ngModelChange)="updateForm('category', $event)">
+          @for (c of categories; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+        </select>
+      </div>
+      <div class="bf-field">
+        <label>Autor</label>
+        <input class="adm-input" maxlength="120" placeholder="Equipe Sapiamente"
+               [ngModel]="form().authorName" (ngModelChange)="updateForm('authorName', $event)" />
+      </div>
+      <div class="bf-field span-2">
+        <label>Tags (separadas por vírgula)</label>
+        <input class="adm-input" placeholder="enem, redação, cronograma"
+               [ngModel]="form().tags" (ngModelChange)="updateForm('tags', $event)" />
+      </div>
+
+      <!-- Capa -->
+      <div class="bf-field span-full">
+        <label>Capa (JPEG, PNG ou WebP · máx. 5 MB · ideal 1600×900)</label>
+        <div class="bf-cover">
+          <div class="bf-cover-thumb">
+            @if (coverSrc(form().coverUrl)) {
+              <img [src]="coverSrc(form().coverUrl)" alt="Capa do artigo" />
+            } @else {
+              <span class="material-icons">image</span>
+            }
+          </div>
+          <div class="bf-cover-actions">
+            <label class="adm-btn sm">
+              <span class="material-icons">upload</span>
+              {{ uploading() ? 'Enviando…' : 'Enviar imagem' }}
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                     [disabled]="uploading()" (change)="onCoverSelected($event)" />
+            </label>
+            @if (form().coverUrl) {
+              <button type="button" class="adm-btn sm ghost" (click)="updateForm('coverUrl', '')">
+                <span class="material-icons">close</span> Remover capa
+              </button>
+            }
+            <small>Sem capa, o card usa a cor da categoria.</small>
+          </div>
+        </div>
+        <input class="adm-input" maxlength="500" placeholder="…ou cole a URL da capa (ex.: /assets/blog/guia-enem-2026.svg)"
+               [ngModel]="form().coverUrl" (ngModelChange)="updateForm('coverUrl', $event)" />
+      </div>
+
+      <!-- Conteúdo + pré-visualização -->
+      <div class="bf-field span-full">
+        <label>Conteúdo (Markdown) · {{ wordCount() }} palavras · ~{{ estimatedMinutes() }} min</label>
+        <div class="bf-editor">
+          <textarea class="adm-textarea bf-md" spellcheck="true"
+                    placeholder="## Primeiro tópico&#10;&#10;Texto do parágrafo com **negrito**, *itálico* e [link](https://…).&#10;&#10;- item&#10;- item&#10;&#10;> citação&#10;&#10;Fórmula: |math|\frac{1}{2}|/math|"
+                    [ngModel]="form().content" (ngModelChange)="updateForm('content', $event)"></textarea>
+          <div class="bf-preview">
+            <span class="bf-preview-label">Pré-visualização</span>
+            @if (form().content.trim()) {
+              <div #preview class="blog-prose" [innerHTML]="previewHtml()"></div>
+            } @else {
+              <p class="bf-preview-empty">O texto aparece aqui enquanto você escreve.</p>
+            }
+          </div>
+        </div>
+        <small>
+          Títulos com <code>##</code> viram o sumário "Neste artigo" (a partir de 2). HTML não é interpretado.
+        </small>
+      </div>
+
+      <!-- SEO -->
+      <div class="bf-field span-2">
+        <label>Título SEO (opcional)</label>
+        <input class="adm-input" maxlength="200" placeholder="Usa o título se vazio"
+               [ngModel]="form().seoTitle" (ngModelChange)="updateForm('seoTitle', $event)" />
+      </div>
+      <div class="bf-field span-2">
+        <label>Descrição SEO (opcional)</label>
+        <input class="adm-input" maxlength="320" placeholder="Usa o resumo se vazio"
+               [ngModel]="form().seoDescription" (ngModelChange)="updateForm('seoDescription', $event)" />
+      </div>
+
+      <!-- Publicação -->
+      <div class="bf-field">
+        <label>Status</label>
+        <select class="adm-input" [ngModel]="form().status" (ngModelChange)="updateForm('status', $event)">
+          <option value="DRAFT">Rascunho</option>
+          <option value="PUBLISHED">Publicado</option>
+          <option value="SCHEDULED">Agendado</option>
+        </select>
+      </div>
+      <div class="bf-field">
+        <label>{{ needsDate() ? 'Publicar em' : 'Data de publicação (opcional)' }}</label>
+        <input class="adm-input" type="datetime-local"
+               [ngModel]="form().publishedAt" (ngModelChange)="updateForm('publishedAt', $event)" />
+        <small>
+          @if (needsDate()) { Obrigatória para agendar. }
+          @else if (form().status === 'PUBLISHED') { Vazio = agora. Data futura vira agendado. }
+          @else { Rascunho não aparece no blog. }
+        </small>
+      </div>
+      <div class="bf-field">
+        <label>Tempo de leitura (min)</label>
+        <input class="adm-input" type="number" min="1" max="600" [placeholder]="'Auto (' + estimatedMinutes() + ')'"
+               [ngModel]="form().readingMinutes" (ngModelChange)="updateForm('readingMinutes', $event)" />
+      </div>
+    </div>
+
+    <div class="bf-actions">
+      <button class="adm-btn teal" [disabled]="!canSave()" (click)="save()">
+        <span class="material-icons">save</span>
+        {{ saving() ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <button class="adm-btn sm" (click)="closeEditor()">
+        <span class="material-icons">close</span> Cancelar
+      </button>
+    </div>
+  </div>
+}
+
+<!-- ── Lista ── -->
+<div class="adm-card">
+  <div class="adm-card-head">
+    <h3 class="adm-card-title"><span class="material-icons">article</span>Artigos</h3>
+    <div class="adm-card-actions">
+      <label class="adm-btn" title="Lê um artigo com front matter (docs/blog/posts/*.md) e preenche o editor">
+        <span class="material-icons">upload_file</span> Importar .md
+        <input type="file" accept=".md,text/markdown,text/plain" hidden (change)="onMarkdownSelected($event)" />
+      </label>
+      <button class="adm-btn teal" (click)="newPost()">
+        <span class="material-icons">add</span> Novo artigo
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar os artigos</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (posts().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Título</th><th>Categoria</th><th>Status</th><th>Publicação</th><th>Atualizado</th>
+            <th style="width: 300px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of posts(); track p.id) {
+            <tr>
+              <td>
+                <b>{{ p.title }}</b>
+                <div class="adm-muted bl-slug">/blog/{{ p.slug }}</div>
+              </td>
+              <td>{{ p.categoryLabel }}</td>
+              <td><span class="adm-tag" [class]="statusTag[p.effectiveStatus]">{{ statusLabel[p.effectiveStatus] }}</span></td>
+              <td>{{ fmtDate(p.publishedAt) || '—' }}</td>
+              <td>{{ fmtDate(p.updatedAt) || '—' }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="adm-btn sm" (click)="edit(p)">
+                    <span class="material-icons">edit</span> Editar
+                  </button>
+                  <button class="adm-btn sm" (click)="togglePublished(p)">
+                    <span class="material-icons">{{ p.effectiveStatus === 'DRAFT' ? 'publish' : 'unpublished' }}</span>
+                    {{ p.effectiveStatus === 'DRAFT' ? 'Publicar' : 'Despublicar' }}
+                  </button>
+                  @if (p.effectiveStatus === 'PUBLISHED') {
+                    <a class="adm-btn sm ghost" [href]="publicUrl(p)" target="_blank" rel="noopener">
+                      <span class="material-icons">open_in_new</span> Ver
+                    </a>
+                  }
+                  <button class="adm-btn sm danger" (click)="remove(p)">
+                    <span class="material-icons">delete</span> Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">article</span>
+      <b>Nenhum artigo ainda</b>
+      <span>Clique em “Novo artigo” para escrever o primeiro.</span>
+    </div>
+  }
+</div>

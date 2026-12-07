@@ -1,0 +1,50 @@
+@if (league(); as l) {
+  <div class="card bento lgc">
+    <div class="lgc-head">
+      <span class="lgc-kick">Liga semanal</span>
+      <span class="lgc-close">Fecha em {{ daysLeft() }} dia{{ daysLeft() === 1 ? '' : 's' }}</span>
+    </div>
+
+    <div class="lgc-main">
+      <app-lottie-icon class="lgc-emoji" [src]="tierAsset(l.tierIndex)" [size]="64" aria-hidden="true" />
+      <div class="lgc-info">
+        <h3 class="lgc-tier">Liga {{ l.tierName }}</h3>
+        @if (l.myRank > 0) {
+          <p class="lgc-rank"><b>#{{ l.myRank }}</b> na sua sala · {{ l.myXp }} XP na semana</p>
+        } @else {
+          <p class="lgc-rank">Ganhe XP esta semana para entrar no placar.</p>
+        }
+        @if (me(); as m) {
+          @switch (m.zone) {
+            @case ('PROMOTION') { <span class="lgc-zone up">↑ Zona de promoção</span> }
+            @case ('RELEGATION') { <span class="lgc-zone down">↓ Zona de rebaixamento</span> }
+            @default {
+              @if (xpToPromotion() > 0) {
+                <span class="lgc-zone">Faltam <b>{{ xpToPromotion() }} XP</b> para a zona de promoção</span>
+              }
+            }
+          }
+        }
+      </div>
+    </div>
+
+    @if (podium().length > 0) {
+      <ol class="lgc-podium">
+        @for (e of podium(); track e.userId) {
+          <li [class.me]="e.isMe">
+            <span class="lgc-pos">{{ e.rank }}º</span>
+            @if (e.hasAvatar) {
+              <img class="lgc-av" [src]="avatarUrl(e.userId)" alt="" loading="lazy" />
+            } @else {
+              <span class="lgc-av ph">{{ initials(e.name) }}</span>
+            }
+            <span class="lgc-name">{{ e.isMe ? 'Você' : e.name }}</span>
+            <span class="lgc-xp">{{ e.xp }} XP</span>
+          </li>
+        }
+      </ol>
+    }
+
+    <a class="btn-lime lgc-cta" routerLink="/ranking">Ver ranking completo ▸</a>
+  </div>
+}

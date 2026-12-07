@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <rect width="320" height="320" fill="#FFF0C9"/>
+  <g transform="translate(160,160) scale(2.5)">
+    <path d="M-10 -34 Q-20 -50 -6 -50 Q-4 -42 -10 -34 Z" fill="#C7322B"/>
+    <path d="M-2 -36 Q0 -56 10 -50 Q6 -42 -2 -36 Z" fill="#E2453C"/>
+    <path d="M6 -34 Q18 -48 22 -40 Q14 -36 6 -34 Z" fill="#C7322B"/>
+    <ellipse cx="-30" cy="34" rx="12" ry="18" fill="#2F7FD8"/>
+    <ellipse cx="30" cy="34" rx="12" ry="18" fill="#2F7FD8"/>
+    <ellipse cx="-28" cy="26" rx="9" ry="9" fill="#FFC93C"/>
+    <ellipse cx="28" cy="26" rx="9" ry="9" fill="#FFC93C"/>
+    <ellipse cx="0" cy="34" rx="28" ry="20" fill="#E2453C"/>
+    <circle cx="0" cy="-6" r="32" fill="#E2453C"/>
+    <ellipse cx="-14" cy="-10" rx="12" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="14" cy="-10" rx="12" ry="13" fill="#FFFFFF"/>
+    <circle cx="-14" cy="-10" r="6" fill="#2A2118"/>
+    <circle cx="14" cy="-10" r="6" fill="#2A2118"/>
+    <circle cx="-15.5" cy="-11.5" r="2" fill="#FFFFFF"/>
+    <circle cx="12.5" cy="-11.5" r="2" fill="#FFFFFF"/>
+    <circle cx="-24" cy="6" r="4.5" fill="#F58A84"/>
+    <circle cx="24" cy="6" r="4.5" fill="#F58A84"/>
+    <ellipse cx="0" cy="12" rx="8" ry="8" fill="#2B2B33"/>
+    <path d="M-12 0 Q0 -7 12 0 Q12 14 0 24 Q-12 14 -12 0 Z" fill="#EFE7D4"/>
+    <path d="M-7 4 Q0 1 7 4" fill="none" stroke="#C9BFA8" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

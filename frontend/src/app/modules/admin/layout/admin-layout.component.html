@@ -1,0 +1,92 @@
+<div class="adm-root" [attr.data-adm-theme]="theme()">
+
+  <!-- ── Header de duas linhas (navegação no topo) ── -->
+  <header class="adm-header">
+    <div class="adm-header-row">
+      <a class="adm-brand" [routerLink]="['/admin', 'dashboard']" aria-label="Sapiamente Admin — Visão geral">
+        <div class="adm-brand-mark">S</div>
+        <div class="adm-brand-text">
+          <b>Sapiamente</b>
+          <span>Admin</span>
+        </div>
+      </a>
+
+      <nav class="adm-groups" aria-label="Grupos do painel">
+        @for (group of groups; track group.label) {
+          <button type="button" class="adm-group" [class.active]="activeGroup() === group"
+                  [attr.aria-current]="activeGroup() === group ? 'true' : null"
+                  (click)="openGroup(group)">
+            {{ group.label }}
+          </button>
+        }
+      </nav>
+
+      <div class="adm-header-spacer"></div>
+
+      <label class="adm-search">
+        <span class="material-icons">search</span>
+        <input #searchInput type="text" placeholder="Buscar…" aria-label="Buscar no painel" />
+        <kbd>Ctrl K</kbd>
+      </label>
+
+      <button type="button" class="adm-round-btn" (click)="toggleTheme()"
+              [title]="theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+              [attr.aria-label]="theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'">
+        <span class="material-icons">{{ theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
+
+      <div class="adm-env" [class.local]="!isProd">
+        <span class="adm-env-dot"></span>
+        {{ envLabel }}
+      </div>
+
+      <div class="adm-avatar-wrap">
+        <button type="button" class="adm-avatar" (click)="toggleMenu()"
+                [attr.aria-expanded]="menuOpen()" aria-haspopup="menu"
+                [title]="userName()">
+          {{ userInitials() }}
+        </button>
+        @if (menuOpen()) {
+          <div class="adm-menu-backdrop" (click)="menuOpen.set(false)"></div>
+          <div class="adm-menu" role="menu">
+            <div class="adm-menu-user">
+              <span class="adm-user-avatar">{{ userInitials() }}</span>
+              <div>
+                <b>{{ userName() }}</b>
+                <span>{{ userEmail() && userEmail() !== userName() ? userEmail() : 'Administrador' }}</span>
+              </div>
+            </div>
+            <button type="button" class="adm-menu-item danger" role="menuitem" (click)="backToApp()">
+              <span class="material-icons">logout</span>
+              Voltar ao app do aluno
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Linha 2 — sub-abas do grupo ativo -->
+    <nav class="adm-tabs" aria-label="Páginas do grupo">
+      @for (item of activeGroup().items; track item.id) {
+        <a class="adm-tab" [routerLink]="['/admin', item.id]" routerLinkActive="active">
+          <span class="material-icons">{{ item.icon }}</span>
+          {{ item.label }}
+          @if (item.badge && badgeCount(item) > 0) {
+            <span class="adm-tab-badge">{{ badgeCount(item) }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </header>
+
+  <!-- ── Conteúdo ── -->
+  <main class="adm-content" [class.wide]="wide()">
+    <div class="adm-page-head">
+      <span class="adm-eyebrow">{{ pageHead().section }}</span>
+      <h1 class="adm-page-title">{{ pageHead().title }}</h1>
+      <p class="adm-page-desc">{{ pageHead().description }}</p>
+    </div>
+    <router-outlet />
+  </main>
+
+</div>

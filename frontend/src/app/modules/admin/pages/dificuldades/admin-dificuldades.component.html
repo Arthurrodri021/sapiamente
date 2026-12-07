@@ -1,0 +1,240 @@
+<!-- ── Filtros ── -->
+<div class="adm-card">
+  <div class="adm-filters">
+    <div class="adm-field">
+      <label>Período</label>
+      <div class="adm-pills">
+        @for (p of periods; track p.days) {
+          <button type="button" class="adm-pill" [class.active]="days() === p.days" (click)="setDays(p.days)">{{ p.label }}</button>
+        }
+      </div>
+    </div>
+    <div class="adm-field">
+      <label>Origem das respostas</label>
+      <div class="adm-pills">
+        @for (s of sources; track s.id) {
+          <button type="button" class="adm-pill" [class.active]="source() === s.id" (click)="setSource(s.id)">{{ s.label }}</button>
+        }
+      </div>
+    </div>
+    <div class="adm-field">
+      <label>Prova</label>
+      <select class="adm-select" [ngModel]="examType()" (ngModelChange)="setExamType($event)">
+        <option value="">Todas</option>
+        @for (t of data()?.examTypes ?? []; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>Mínimo de respostas por questão</label>
+      <select class="adm-select" [ngModel]="minAnswers()" (ngModelChange)="setMin($event)">
+        @for (n of minOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (loading()) {
+  <app-admin-spinner label="Aguarde" />
+} @else if (data(); as d) {
+
+  <!-- ── Leitura guiada ── -->
+  <div class="adm-callout info" style="margin-bottom: 16px;">
+    <span class="material-icons">lightbulb</span>
+    <div>
+      <b style="font-weight: 600;">Leitura guiada</b>
+      <ul>
+        @for (f of d.findings; track $index) { <li>{{ f }}</li> }
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── Números gerais ── -->
+  <div class="adm-kpi-grid" style="margin-bottom: 16px;">
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">quiz</span>Respostas</span>
+      <b>{{ d.summary.answers | number:'1.0-0' }}</b>
+      <small class="adm-kpi-foot">{{ d.summary.questions | number:'1.0-0' }} questões diferentes</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">group</span>Alunos</span>
+      <b>{{ d.summary.students | number:'1.0-0' }}</b>
+      <small class="adm-kpi-foot">contas de admin ficam de fora</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">task_alt</span>Acerto geral</span>
+      <b>{{ pct(d.summary.accuracyPct) }}</b>
+      <small class="adm-kpi-foot">todas as disciplinas</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">timer</span>Tempo por questão</span>
+      <b>{{ seconds(d.summary.avgTimeSeconds) }}</b>
+      <small class="adm-kpi-foot">média no simulado (a Trilha não mede tempo)</small>
+    </div>
+  </div>
+
+  <!-- ── Saídas do simulado (eventos) ── -->
+  @if (d.exits.exits > 0) {
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">logout</span>Saídas do simulado sem finalizar</h3>
+      <p class="adm-card-sub">Pela medição de navegação (quem aceitou os cookies), no período escolhido.</p>
+      <div class="adm-kpi-grid">
+        <div class="adm-kpi">
+          <span class="adm-kpi-label"><span class="material-icons">exit_to_app</span>Saídas</span>
+          <b>{{ d.exits.exits | number:'1.0-0' }}</b>
+          <small class="adm-kpi-foot">{{ d.exits.pauses }} pelo botão pausar · {{ d.exits.leaves }} ao ir para outra tela</small>
+        </div>
+        <div class="adm-kpi">
+          <span class="adm-kpi-label"><span class="material-icons">checklist</span>Respondidas ao sair</span>
+          <b>{{ d.exits.avgAnswered != null ? (d.exits.avgAnswered | number:'1.0-1') : '—' }}</b>
+          <small class="adm-kpi-foot">questões, em média</small>
+        </div>
+        <div class="adm-kpi">
+          <span class="adm-kpi-label"><span class="material-icons">percent</span>Progresso ao sair</span>
+          <b>{{ pct(d.exits.avgProgressPct) }}</b>
+          <small class="adm-kpi-foot">da prova respondida, em média</small>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Disciplinas ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">menu_book</span>Acerto por disciplina</h3>
+    <p class="adm-card-sub">
+      Da menor para a maior taxa de acerto. "Chute rápido" = erros no simulado respondidos em menos de 20 s.
+      Disciplinas com menos de {{ smallSample }} respostas aparecem esmaecidas: a amostra ainda é pequena.
+    </p>
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Disciplina</th><th>Respostas</th><th>Alunos</th><th style="min-width: 150px;">Acerto</th>
+            <th>Fácil</th><th>Média</th><th>Difícil</th><th>Tempo (certo · errado)</th><th>Chute rápido</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of d.subjects; track s.subject) {
+            <tr [style.opacity]="s.answers < smallSample ? 0.55 : null">
+              <td><b>{{ s.subject }}</b>@if (s.area) {<br><span class="adm-muted" style="font-size: 11.5px;">{{ areaLabel(s.area) }}</span>}</td>
+              <td>{{ s.answers | number:'1.0-0' }}</td>
+              <td>{{ s.students | number:'1.0-0' }}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div class="adm-bar" [class.err]="barClass(s.accuracyPct) === 'err'" [class.warn]="barClass(s.accuracyPct) === 'warn'" style="flex: 1;"><i [style.width.%]="s.accuracyPct ?? 0"></i></div>
+                  <b style="min-width: 44px; text-align: right;">{{ pct(s.accuracyPct) }}</b>
+                </div>
+              </td>
+              <td>{{ pct(s.easyPct) }}</td>
+              <td>{{ pct(s.mediumPct) }}</td>
+              <td>{{ pct(s.hardPct) }}</td>
+              <td>{{ seconds(s.avgTimeCorrect) }} · {{ seconds(s.avgTimeWrong) }}</td>
+              <td>{{ pct(s.fastWrongPct) }}</td>
+            </tr>
+          }
+          @if (d.subjects.length === 0) {
+            <tr><td colspan="9"><div class="adm-empty"><span class="material-icons">inbox</span><b>Sem respostas no período</b></div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Questões que mais derrubam ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">report</span>Questões que mais derrubam</h3>
+    <p class="adm-card-sub">
+      Menor acerto primeiro (questões com {{ d.minAnswers }}+ respostas). "Mais marcada errada" mostra a alternativa
+      que mais engana — quando ela passa a certa, vale conferir o gabarito. Clique para ver as alternativas.
+    </p>
+    <ng-container *ngTemplateOutlet="questionTable; context: { list: d.hardestQuestions, key: 'h', calib: false }" />
+  </div>
+
+  <!-- ── Dificuldade desalinhada ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">tune</span>Dificuldade cadastrada desalinhada</h3>
+    <p class="adm-card-sub">
+      Fácil com menos de 50% de acerto, Difícil acima de 70%, Média abaixo de 25% ou acima de 90%.
+      A dificuldade alimenta a Trilha adaptativa e a estimativa ENEM: corrigir aqui melhora as duas.
+    </p>
+    <ng-container *ngTemplateOutlet="questionTable; context: { list: d.miscalibrated, key: 'm', calib: true }" />
+  </div>
+}
+
+<ng-template #questionTable let-list="list" let-key="key" let-calib="calib">
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th>Questão</th><th>Disciplina</th><th>{{ calib ? 'Cadastrada como' : 'Dificuldade' }}</th>
+          <th>Respostas</th><th>Acerto</th>
+          @if (calib) { <th>Na prática</th> } @else { <th>Mais marcada errada</th> }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (q of list; track q.questionId) {
+          <tr style="cursor: pointer;" (click)="toggle(q, key)"
+              [style.background]="expanded() === key + q.questionId ? 'var(--a-select)' : null">
+            <td><b>{{ q.questionCode }}</b><br><span class="adm-muted" style="font-size: 11.5px;">{{ q.examName }}</span></td>
+            <td>{{ q.subject ?? '—' }}</td>
+            <td>{{ difficultyLabel(q.difficulty) }}</td>
+            <td>{{ q.answers | number:'1.0-0' }}</td>
+            <td><b [class.adm-warn-text]="(q.accuracyPct ?? 0) < 40">{{ pct(q.accuracyPct) }}</b></td>
+            @if (calib) {
+              <td>
+                <span class="adm-tag" [class.err]="q.calibration === 'HARDER'" [class.info]="q.calibration === 'EASIER'">
+                  {{ q.calibration === 'HARDER' ? 'Mais difícil' : 'Mais fácil' }}
+                </span>
+              </td>
+            } @else {
+              <td>
+                @if (q.topWrongLabel) {
+                  <span class="adm-tag" [class.err]="(q.topWrongPct ?? 0) > (q.accuracyPct ?? 0)"
+                        [class.warn]="(q.topWrongPct ?? 0) <= (q.accuracyPct ?? 0)">
+                    {{ q.topWrongLabel }} · {{ pct(q.topWrongPct) }}
+                  </span>
+                } @else { <span class="adm-muted">—</span> }
+              </td>
+            }
+            <td><span class="material-icons adm-muted">{{ expanded() === key + q.questionId ? 'expand_less' : 'expand_more' }}</span></td>
+          </tr>
+          @if (expanded() === key + q.questionId) {
+            <tr>
+              <td colspan="7" style="background: var(--a-select);">
+                @if (q.snippet) { <p style="margin: 0 0 10px; line-height: 1.5;">{{ q.snippet }}</p> }
+                @if (q.options.length) {
+                  <div style="display: grid; gap: 6px; max-width: 560px;">
+                    @for (o of q.options; track o.label) {
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <b style="width: 18px;">{{ o.label }}</b>
+                        <div class="adm-bar" [class.err]="!o.correct && (o.pct ?? 0) >= 30" style="flex: 1;">
+                          <i [style.width.%]="o.pct ?? 0" [style.background]="o.correct ? 'var(--a-ok)' : null"></i>
+                        </div>
+                        <span style="min-width: 92px; font-size: 12.5px;">{{ pct(o.pct) }} · {{ o.count }}
+                          @if (o.correct) { <span class="adm-tag ok" style="margin-left: 4px;">certa</span> }
+                        </span>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="adm-muted" style="margin: 0;">Questão de múltipla escolha: a distribuição por alternativa não se aplica.</p>
+                }
+                <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                  <a class="adm-btn" [routerLink]="['/admin/provas', q.examId, 'revisar']" [queryParams]="{ question: q.questionId }"
+                     (click)="$event.stopPropagation()">
+                    <span class="material-icons">edit</span>Abrir para corrigir
+                  </a>
+                  <span class="adm-muted" style="font-size: 12.5px;">Tempo médio: {{ seconds(q.avgTimeSeconds) }}</span>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+        @if (list.length === 0) {
+          <tr><td colspan="7"><div class="adm-empty"><span class="material-icons">inbox</span>
+            <b>{{ calib ? 'Nenhuma questão desalinhada' : 'Nenhuma questão com respostas suficientes' }}</b></div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

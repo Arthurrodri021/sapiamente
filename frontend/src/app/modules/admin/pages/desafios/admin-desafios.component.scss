@@ -1,0 +1,54 @@
+// Formulário de metas em grade responsiva (alinha os campos com espaçamento consistente,
+// em vez das linhas flex do tema que embolavam). Reusa .adm-input/.adm-switch/.adm-btn do tema.
+:host { display: block; }
+
+.chal-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 16px;
+  margin-bottom: 18px;
+}
+
+.chal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  > label {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    text-transform: uppercase; color: var(--text-mid);
+  }
+
+  // O switch "Ativo" alinha ao fundo do campo (para ficar na linha de base dos inputs).
+  .adm-switch { margin-top: 4px; }
+
+  &.span-2 { grid-column: span 2; }
+  &.span-full { grid-column: 1 / -1; }
+}
+
+.chal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+}
+
+// Ações da tabela: espaçamento uniforme entre Editar / Ativar / Remover (evita botões colados).
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .chal-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chal-field.span-2,
+  .chal-field.span-full { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .chal-form { grid-template-columns: 1fr; }
+}

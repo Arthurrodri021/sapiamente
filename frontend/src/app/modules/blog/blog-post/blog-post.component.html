@@ -1,0 +1,104 @@
+<div class="bp">
+  <a class="bp-back" routerLink="/blog">← Blog</a>
+
+  @if (loading()) {
+    <app-mascot-loader label="Carregando artigo…" />
+  } @else if (notFound()) {
+    <div class="bp-state">
+      <span class="bp-state-ico" aria-hidden="true">🧭</span>
+      <h1>Artigo não encontrado</h1>
+      <p>Esse artigo não existe ou saiu do ar. Que tal ver os outros?</p>
+      <a class="btn btn-primary" routerLink="/blog">Ver todos os artigos</a>
+    </div>
+  } @else if (error()) {
+    <div class="bp-state">
+      <span class="bp-state-ico" aria-hidden="true">⚠️</span>
+      <h1>Não foi possível carregar o artigo</h1>
+      <p>Verifique sua conexão e tente de novo.</p>
+      <button type="button" class="btn btn-primary" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (post(); as p) {
+    <article>
+      <header class="bp-head">
+        <a class="bp-cat" routerLink="/blog" [queryParams]="{ categoria: p.category }">{{ p.categoryLabel }}</a>
+        <h1 class="bp-title">{{ p.title }}</h1>
+        @if (p.excerpt) { <p class="bp-lead">{{ p.excerpt }}</p> }
+        <div class="bp-meta">
+          <span class="bp-avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="bp-meta-text">
+            <b>{{ p.authorName || 'Equipe Sapiamente' }}</b>
+            <span>
+              @if (date()) { {{ date() }} · }{{ p.readingMinutes }} min de leitura
+            </span>
+          </span>
+        </div>
+      </header>
+
+      <div class="bp-cover" [style.background]="category()?.cover ?? 'var(--teal)'">
+        @if (cover()) {
+          <img [src]="cover()" [alt]="p.title" (error)="coverFailed.set(true)" />
+        } @else {
+          <span class="bp-cover-word" aria-hidden="true">{{ category()?.word ?? 'Blog' }}</span>
+        }
+      </div>
+
+      <div class="bp-col">
+        @if (headings().length >= 2) {
+          <nav class="bp-toc" aria-label="Neste artigo">
+            <b>Neste artigo</b>
+            <ol [class.numbered]="tocNumbered()">
+              @for (h of headings(); track h.id) {
+                <li><button type="button" (click)="goToHeading(h.id)">{{ h.text }}</button></li>
+              }
+            </ol>
+          </nav>
+        }
+
+        <div #prose class="blog-prose" [innerHTML]="html()" (click)="onProseClick($event)"></div>
+
+        @if (p.tags.length) {
+          <ul class="bp-tags" aria-label="Tags">
+            @for (t of p.tags; track t) { <li>#{{ t }}</li> }
+          </ul>
+        }
+
+        <div class="bp-share">
+          <app-share-buttons [text]="p.title" [url]="shareUrl()" label="Compartilhar artigo" />
+        </div>
+      </div>
+
+      <!-- CTA de conversão -->
+      <section class="bp-cta">
+        @if (isLoggedIn) {
+          <h2>Bora colocar em prática?</h2>
+          <p>Continue sua trilha e transforme a leitura em acertos.</p>
+          <div class="bp-cta-actions">
+            <a class="btn btn-primary" routerLink="/trilha">Continuar minha trilha</a>
+          </div>
+        } @else {
+          <h2>Estude com a Sapiamente</h2>
+          <p>Simulados gamificados, trilhas de questões e, no ENEM, nota TRI na hora. Comece grátis.</p>
+          <div class="bp-cta-actions">
+            <a class="btn btn-primary" routerLink="/auth/register">Crie sua conta grátis</a>
+            <a class="bp-cta-outline" routerLink="/trilha-demo">Experimente uma trilha</a>
+          </div>
+        }
+      </section>
+
+      @if (showAds()) {
+        <app-ad-slot class="bp-ad" [slot]="adSlots.blogArtigo" label="Publicidade" [upgradeLink]="true" />
+      }
+
+      @if (related().length) {
+        <section class="bp-related">
+          <h2>Posts relacionados</h2>
+          <div class="bp-related-grid">
+            @for (r of related(); track r.slug) {
+              <app-blog-card [post]="r" [headingLevel]="3" />
+            }
+          </div>
+        </section>
+      }
+    </article>
+  }
+</div>

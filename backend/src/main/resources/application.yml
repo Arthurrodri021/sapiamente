@@ -1,0 +1,192 @@
+spring:
+  application:
+    name: platform-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+  servlet:
+    multipart:
+      # Limite do container acima dos limites de negócio (1MB no AvatarService,
+      # 20MB no upload de provas), para que o erro amigável da aplicação seja
+      # retornado em vez do erro do Tomcat.
+      max-file-size: 25MB
+      max-request-size: 30MB
+
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      keepalive-time: 60000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+    ignore-migration-patterns: "*:missing"
+
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain
+
+platform:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:answer-platform}
+    audience: ${JWT_AUDIENCE:answer-app}
+    access-token-expiration-ms: 3600000
+    # 1 dia — seguro com rotação + detecção de reuso (RefreshTokenService).
+    refresh-token-expiration-ms: 86400000
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:disabled}
+  billing:
+    # Segredo compartilhado para validar webhooks do gateway (header asaas-access-token).
+    # Vazio em dev/test => verificação ignorada (mock). Obrigatório em prod.
+    webhook-secret: ${BILLING_WEBHOOK_SECRET:}
+  google-play:
+    # Assinatura Premium pelo Google Play Billing (app Android). Conta de serviço com acesso à
+    # Google Play Developer API: o JSON da chave, em texto ou base64. Em branco => desativado.
+    package-name: ${GOOGLE_PLAY_PACKAGE_NAME:com.sapiamente.sapiamente_app}
+    service-account-json: ${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:}
+    # Segredo da URL de push do Pub/Sub (notificações em tempo real). Obrigatório em prod.
+    rtdn-token: ${GOOGLE_PLAY_RTDN_TOKEN:}
+  asaas:
+    # Chave de API do Asaas. Em branco => AsaasPaymentProvider desativado (MockPaymentProvider assume).
+    api-key: ${ASAAS_API_KEY:}
+    base-url: ${ASAAS_BASE_URL:https://api-sandbox.asaas.com/v3}
+    success-url: ${ASAAS_SUCCESS_URL:http://localhost:4200/planos?checkout=success}
+  email:
+    # Chave de API do Brevo. Em branco => BrevoEmailProvider desativado (MockEmailProvider assume).
+    # Preencha BREVO_API_KEY no .env (dev OU prod) para enviar e-mails de verdade.
+    brevo-api-key: ${BREVO_API_KEY:}
+    brevo-base-url: ${BREVO_BASE_URL:https://api.brevo.com/v3}
+    from: ${MAIL_FROM:no-reply@sapiamente.local}
+    from-name: ${MAIL_FROM_NAME:Answer}
+    # Base para montar os links dos e-mails (confirmação, reset). Em prod use a URL do frontend.
+    app-base-url: ${APP_BASE_URL:http://localhost:4200}
+  r2:
+    # Cloudflare R2 (imagens de questões, API S3-compatível). Em branco => storage desativado (no-op).
+    # Token S3 da API R2 com Object Read & Write. As chaves NUNCA devem ser logadas/commitadas.
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key-id: ${R2_ACCESS_KEY_ID:}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+    bucket: ${R2_BUCKET:answer-questions}
+    # Domínio custom/CDN público do bucket (ex.: https://cdn.seudominio). Sem isso, a URL é só a key.
+    public-base-url: ${R2_PUBLIC_BASE_URL:}
+    # Cache-Control das imagens. Sem 'immutable' para que um re-upload (overwrite) seja refletido
+    # (a CDN revalida por ETag após o TTL). Suba o max-age em prod se quiser mais cache.
+    cache-control: ${R2_CACHE_CONTROL:public, max-age=300, must-revalidate}
+  observability:
+    # URLs da stack de observabilidade (Prometheus/Loki). Em branco => o Dashboard admin cai no
+    # modo Micrometer-só (séries/logs marcadas como indisponíveis), como hoje. Preencha para
+    # acender as séries de 60min (Prometheus) e o stream de logs (Loki).
+    prometheus-url: ${PROMETHEUS_URL:}
+    loki-url: ${LOKI_URL:}
+  turnstile:
+    # Secret em branco => Turnstile desativado (no-op) em dev/test. Preencha só em produção
+    # (env TURNSTILE_SECRET) para exigir o desafio anti-bot em cadastro/login/reset de senha.
+    secret: ${TURNSTILE_SECRET:}
+    verify-url: ${TURNSTILE_VERIFY_URL:https://challenges.cloudflare.com/turnstile/v0/siteverify}
+  security:
+    # Proxies confiáveis (IP exato ou CIDR, separados por vírgula) para honrar CF-Connecting-IP /
+    # X-Forwarded-For no rate limiting. Atrás do cloudflared use a faixa da rede Docker (CIDR — o IP
+    # do container muda a cada recriação). Vazio => IP da conexão direta (rate limit vira global).
+    trusted-proxies: ${TRUSTED_PROXIES:}
+    # Teto do corpo de requisições NÃO-multipart (bytes). Default 2 MB. Multipart tem teto próprio acima.
+    max-json-body-bytes: ${MAX_JSON_BODY_BYTES:2097152}
+    # Passphrase usada para derivar (SHA-256) a chave AES-256-GCM que ofusca o corpo das respostas
+    # de conteúdo de questão (Trilha/Simulado/Desafios) — ver EncryptedResponseBodyAdvice. É
+    # OFUSCAÇÃO, não sigilo real: a mesma chave precisa existir no bundle JS do frontend
+    # (environment.ts `payloadEncryptionKey`) para decifrar, então troque nos dois lados juntos.
+    payload-encryption-key: ${PAYLOAD_ENCRYPTION_KEY:sapiamente-dev-payload-key-change-in-prod}
+  webpush:
+    # Web Push (VAPID). Chaves em branco => envio desativado (no-op), como Asaas/Brevo/R2.
+    # A privada NUNCA deve ser logada/commitada. Gere com: npx web-push generate-vapid-keys
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:contato@sapiamente.com}
+    ttl-seconds: 86400
+    # Horários dos lembretes (fuso America/Sao_Paulo). Corações recarregados vem do HeartsRefillJob.
+    daily-challenge-cron: ${WEBPUSH_DAILY_CHALLENGE_CRON:0 0 12 * * *}
+    streak-reminder-cron: ${WEBPUSH_STREAK_CRON:0 0 19 * * *}
+    # Lembrete "prova chegando" (marcos 30/15/7/3/1/0 dias das provas que o aluno marcou).
+    exam-reminder-cron: ${WEBPUSH_EXAM_CRON:0 0 9 * * *}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  roleta:
+    lives-gate: false
+    max-lives: 5
+    ad-freq: 5
+    adapt-trigger: 3
+    regen-sec: 300
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # health/info públicos; prometheus é raspado pela stack de observabilidade.
+        # `metrics` foi REMOVIDO da exposição — o endpoint /actuator/metrics (detalhado) era
+        # alcançável por qualquer usuário autenticado; o scrape usa /actuator/prometheus.
+        # Em prod, /actuator/prometheus deve ser bloqueado na borda (Cloudflare) ou raspado
+        # apenas pela rede interna da VPS — ver docs/OBSERVABILIDADE.md.
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+    prometheus:
+      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: platform-backend
+    distribution:
+      # habilita histograma de latência (heatmaps/quantis no Grafana)
+      percentiles-histogram:
+        http.server.requests: true
+
+# Sentry — captura de erros. Sem SENTRY_DSN o SDK fica desativado (no-op), como Brevo/R2.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SPRING_PROFILES_ACTIVE:dev}
+  release: ${SENTRY_RELEASE:platform-backend@0.33.0}
+  # Amostragem de tracing (0.0–1.0). Ajustável por ambiente; conservador por padrão.
+  traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:0.1}
+  # Nunca enviar PII por padrão (e-mails, IPs) — privacidade.
+  send-default-pii: false
+  # Só captura logs ERROR como eventos (via sentry-logback).
+  logging:
+    minimum-event-level: error
+    minimum-breadcrumb-level: info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  show-actuator: false

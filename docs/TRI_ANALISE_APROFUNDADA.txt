@@ -1,0 +1,522 @@
+================================================================================
+  ANALISE APROFUNDADA — TEORIA DE RESPOSTA AO ITEM (TRI) NO ENEM
+  Documento de estudo tecnico para implementacao de sistema de calculo de notas
+  Data: 2026-06-14
+  Base: pesquisa multi-fonte verificada (24 alegacoes confirmadas, 1 refutada)
+        fontes primarias do INEP + literatura academica de TRI
+================================================================================
+
+--------------------------------------------------------------------------------
+SUMARIO
+--------------------------------------------------------------------------------
+  1. O que e a TRI e por que o ENEM a usa
+  2. O modelo logistico de 3 parametros (ML3)
+  3. Os tres parametros do item (a, b, c) em profundidade
+  4. A constante de escala D (ponto sensivel)
+  5. Pressupostos do modelo (unidimensionalidade, independencia local)
+  6. Estimacao da proficiencia (theta): MLE vs EAP vs MAP
+  7. A funcao de verossimilhanca e a quadratura gaussiana
+  8. Coerencia pedagogica: o que e, de onde vem, mito vs realidade
+  9. Calibracao dos itens (como o INEP obtem a, b, c)
+ 10. Equalizacao e o metodo de grupos multiplos
+ 11. Transformacao para a escala 0-1000
+ 12. Itens COM e SEM parametros: estrategia para o sistema
+ 13. Onde conseguir os parametros reais (microdados)
+ 14. Implementacao em Java: do zero vs biblioteca
+ 15. Pontos em aberto / ambiguidades nao resolvidas
+ 16. Erros comuns e mitos
+ 17. Glossario
+ 18. Referencias
+
+================================================================================
+1. O QUE E A TRI E POR QUE O ENEM A USA
+================================================================================
+A Teoria de Resposta ao Item (TRI) e um conjunto de modelos matematicos que
+relaciona a PROBABILIDADE de um participante acertar uma questao com:
+  - o conhecimento (traco latente / proficiencia) do participante, e
+  - as caracteristicas (parametros) de cada item.
+
+Diferenca-chave para a Teoria Classica (somar acertos):
+  - Na teoria classica, a nota = numero de acertos. Todos os itens valem igual.
+  - Na TRI, cada item tem peso proprio definido por seus parametros. A nota NAO
+    depende do total de itens, mas de QUAIS itens foram acertados.
+
+Vantagens que motivam o uso no ENEM:
+  - Comparabilidade entre provas/anos diferentes (propriedade de invariancia):
+    o participante recebe notas estatisticamente equivalentes em qualquer versao
+    do exame.
+  - Permite posicionar itens e pessoas na MESMA regua (escala), dando
+    interpretacao pedagogica.
+  - Reduz empates e detalha melhor as notas.
+
+IMPORTANTE: a TRI nao "torna a prova mais dificil". Aplicando ou nao TRI, o mais
+preparado se sai melhor. A TRI muda a METRICA, nao a dificuldade.
+
+================================================================================
+2. O MODELO LOGISTICO DE 3 PARAMETROS (ML3)
+================================================================================
+O ENEM usa o modelo logistico de 3 parametros (ML3 / 3PL), desenvolvido por
+Birnbaum (1968). A probabilidade de resposta correta ao item i por um participante
+de proficiencia theta e:
+
+    P_i(theta) = c_i + (1 - c_i) * 1 / (1 + e^( -D * a_i * (theta - b_i) ))
+
+Notacao formal (notas tecnicas INEP):
+    P(U_ij = 1 | theta_j) = c_i + (1 - c_i) * 1 / (1 + e^( -D*a_i*(theta_j - b_i) ))
+  onde U_ij = 1 se o participante j acertou o item i (0 caso contrario).
+
+Propriedades:
+  - E uma funcao MONOTONICA CRESCENTE em theta: quanto maior o conhecimento,
+    maior a probabilidade de acerto.
+  - Curva em forma de "S" (sigmoide), chamada Curva Caracteristica do Item (CCI).
+  - Assintota inferior = c_i (probabilidade nao cai abaixo do acerto casual).
+  - Assintota superior = 1.
+  - No ponto theta = b_i, a probabilidade vale c_i + (1-c_i)/2 = (1+c_i)/2.
+
+Existem submodelos:
+  - 1PL (Rasch): so dificuldade b (a fixo, c=0).
+  - 2PL: a e b (c=0).
+  - 3PL: a, b e c  <-- ESTE e o do ENEM (multipla escolha permite chute => precisa c).
+
+================================================================================
+3. OS TRES PARAMETROS DO ITEM (a, b, c) EM PROFUNDIDADE
+================================================================================
+a_i — DISCRIMINACAO (tambem "inclinacao"):
+  - Mede o quanto o item separa quem domina de quem nao domina a habilidade.
+  - Geometricamente: a inclinacao da CCI no ponto de maior variacao (em b_i).
+  - a alto  => CCI quase um degrau: pequena variacao de theta muda muito a
+    probabilidade (item discrimina bem).
+  - a baixo => CCI achatada: discrimina pouco.
+  - Restricao: a > 0. Faixa pratica usual: ~0,5 a 3,0. Itens com a muito baixo
+    costumam ser descartados na analise.
+
+b_i — DIFICULDADE (tambem "posicao"):
+  - Posiciona o item na MESMA escala de theta.
+  - Maior b => item mais dificil (exige mais proficiencia para 50%+ de acerto).
+  - Esta na mesma metrica de theta; faixa pratica ~ -3 a +3.
+  - E o parametro que ancora o item na "regua" pedagogica.
+
+c_i — ACERTO CASUAL (assintota inferior / "chute"):
+  - Probabilidade de acertar SEM dominar a habilidade (chute em multipla escolha).
+  - 0 <= c_i < 1. Em prova de 5 alternativas, o "chute aleatorio puro" seria 0,2;
+    na pratica c costuma ficar abaixo disso (bons distratores reduzem o chute).
+  - E o que impede a CCI de cair a zero para theta muito baixo.
+  - Importante: c NAO e simplesmente 1/(numero de alternativas); e estimado dos dados.
+
+INTERPRETACAO CONJUNTA: a nota que maximiza a verossimilhanca depende de QUAIS
+itens (com quais a, b, c) foram acertados. Acertar um item dificil (b alto) e de
+alta discriminacao (a alto) "puxa" theta para cima muito mais do que acertar um
+item facil. Acertar um item dificil SEM ter acertado os faceis e estatisticamente
+explicado pelo termo c (chute) e contribui pouco para theta.
+
+================================================================================
+4. A CONSTANTE DE ESCALA D (PONTO SENSIVEL)
+================================================================================
+D e um fator de escala constante dentro da exponencial. Dois valores aparecem:
+  - D = 1,0   : forma logistica "pura" (default em muita literatura).
+  - D = 1,702 : aproxima a curva logistica a curva da ogiva normal (modelo normal).
+    (valor classico 1,7; refinamentos academicos: ~1,702 a 1,749).
+
+PROBLEMA PRATICO (ambiguidade nao resolvida pelas fontes):
+  - As notas tecnicas do INEP enunciam o modelo GERAL sem fixar publicamente o
+    valor de D operacional do ENEM.
+  - O valor entra na ESTIMACAO dos parametros (calibracao). Logo, o "a" de um item
+    so faz sentido junto do D com que foi calibrado.
+
+REGRA DE OURO PARA O SISTEMA:
+  - Use no calculo o MESMO D usado na calibracao dos parametros que voce carregar.
+  - Trate D como configuracao por LOTE de parametros, nao como constante global fixa.
+  - Se a fonte nao informar, teste empiricamente: calibracoes ENEM-like comumente
+    assumem D=1; valide reproduzindo notas conhecidas.
+
+================================================================================
+5. PRESSUPOSTOS DO MODELO
+================================================================================
+(a) UNIDIMENSIONALIDADE:
+    - Todos os itens de uma area medem UM unico traco latente (a "habilidade
+      dominante" daquela area). Por isso ha 4 escalas (uma por area), nao uma so.
+    - Se itens medissem dimensoes diferentes, o theta unico nao faria sentido.
+
+(b) INDEPENDENCIA LOCAL:
+    - Fixado o theta do participante, as respostas aos itens sao estatisticamente
+      INDEPENDENTES entre si.
+    - Consequencia direta e essencial: a probabilidade do VETOR de respostas e o
+      PRODUTO das probabilidades de cada item (base da funcao de verossimilhanca).
+    - Esta ligado a unidimensionalidade: se o theta captura toda a dimensao comum,
+      o que resta e independente.
+
+Esses pressupostos justificam matematicamente todo o calculo. Violacoes serias
+(ex.: itens que se "dao a resposta" entre si) quebram a estimativa.
+
+================================================================================
+6. ESTIMACAO DA PROFICIENCIA (theta): MLE vs EAP vs MAP
+================================================================================
+Dado o vetor de respostas e os parametros dos itens, precisamos ENCONTRAR o theta.
+Nao ha formula fechada; usam-se metodos numericos.
+
+(1) MLE — Maxima Verossimilhanca:
+    - Acha o theta que maximiza L(theta).
+    - PROBLEMA CRITICO: produz theta = +infinito para quem acerta TUDO e
+      -infinito para quem erra TUDO. Tambem instavel para padroes "aberrantes".
+    - Por isso NAO e adequada sozinha para larga escala.
+
+(2) MAP — Maximo a Posteriori (moda da posteriori):
+    - Maximiza L(theta)*priori(theta). A priori "regulariza" e elimina os
+      infinitos. Resultado e a MODA da distribuicao a posteriori.
+
+(3) EAP — Expected a Posteriori (MEDIA da posteriori):  <-- METODO DO ENEM
+    - Calcula a MEDIA da distribuicao a posteriori de theta.
+    - Usa priori normal N(0,1) do grupo de referencia.
+    - Nao sofre do problema de infinitos da MLE.
+    - E o metodo usado pelo ENEM e pelo SAEB.
+
+VIES (importante saber): estimadores bayesianos (EAP/MAP) sao levemente ENVIESADOS
+por "encolherem" (shrinkage) em direcao a media da priori (0):
+    - SUPERestimam proficiencias baixas (negativas),
+    - SUBestimam proficiencias altas (positivas).
+O erro GLOBAL, porem, costuma ser pequeno; e o trade-off aceito em larga escala.
+Consequencia visivel: o desvio-padrao das proficiencias ESTIMADAS e sempre menor
+que o do grupo (lei da variancia total).
+
+NOTA refutada na pesquisa (transparencia): a ideia de que "os problemas da MLE com
+escores nulos/perfeitos seriam a BASE da penalizacao de coerencia do ENEM" foi
+REFUTADA (0-3 votos). A coerencia decorre do modelo 3PL, nao das limitacoes da MLE.
+
+================================================================================
+7. A FUNCAO DE VEROSSIMILHANCA E A QUADRATURA GAUSSIANA
+================================================================================
+VEROSSIMILHANCA (sob independencia local):
+    L(theta) = PRODUTO_i  P_i(theta)^(u_i) * (1 - P_i(theta))^(1 - u_i)
+  onde u_i = 1 (acerto) ou 0 (erro).
+
+  Em log (recomendado numericamente):
+    log L(theta) = SOMA_i [ u_i*ln(P_i(theta)) + (1-u_i)*ln(1 - P_i(theta)) ]
+
+EAP por quadratura (o ENEM usa 40 PONTOS):
+  A integral da media a posteriori e aproximada por uma soma sobre pontos X_q:
+
+                SOMA_q  X_q * L(X_q) * A(X_q)
+    theta_EAP = --------------------------------
+                  SOMA_q  L(X_q) * A(X_q)
+
+  - X_q : nos de quadratura (40 pontos cobrindo a faixa de theta).
+  - A(X_q) : pesos proporcionais a densidade da priori N(0,1), normalizados p/ somar 1.
+  - L(X_q) : verossimilhanca avaliada em theta = X_q.
+
+PRECISAO (PSD — posterior standard deviation):
+    PSD = sqrt( SOMA_q (X_q - theta_EAP)^2 * L(X_q)*A(X_q) / SOMA_q L(X_q)*A(X_q) )
+
+DETALHE DE IMPLEMENTACAO:
+  - Os 40 nos podem ser igualmente espacados (ex.: de -4 a +4) com pesos = densidade
+    N(0,1) normalizada -> quadratura retangular ponderada (Bock-Mislevy). Alternativa
+    mais "exata": nos/pesos de Gauss-Hermite tabelados (40 pontos).
+  - Faca o clamp de P em [1e-12, 1-1e-12] para evitar log(0).
+  - Trabalhe SEMPRE em log e exponencie no fim (evita underflow com muitos itens).
+
+================================================================================
+8. COERENCIA PEDAGOGICA: O QUE E, DE ONDE VEM, MITO vs REALIDADE
+================================================================================
+DEFINICAO (fonte INEP): como a TRI usa o PADRAO de respostas (nao so a contagem),
+dois candidatos com o MESMO numero de acertos podem ter notas diferentes. Recebe
+maior proficiencia quem responde de forma mais COERENTE com o construto.
+
+A logica pedagogica: o conhecimento e cumulativo — habilidades complexas exigem o
+dominio das simples. Espera-se que quem acerta as DIFICEIS tambem acerte as FACEIS.
+Quem acerta dificeis mas erra faceis tem um padrao "incoerente": os acertos
+dificeis sao estatisticamente tratados como possivel CHUTE e acrescentam menos.
+
+DE ONDE VEM MATEMATICAMENTE (importante, e onde o discurso popular erra):
+  - A verossimilhanca fatora sobre itens individuais, cada um com seu a, b, c.
+  - O theta que a maximiza depende de QUAIS itens foram acertados.
+  - O efeito de "incoerencia vale menos" emerge do EFEITO CONJUNTO de:
+      * c (acerto casual): explica acerto de dificil sem dominio como chute;
+      * a (discriminacao): itens muito discriminativos "pesam" coerencia.
+  - O Guia do Participante SIMPLIFICA ao atribuir a penalizacao SO ao parametro c.
+    Rigorosamente, e o efeito conjunto de a e c na verossimilhanca.
+
+MITO 1: "a TRI penaliza quem chuta". Nao ha penalizacao explicita: chute certo
+        sempre aumenta a nota (questao em branco e corrigida como erro). O que
+        ocorre e que acertos incoerentes acrescentam MENOS, nao que descontam.
+MITO 2: "existe um peso por questao que da pra somar". ERRADO — o INEP afirma
+        explicitamente que os parametros NAO sao pesos e que divulga-los nao
+        permite reproduzir a nota com simples ponderacoes.
+MITO 3: "minha nota depende dos outros candidatos". Nao no calculo individual: o
+        theta depende so do padrao de respostas e dos parametros (a referencia
+        2009 so ancorou a escala uma vez).
+
+================================================================================
+9. CALIBRACAO DOS ITENS (COMO O INEP OBTEM a, b, c)
+================================================================================
+Os parametros nao "nascem" com o item; sao ESTIMADOS empiricamente:
+
+  1. ELABORACAO: educadores/pesquisadores criam itens segundo a matriz de
+     referencia (chamadas publicas). Itens entram no Banco Nacional de Itens (BNI).
+  2. VALIDACAO PEDAGOGICA: especialistas revisam adequacao, gabarito, linguagem.
+  3. PRE-TESTAGEM: o item e aplicado a uma amostra semelhante a populacao-alvo.
+  4. ANALISE ESTATISTICA: das respostas, estimam-se a (discriminacao), b
+     (dificuldade) e c (acerto casual). Itens ruins sao descartados ou reformulados.
+  5. BNI: itens aprovados ficam disponiveis, ja calibrados na mesma escala, para
+     montar provas comparaveis.
+
+METODO DE ESTIMACAO:
+  - Maxima Verossimilhanca MARGINAL (Bock & Lieberman, 1970), classicamente via
+    software Bilog-MG, implementada pelo algoritmo E-M (Esperanca-Maximizacao).
+  - O 3PL tem PROBLEMAS DE CONVERGENCIA (sobretudo no parametro c). Por isso, na
+    pratica, usa-se o metodo BAYESIANO MARGINAL (priori sobre os parametros) para
+    estabilizar a estimacao.
+  - O E-M alterna:
+      Passo E: dados os parametros atuais, calcula contagens esperadas por ponto
+               de quadratura.
+      Passo M: dados esses valores, re-estima os parametros que maximizam.
+    Repete-se ate convergir.
+
+PARA O IMPLEMENTADOR:
+  - Se VOCE TEM os parametros (microdados ou fonte): nao precisa calibrar; so use.
+  - Se NAO TEM (itens autorais): precisa calibrar com respostas de MUITOS
+    candidatos (idealmente centenas+ por item) usando uma lib de IRT. Sem isso,
+    o item nao tem CCI e nao pode entrar no calculo TRI.
+
+================================================================================
+10. EQUALIZACAO E O METODO DE GRUPOS MULTIPLOS
+================================================================================
+O modelo TRI tem uma INDETERMINACAO de escala: pode-se deslocar/reescalar theta e
+os parametros sem mudar as probabilidades. Para resolver:
+
+  - Escolhe-se um GRUPO DE REFERENCIA e fixa-se sua distribuicao de theta como
+    media 0 e desvio 1.
+  - As medias e desvios dos OUTROS grupos sao estimados JUNTO com os parametros
+    dos itens (metodo de GRUPOS MULTIPLOS / concurrent calibration).
+  - Isso e o que o INEP usa desde 2009 (metodologia de Ruben Klein, originada no
+    SAEB em 1995-1997).
+
+EQUALIZACAO (equating): itens-ancora comuns entre aplicacoes/cadernos permitem
+colocar todos os anos/versoes na MESMA escala. E por isso que notas de anos
+diferentes sao comparaveis. Reproduzir equating sem acesso ao BNI e dificil — e
+uma das limitacoes para sistemas de terceiros (ver pontos em aberto).
+
+================================================================================
+11. TRANSFORMACAO PARA A ESCALA 0-1000
+================================================================================
+O theta e estimado na escala (0,1): media 0, desvio 1 (a do grupo de referencia).
+Converte-se LINEARMENTE para a escala de reporte (500,100):
+
+    theta(500,100) = 100 * theta(0,1) + 500      <=>     nota = 100*theta + 500
+
+ANCORAGEM:
+  - 500 = desempenho MEDIO dos concluintes regulares do ensino medio de 2009.
+  - 100 = desvio-padrao desse grupo de referencia.
+  - (Pequena divergencia de redacao entre documentos oficiais: "concluintes
+    regulares de 2009" vs "concluintes da rede publica de 2009" — refinamento,
+    nao contradicao.)
+
+CONSEQUENCIAS:
+  - UMA escala por area. Notas de areas diferentes NAO sao comparaveis (uma nota
+    700 em Matematica nao "vale" o mesmo que 700 em Humanas).
+  - A nota pode ser qualquer numero real (ex.: 632,6; 421,8).
+  - NAO existe teto fixo 1000 nem piso 0: os maximos e minimos de cada prova
+    dependem dos itens que a compoem (provas com itens mais faceis tendem a ter
+    maximo mais baixo; com itens dificeis, minimo mais alto).
+  - Por isso quem acerta todas NAO tira 1000, e quem erra todas NAO tira 0.
+
+================================================================================
+12. ITENS COM E SEM PARAMETROS: ESTRATEGIA PARA O SISTEMA
+================================================================================
+Este e o ponto pratico central do seu sistema. Regras:
+
+ESTADOS:
+  - CALIBRADO      : tem a,b,c validos + D conhecido  -> ENTRA no calculo.
+  - NAO_CALIBRADO  : sem parametros                   -> FICA DE FORA do calculo TRI.
+  - ANULADO        : removido                          -> fora para todos.
+
+REGRAS DE OURO:
+  1. So itens CALIBRADO entram na verossimilhanca/EAP.
+  2. Carregue os parametros A PARTE (tabela/arquivo proprio), casando por id do item.
+  3. Itens sem parametro NAO contam como acerto nem erro: simplesmente nao participam.
+  4. Todos os itens calibrados de um mesmo calculo devem estar na MESMA escala e
+     com o MESMO D. Nao misture calibracoes independentes sem equalizacao.
+  5. Valide ao carregar: a>0, 0<=c<1. Rejeite ou marque invalidos.
+  6. Com POUCOS itens calibrados, a nota TRI fica imprecisa (PSD alto): exiba aviso
+     ou caia para escore bruto provisorio.
+
+CAMINHOS para itens sem parametro:
+  (A) Obter parametros reais dos microdados do ENEM (se for item do ENEM).
+  (B) Calibrar itens proprios com respostas de muitos candidatos (modulo de
+      calibracao E-M/bayesiano) — so entao promovem a CALIBRADO.
+  (C) Enquanto nao calibrados, manter so para estatistica de acertos brutos.
+
+================================================================================
+13. ONDE CONSEGUIR OS PARAMETROS REAIS (MICRODADOS)
+================================================================================
+NOVIDADE IMPORTANTE: o INEP passou a PUBLICAR os parametros a, b, c dos itens nos
+MICRODADOS DO ENEM (de forma inedita a partir de 2022). Antes disso, os parametros
+nao eram divulgados (dai a fama de "sigilosos").
+
+  - Portal: gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem
+  - Os microdados ja traziam: gabaritos, respostas dos participantes, notas finais.
+  - Agora incluem (em arquivos de itens) os parametros calibrados.
+
+CAUTELAS (pontos a confirmar na pratica — ver secao 15):
+  - Conferir SE todos os itens de uma aplicacao tem parametros publicados ou apenas
+    parte (itens liberados).
+  - Conferir o D assumido na publicacao e a escala (para casar com sua transformacao).
+  - Conferir o formato exato dos arquivos (colunas a, b, c, id do item, area).
+
+================================================================================
+14. IMPLEMENTACAO EM JAVA: DO ZERO vs BIBLIOTECA
+================================================================================
+OPCAO 1 — IMPLEMENTAR O EAP DO ZERO (recomendado para SCORING):
+  - E simples e foi VALIDADO como abordagem correta.
+  - Precisa apenas de: CCI do 3PL, verossimilhanca em log, grade de 40 pontos de
+    quadratura com priori N(0,1), e a media/desvio a posteriori.
+  - Apache Commons Math ajuda com: NormalDistribution (densidade da priori),
+    e — se for fazer MLE/MAP — otimizadores (Brent, Newton-Raphson) e integracao.
+  - Esqueleto ja existente neste projeto: Item, ModeloLogistico3P, EapEstimator,
+    EscalaEnem, CalculadoraTri (testes passando).
+
+OPCAO 2 — BIBLIOTECA JAVA DE IRT (recomendado para CALIBRACAO):
+  - github.com/meyerjp3/psychometrics (de J. Patrick Meyer; base do jmetrik):
+    biblioteca Java madura que faz CALIBRACAO (estimacao de a,b,c) e scoring IRT.
+  - Util se voce precisar calibrar itens proprios (caminho B da secao 12).
+  - ATENCAO: o ambiente atual tem SSL interceptado (proxy/antivirus) — Maven e pip
+    nao baixam de repos HTTPS; deps so funcionam se ja estiverem no cache .m2.
+    Para usar libs novas, configurar o certificado da rede no truststore do Java.
+
+RECOMENDACAO PRATICA:
+  - SCORING (calcular nota com parametros prontos): EAP do zero (Opcao 1).
+  - CALIBRACAO (estimar parametros de itens proprios): biblioteca (Opcao 2)
+    OU a implementacao propria descrita em 14.1 (CalibradorItens).
+
+--------------------------------------------------------------------------------
+14.1 IMPLEMENTACAO DE REFERENCIA NESTE PROJETO (br.com.enem.tri)
+--------------------------------------------------------------------------------
+Projeto Maven (Java 17+, Apache Commons Math 3.x), 7 testes passando. Classes:
+
+  MODELO DE DADOS
+    StatusItem            : enum CALIBRADO / NAO_CALIBRADO / ANULADO.
+    Item                  : imutavel; fabricas calibrado(id,gab,a,b,c),
+                            naoCalibrado(id,gab), anulado(id,gab);
+                            comParametros(a,b,c) promove a CALIBRADO.
+    RespostaParticipante  : vetor 0/1 + corrigir(itens, alternativasMarcadas)
+                            (branco/anulada = 0).
+    ModeloLogistico3P     : formula da CCI (ML3).
+    GradeQuadratura       : 40 nos + pesos da priori N(0,1), reutilizavel.
+
+  CALCULO DA NOTA
+    EapEstimator          : estima theta por EAP; IGNORA automaticamente itens
+                            nao-CALIBRADO; retorna theta, PSD e itensUsados.
+    EscalaEnem            : nota = 100*theta + 500 (media/desvio configuraveis).
+    CalculadoraTri        : orquestra -> NotaTri(theta, psd, nota, acertos, itensUsados).
+
+  OPCAO A — MicrodadosLoader (VOCE TEM OS PARAMETROS)
+    - Le o CSV de itens dos microdados do INEP (ITENS_PROVA_AAAA.csv) e devolve
+      objetos Item ja classificados por status.
+    - Casa colunas PELO NOME DO CABECALHO (robusto a mudanca de ordem entre anos):
+      CO_ITEM, TX_GABARITO, SG_AREA, NU_PARAM_A/B/C, IN_ITEM_ABAN, CO_PROVA, TP_LINGUA
+      (todos configuraveis em MicrodadosLoader.Config).
+    - Defaults: separador ';', encoding ISO-8859-1, decimal com PONTO ou VIRGULA.
+    - Regras: IN_ITEM_ABAN=1 -> ANULADO; a,b,c validos -> CALIBRADO; senao NAO_CALIBRADO.
+    - Saida: Resultado(itens, areaPorItem, calibrados, naoCalibrados, anulados)
+      e agruparPorArea().
+    - ATENCAO: configurar o EapEstimator com o MESMO D usado na calibracao desses
+      parametros (ver secao 4).
+
+  OPCAO B — CalibradorItens (VOCE NAO TEM OS PARAMETROS)
+    - Estima a, b, c de itens proprios a partir das respostas de muitos candidatos,
+      pelo metodo do ENEM: MAXIMA VEROSSIMILHANCA MARGINAL via algoritmo EM
+      (Bock-Aitkin) com PRIORIS BAYESIANAS BRANDAS (lognormal em a, normal em b,
+      Beta em c) e otimizacao por item com PowellOptimizer (Commons Math) no passo M.
+    - Passo E: para cada participante, distribuicao a posteriori de theta sobre os
+      pontos de quadratura (log-sum-exp) -> acumula contagens esperadas N_k e R_ik.
+    - Passo M: por item, maximiza Sum_k[R_ik*lnP_ik + (N_k-R_ik)*ln(1-P_ik)] + lnPriori,
+      com reparametrizacao (alpha=ln a; c=cMax*sigmoid) para respeitar a>0 e 0<c<cMax.
+    - Repete ate maxVariacao < tolerancia.
+    - Config: D, pontosQuadratura, estimarC/cFixo/cMaximo, maxIteracoesEM, tolerancia,
+      e hiperparametros das prioris.
+    - Helper montarMatrizAcertos(itens, marcadas) constroi a matriz P x I de 0/1.
+    - VALIDACAO (round-trip sintetico): converge e recupera os parametros
+      (correlacao de b > 0,95; a positivo e proximo).
+
+  DEMOS
+    DemoTri        : coerencia pedagogica (mesmo nº de acertos -> notas diferentes).
+    DemoCalibracao : gera dados sinteticos, calibra (Opcao B) e calcula a nota com
+                     os itens recem-calibrados (integra Opcao B -> EAP).
+
+  RESSALVAS HONESTAS SOBRE A OPCAO B
+    - A demo/teste usa c FIXO para o round-trip ser estavel. Estimar a, b E c ao
+      mesmo tempo (3PL completo) e instavel com poucos itens/candidatos — dai as
+      prioris. Em producao com itens proprios: comece com estimarC=false (c~0,2) e
+      so ative a estimacao de c com grande volume de dados.
+    - E implementacao DIDATICA e funcional, NAO validada contra BILOG-MG/INEP em
+      escala. Para calibracao critica de producao, comparar com meyerjp3/psychometrics.
+
+================================================================================
+15. PONTOS EM ABERTO / AMBIGUIDADES NAO RESOLVIDAS
+================================================================================
+  1. VALOR DE D NO ENEM: nenhuma fonte primaria do INEP fixa publicamente o D
+     operacional (1,0 vs 1,702). Use o D da calibracao dos parametros que obtiver.
+  2. COBERTURA DOS MICRODADOS: nao confirmado se TODOS os itens tem parametros
+     publicados ou apenas itens liberados; formato exato a verificar baixando.
+  3. ITENS ANULADOS / EQUALIZACAO: tratamento operacional reproduzivel por
+     terceiros (sem acesso ao BNI) nao e totalmente documentado.
+  4. BIBLIOTECA JAVA "OFICIAL-LIKE": nao ha lib Java conhecida que reproduza
+     EXATAMENTE os 40 pontos e a priori do INEP; meyerjp3/psychometrics e a mais
+     proxima como base.
+
+================================================================================
+16. ERROS COMUNS E MITOS
+================================================================================
+  - Tratar a,b,c como pesos e somar -> ERRADO (INEP afirma explicitamente).
+  - Misturar parametros de D/escalas diferentes no mesmo calculo -> nota errada.
+  - Usar MLE pura -> theta infinito em tudo-certo/tudo-errado.
+  - Comparar notas entre areas -> escalas distintas, incomparaveis.
+  - Incluir item sem parametro no EAP -> nao tem CCI, quebra o calculo.
+  - Travar nota em [0,1000] -> os extremos dependem dos itens da prova.
+  - Achar que "chutar prejudica" -> acerto sempre soma; branco = erro.
+
+================================================================================
+17. GLOSSARIO
+================================================================================
+  TRI / IRT     : Teoria de Resposta ao Item.
+  ML3 / 3PL     : modelo logistico de 3 parametros.
+  CCI / ICC     : Curva Caracteristica do Item (a sigmoide P(theta)).
+  theta         : proficiencia / traco latente (a "nota" na escala 0,1).
+  a, b, c       : discriminacao, dificuldade, acerto casual.
+  D             : constante de escala (1,0 ou 1,702).
+  EAP           : Expected a Posteriori (media da posteriori) — metodo do ENEM.
+  MAP           : Maximo a Posteriori (moda da posteriori).
+  MLE           : Maxima Verossimilhanca.
+  PSD           : Posterior Standard Deviation (precisao do theta estimado).
+  priori        : distribuicao previa de theta (N(0,1) do grupo de referencia).
+  quadratura    : aproximacao numerica de integral por soma sobre pontos.
+  BNI           : Banco Nacional de Itens.
+  calibracao    : processo de estimar a,b,c dos itens.
+  equalizacao   : por provas diferentes na mesma escala (itens-ancora).
+  grupos multiplos: metodo que fixa um grupo de referencia (media 0, desvio 1).
+  invariancia   : parametros independem do grupo; theta independe do conjunto de itens.
+  unidimensionalidade: um unico traco latente por area.
+  independencia local: respostas independentes dado theta -> verossimilhanca = produto.
+
+================================================================================
+18. REFERENCIAS (FONTES PRIMARIAS E TECNICAS)
+================================================================================
+  INEP — Entenda a sua nota no Enem: guia do participante (2021).
+    download.inep.gov.br/.../entenda_a_sua_nota_no_enem_guia_do_participante.pdf
+  INEP — ENEM: procedimentos de analise (formulas EAP, escala theta(500,100)).
+    download.inep.gov.br/.../enem_procedimentos_de_analise.pdf
+  INEP — Nota tecnica TRI (Karino & Andrade).
+    download.inep.gov.br/educacao_basica/enem/nota_tecnica/2011/nota_tecnica_tri.pdf
+  INEP — Nota tecnica: procedimento de calculo das notas do ENEM.
+  INEP — Calibracao de parametros (Ruben Klein; grupos multiplos).
+    download.inep.gov.br/.../calibracao_parametros_itens_fixos.pdf
+  INEP — Microdados do ENEM (parametros a,b,c desde 2022).
+    gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem
+  ANDRADE, D.; TAVARES, H.; VALLE, R. — Teoria da Resposta ao Item: conceitos e
+    aplicacoes. ABE, 2000. (livro canonico em portugues)
+  BIRNBAUM, A. (1968) — modelos de traco latente (origem do 3PL).
+  KIM, S. (2015) — ETS Research Report, doi 10.1002/ets2.12057 (MLE vs EAP/MAP).
+  Biblioteca Java: github.com/meyerjp3/psychometrics ; github.com/meyerjp3/jmetrik
+
+================================================================================
+  FIM — gerado a partir de pesquisa multi-fonte verificada (2026-06-14).
+  Status das alegacoes: 24 confirmadas / 1 refutada (votacao adversarial 3-votos).
+================================================================================

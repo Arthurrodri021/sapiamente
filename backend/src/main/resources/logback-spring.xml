@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- URL do Loki (vazia => appender LOKI não é adicionado). Fonte: platform.observability.loki-url -->
+    <springProperty scope="context" name="lokiUrl" source="platform.observability.loki-url" defaultValue=""/>
+
+    <!-- Appender Loki (loki4j 2.x) — criado só quando lokiUrl != "".
+         Label application=platform-backend casa com a query do LokiQueryClient.
+         Sintaxe 2.x: <labels> = um "chave=valor" por linha (o bloco <format><label> do 1.x é
+         IGNORADO em silêncio pelo 2.x). level/thread/logger já vão como structured metadata. -->
+    <if condition='!property("lokiUrl").isEmpty()'>
+        <then>
+            <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+                <http>
+                    <url>${lokiUrl}/loki/api/v1/push</url>
+                </http>
+                <labels>
+application=platform-backend
+                </labels>
+                <!-- Sufixo "| user=... country=..." vem do MDC (RequestLogContextFilter); o painel
+                     "Linha do tempo do usuário" do Grafana filtra por ele. "-" = sem usuário/país. -->
+                <message class="ch.qos.logback.classic.PatternLayout">
+                    <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg | user=%X{user:--} country=%X{country:--}%n</pattern>
+                </message>
+            </appender>
+        </then>
+    </if>
+
+    <!-- IMPORTANTE: o <if> (janino) NÃO pode ficar dentro de <root>/<logger>/<appender>
+         (logback: "IfNestedWithinSecondPhaseElementSC"), o que torna a config inválida e,
+         em prod, aborta o boot. Por isso envolvemos o <root> inteiro no <if>/<else>. -->
+
+    <springProfile name="prod">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <includeMdc>true</includeMdc>
+            </encoder>
+        </appender>
+        <if condition='!property("lokiUrl").isEmpty()'>
+            <then>
+                <root level="INFO">
+                    <appender-ref ref="CONSOLE"/>
+                    <appender-ref ref="LOKI"/>
+                </root>
+            </then>
+            <else>
+                <root level="INFO">
+                    <appender-ref ref="CONSOLE"/>
+                </root>
+            </else>
+        </if>
+    </springProfile>
+
+    <springProfile name="dev,test">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            </encoder>
+        </appender>
+        <if condition='!property("lokiUrl").isEmpty()'>
+            <then>
+                <root level="DEBUG">
+                    <appender-ref ref="CONSOLE"/>
+                    <appender-ref ref="LOKI"/>
+                </root>
+            </then>
+            <else>
+                <root level="DEBUG">
+                    <appender-ref ref="CONSOLE"/>
+                </root>
+            </else>
+        </if>
+        <logger name="org.springframework" level="INFO"/>
+        <logger name="org.hibernate" level="INFO"/>
+    </springProfile>
+
+</configuration>

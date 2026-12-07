@@ -1,0 +1,206 @@
+<div class="planos-page">
+
+  <div class="page-header">
+    <button class="btn-back" (click)="goBack()">← Voltar</button>
+    <span class="kicker">Loja</span>
+    <h1>Escolha seu plano</h1>
+    <p>Evolua seus estudos com o plano certo para você.</p>
+  </div>
+
+  @if (awaitingActivation()) {
+    <div class="activation-banner">
+      <span class="spinner"></span>
+      Pagamento recebido — aguardando a confirmação do gateway para ativar sua assinatura…
+    </div>
+  }
+
+  @if (outOfHearts()) {
+    <div class="hearts-banner" [class.recharged]="heartsRecharged">
+      <div class="hb-icon"><app-animated-emoji code="2764_fe0f" [size]="40" /></div>
+      @if (heartsRecharged) {
+        <div class="hb-text">
+          <strong>Corações recarregados! <app-animated-emoji code="2764_fe0f" size="1.1em" /></strong>
+          <p>Você já pode voltar a praticar na Trilha.</p>
+        </div>
+        <button class="hb-cta" (click)="goToRoleta()">Voltar à Trilha</button>
+      } @else {
+        <div class="hb-text">
+          <strong>Seus corações acabaram</strong>
+          <p>Assine o Premium para praticar sem limites — ou aguarde a recarga em
+            <span class="hb-timer">{{ heartsCountdown }}</span>.</p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (hasActiveSubscription) {
+    <div class="sub-panel" [class.past-due]="subscription()!.status === 'PAST_DUE'">
+      <div class="sub-info">
+        <div class="sub-title">
+          {{ subscriptionPlanName }}
+          <span class="sub-status" [class.warn]="subscription()!.status === 'PAST_DUE'">
+            {{ subscriptionStatusLabel }}
+          </span>
+        </div>
+        @if (subscription()!.status === 'PAST_DUE') {
+          <p class="sub-desc">Não conseguimos confirmar seu último pagamento. Regularize para manter o acesso Premium.</p>
+        } @else if (subscription()!.expiresAt) {
+          <p class="sub-desc">Próxima renovação em {{ subscription()!.expiresAt | date:'dd/MM/yyyy' }}.</p>
+        } @else {
+          <p class="sub-desc">Sua assinatura está ativa.</p>
+        }
+      </div>
+
+      <div class="sub-actions">
+        @if (subscription()!.provider === 'GOOGLE_PLAY') {
+          <span class="confirm-label">Assinatura feita pelo app: gerencie ou cancele na Play Store.</span>
+        } @else if (!confirmingCancel()) {
+          <button class="btn-ghost" (click)="startCancel()">Cancelar assinatura</button>
+        } @else {
+          <span class="confirm-label">Cancelar mesmo?</span>
+          <button class="btn-danger sm" [disabled]="cancelling()" (click)="confirmCancel()">
+            {{ cancelling() ? 'Cancelando…' : 'Sim, cancelar' }}
+          </button>
+          <button class="btn-ghost" [disabled]="cancelling()" (click)="abortCancel()">Manter</button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <app-mascot-loader label="Carregando planos…" />
+  }
+
+  @if (!loading()) {
+    <div class="coupon-box card bento">
+      @if (appliedCoupon(); as c) {
+        <div class="coupon-applied">
+          <span>🎟️ Cupom <b>{{ c.code }}</b> — {{ c.discountPct }}% de desconto aplicado</span>
+          <button type="button" class="btn-ghost sm" (click)="removeCoupon()">Remover</button>
+        </div>
+      } @else {
+        <div class="coupon-form">
+          <input class="coupon-input" placeholder="Tem um cupom? Digite o código e resgate"
+                 style="text-transform: uppercase;"
+                 [ngModel]="couponInput()" (ngModelChange)="couponInput.set($event)"
+                 (keyup.enter)="applyCoupon()" />
+          <button type="button" class="btn-secondary sm"
+                  [disabled]="validatingCoupon() || !couponInput().trim()" (click)="applyCoupon()">
+            {{ validatingCoupon() ? 'Resgatando…' : 'Resgatar' }}
+          </button>
+        </div>
+        @if (couponError()) {
+          <span class="coupon-error">{{ couponError() }}</span>
+        }
+      }
+    </div>
+  }
+
+  @if (!loading() && plans.length) {
+    <div class="cards-grid">
+      @for (plan of plans; track plan.id) {
+        <div class="plan-card card bento"
+             [class.featured]="plan.id === 'premium-monthly'"
+             [class.pro]="isPremium(plan)"
+             [class.current]="isCurrent(plan)">
+
+          @if (plan.id === 'premium-monthly') {
+            <div class="popular-tag">Mais popular</div>
+          }
+
+          @if (isCurrent(plan)) {
+            <div class="current-tag">Seu plano atual</div>
+          }
+
+          <div class="plan-header">
+            <h2>{{ plan.name }}</h2>
+            <div class="price">
+              <span class="price-main display-num">
+                @if (plan.price > 0) {
+                  <app-lottie-icon src="assets/lottie/coin.json" [size]="26" />
+                }
+                @if (hasDiscount(plan)) {
+                  {{ discountedPrice(plan) }}
+                } @else {
+                  {{ formatPrice(plan) }}
+                }
+              </span>
+              @if (hasDiscount(plan)) {
+                <span class="price-sub price-old">{{ formatPrice(plan) }}</span>
+                <span class="price-sub price-coupon">cupom {{ appliedCoupon()!.code }} (−{{ appliedCoupon()!.discountPct }}%)</span>
+              }
+              @if (plan.billingCycle === 'ANNUAL') {
+                <span class="price-sub">{{ annualTotal(plan) }}</span>
+              }
+              @if (plan.billingCycle === 'NONE') {
+                <span class="price-sub">Para sempre</span>
+              }
+            </div>
+          </div>
+
+          <ul class="features">
+            @for (feature of plan.features; track feature) {
+              <li>
+                <span class="check">✓</span>
+                {{ feature }}
+              </li>
+            }
+          </ul>
+
+          <button
+            class="plan-btn"
+            [class.btn-primary]="isPremium(plan)"
+            [class.btn-secondary]="!isPremium(plan)"
+            [class.btn-current]="isCurrent(plan)"
+            [disabled]="isCurrent(plan) || checkingOut !== null"
+            (click)="checkout(plan)"
+          >
+            @if (checkingOut === plan.id) {
+              Redirecionando...
+            } @else if (isCurrent(plan)) {
+              Plano atual
+            } @else if (plan.price === 0) {
+              Plano gratuito
+            } @else {
+              Assinar agora
+            }
+          </button>
+
+        </div>
+      }
+    </div>
+
+    <!-- ── Pacotes de moedas ──────────────────────────────────────────────── -->
+    @if (coinPacks().length) {
+      <div class="coins-head">
+        <span class="kicker">Economia</span>
+        <h2>Pacotes de moedas</h2>
+        <p>Compre moedas para liberar simulados e usar na Trilha.</p>
+      </div>
+
+      <div class="coins-grid">
+        @for (pack of coinPacks(); track pack.code) {
+          <div class="card bento coin-pack">
+            @if (pack.bonus > 0) {
+              <span class="bonus-tag">+{{ pack.bonus }} bônus</span>
+            }
+            <app-lottie-icon src="assets/lottie/coin.json" [size]="52" />
+            <div class="coin-amount display-num">{{ pack.total }}</div>
+            <div class="coin-note">{{ pack.name }}</div>
+            <button type="button" class="btn-primary coin-btn"
+                    [disabled]="buyingCoins === pack.code"
+                    (click)="buyCoins(pack)">
+              {{ buyingCoins === pack.code ? 'Processando…' : ('R$ ' + (pack.price | number:'1.2-2')) }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <p class="disclaimer">
+      Pagamentos processados com segurança. Cancele a qualquer momento.
+      A nota estimada do ENEM é aproximada — não é a nota oficial do INEP.
+    </p>
+  }
+
+</div>

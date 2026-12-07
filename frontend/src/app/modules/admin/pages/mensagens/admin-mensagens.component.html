@@ -1,0 +1,75 @@
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">mail</span>Fale Conosco</h3>
+  <p class="adm-card-sub">Mensagens enviadas pelos usuários. Responda — a resposta vai por e-mail ao remetente.</p>
+
+  <div class="adm-pills" style="margin-top: 12px;">
+    <button type="button" class="adm-pill" [class.active]="tab() === 'pendentes'" (click)="setTab('pendentes')">
+      Pendentes
+    </button>
+    <button type="button" class="adm-pill" [class.active]="tab() === 'respondidas'" (click)="setTab('respondidas')">
+      Respondidas
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (error()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar.</b>
+      <button class="adm-btn sm" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="adm-empty">
+      <span class="material-icons">{{ tab() === 'pendentes' ? 'check_circle' : 'inbox' }}</span>
+      <b>{{ tab() === 'pendentes' ? 'Nenhuma mensagem pendente.' : 'Nenhuma mensagem respondida ainda.' }}</b>
+    </div>
+  } @else {
+    @for (m of items(); track m.id) {
+      <div class="msg-item">
+        <div class="msg-top">
+          <span class="adm-tag pro">{{ m.topic }}</span>
+          @if (m.fromUser) { <span class="adm-tag">usuário</span> }
+          <span class="msg-date">{{ m.createdAt | date:'dd/MM/yy HH:mm' }}</span>
+        </div>
+
+        <div class="msg-from">
+          <b>{{ m.name }}</b> · <a [href]="'mailto:' + m.email">{{ m.email }}</a>
+        </div>
+
+        <p class="msg-body">{{ m.message }}</p>
+
+        @if (tab() === 'pendentes') {
+          @if (openId() === m.id) {
+            <div class="msg-reply-form">
+              <textarea [(ngModel)]="replyText" rows="5"
+                        placeholder="Escreva a resposta que será enviada por e-mail…"></textarea>
+              <div class="msg-reply-actions">
+                <button class="adm-btn sm ghost" (click)="toggleReply(m)">Cancelar</button>
+                <button class="adm-btn sm" [disabled]="isSending(m.id)" (click)="send(m)">
+                  <span class="material-icons">send</span>
+                  {{ isSending(m.id) ? 'Enviando…' : 'Enviar resposta' }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="msg-actions">
+              <button class="adm-btn sm" (click)="toggleReply(m)">
+                <span class="material-icons">reply</span> Responder
+              </button>
+            </div>
+          }
+        } @else {
+          <div class="msg-answer">
+            <div class="msg-answer-head">
+              <span class="material-icons">reply</span>
+              Respondido{{ m.repliedBy ? ' por ' + m.repliedBy : '' }}
+              @if (m.repliedAt) { · {{ m.repliedAt | date:'dd/MM/yy HH:mm' }} }
+            </div>
+            <p class="msg-answer-body">{{ m.reply }}</p>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

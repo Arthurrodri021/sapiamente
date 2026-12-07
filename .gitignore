@@ -1,0 +1,91 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Build outputs
+dist/
+out/
+build/
+target/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Secrets / credenciais (nunca commitar)
+service-account.json
+*service-account*.json
+*-credentials.json
+*.pem
+*.p12
+*.jks
+# Segredo SMTP do Alertmanager (chave Brevo) — lido via auth_password_file no container.
+# Commite apenas o .example; o arquivo real fica só na máquina/VPS.
+observability/alertmanager/smtp_password
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Claude Code (configurações locais com caminhos de máquina)
+.claude/settings.local.json
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+*.iml
+
+# Angular
+.angular/cache
+
+# System
+.DS_Store
+Thumbs.db
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+replay_pid*
+regra de negocio.txt
+
+# Maven local (instalado dentro do backend nesta maquina)
+backend/apache-maven-*/
+
+# Configs de JVM/Maven especificos de maquina (quebram outros ambientes/OS).
+# Ex.: -Djavax.net.ssl.trustStoreType=WINDOWS-ROOT so existe no Windows.
+**/.mvn/maven.config
+**/.mvn/jvm.config
+
+# Overrides locais de profile Spring (nunca compartilhar)
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties

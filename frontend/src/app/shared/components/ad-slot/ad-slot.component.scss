@@ -1,0 +1,16 @@
+:host { display: block; width: 100%; }
+
+/* Área interna do placeholder (banner). O box externo usa a classe global .ad-slot do tema. */
+.ad-fill {
+  width: 100%;
+  min-height: 90px;
+  max-width: 100%;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Rail alto (300×600): a área preenche a altura do slot .tall. */
+.ad-slot.tall .ad-fill { min-height: 560px; }

@@ -1,0 +1,351 @@
+<div class="desafios-page">
+
+@if (view() === 'home') {
+
+  <!-- ── Saudação ─────────────────────────────────────────────────────────── -->
+  <div class="greet">
+    <span class="kicker">Gamificação</span>
+    <h1>Desafios, {{ firstName() }} <app-lottie-icon class="lottie-inline" src="assets/lottie/dart.json" [size]="40" [restFrame]="60" /></h1>
+    <div class="greet-row">
+      <p class="greet-sub">
+        <app-lottie-icon class="lottie-inline" src="assets/lottie/flame.json" [size]="22" /> {{ streakDays() }} {{ streakDays() === 1 ? 'dia' : 'dias' }} de ofensiva ·
+        enfrente o desafio do dia e suba no ranking.
+      </p>
+      @if (metas().length) {
+        <button type="button" class="metas-btn" (click)="openMetas()">
+          <app-lottie-icon src="assets/lottie/dart.json" [size]="20" [restFrame]="60" /> Metas <span class="metas-btn-count">{{ metas().length }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="d-stack">
+
+    <!-- ── 3 desafios (uma dinâmica por card, com timer de reset) ──────────── -->
+    <div class="chal-grid">
+
+      <!-- Dinâmica 1 — Desafio Diário (reset diário) -->
+      <div class="card chal-card">
+        <app-lottie-icon src="assets/lottie/calendar-check.json" [size]="46" />
+        <h3>Desafio Diário</h3>
+        <p class="chal-desc">5 questões · 1 tentativa · precisão + velocidade</p>
+        <span class="chal-reset"><app-lottie-icon class="lottie-inline" src="assets/lottie/clock.json" [size]="18" /> Reinicia em {{ countdownFor('DAILY') }}</span>
+        @if (dc(); as c) {
+          @if (c.status === 'FINISHED' && c.result; as r) {
+            <span class="chal-status ok">Concluído · {{ r.score }} pts · #{{ r.rank }}</span>
+            <button type="button" class="btn-lime chal-btn" [disabled]="dcReviewLoading()" (click)="openDcReview()">
+              {{ dcReviewLoading() ? 'Carregando…' : 'Verificar questões' }}
+            </button>
+          } @else if (c.status === 'IN_PROGRESS' || c.status === 'AVAILABLE') {
+            <button type="button" class="btn-lime chal-btn" [disabled]="dcStarting()" (click)="startPlay()">
+              {{ dcStarting() ? 'Carregando…' : 'Jogar ▸' }}
+            </button>
+          } @else {
+            <span class="chal-status soon">Sem questões hoje</span>
+          }
+        }
+        <a class="chal-rank-link" routerLink="/ranking" [queryParams]="{ aba: 'DAILY_CHALLENGE' }">🏆 Ver ranking</a>
+      </div>
+
+      <!-- Dinâmica 3 — Morte Súbita (ranking semanal) -->
+      <div class="card chal-card">
+        <app-lottie-icon src="assets/lottie/lightning-timer.json" [size]="46" />
+        <h3>Morte Súbita</h3>
+        <p class="chal-desc">1 vida · construa a maior sequência de acertos</p>
+        <span class="chal-reset"><app-lottie-icon class="lottie-inline" src="assets/lottie/clock.json" [size]="18" /> Ranking reinicia em {{ countdownFor('WEEKLY') }}</span>
+        <button type="button" class="btn-lime chal-btn" [disabled]="svStarting()" (click)="startSurvival()">
+          {{ svStarting() ? 'Carregando…' : 'Jogar ▸' }}
+        </button>
+        <a class="chal-rank-link" routerLink="/ranking" [queryParams]="{ aba: 'SURVIVAL' }">🏆 Ver ranking</a>
+      </div>
+
+      <!-- Dinâmica 2 — Maratona (ranking semanal) -->
+      <div class="card chal-card">
+        <app-lottie-icon src="assets/lottie/marathon-runner.json" [size]="46" />
+        <h3>Maratona</h3>
+        <p class="chal-desc">pontos ilimitados · combos de consistência</p>
+        <span class="chal-reset"><app-lottie-icon class="lottie-inline" src="assets/lottie/clock.json" [size]="18" /> Ranking reinicia em {{ countdownFor('WEEKLY') }}</span>
+        <button type="button" class="btn-lime chal-btn" [disabled]="maStarting()" (click)="startMarathon()">
+          {{ maStarting() ? 'Carregando…' : 'Jogar ▸' }}
+        </button>
+        <a class="chal-rank-link" routerLink="/ranking" [queryParams]="{ aba: 'MARATHON' }">🏆 Ver ranking</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Modal de Metas (aberta pelo botão flutuante da Maratona) ──────────── -->
+  @if (metasOpen()) {
+    <div class="metas-modal-backdrop" (click)="closeMetas()">
+      <div class="metas-modal" (click)="$event.stopPropagation()">
+        <button type="button" class="metas-modal-close" (click)="closeMetas()" aria-label="Fechar">✕</button>
+        <h2><app-lottie-icon class="lottie-inline" src="assets/lottie/dart.json" [size]="30" [restFrame]="60" /> Metas</h2>
+        @if (metas().length) {
+          <div class="metas-list">
+            @for (m of metas(); track m.code) {
+              <div class="meta-item" [class.done]="m.completed">
+                <div class="meta-top">
+                  <span class="meta-title">{{ m.title }}</span>
+                  <span class="meta-scope">{{ scopeLabel[m.scope] ?? m.scope }}</span>
+                </div>
+                <p class="meta-desc">{{ metaLine(m) }}</p>
+                <div class="meta-bar"><span [style.width.%]="metaPercent(m)"></span></div>
+                <div class="meta-foot">
+                  <span class="meta-prog">{{ m.progress }}/{{ m.goalTarget }}</span>
+                  <span class="meta-reward">
+                    @if (m.rewardXp) { <span>+{{ m.rewardXp }} XP</span> }
+                    @if (m.rewardCoins) { <span><app-lottie-icon class="lottie-inline" src="assets/lottie/coin.json" [size]="16" /> {{ m.rewardCoins }}</span> }
+                  </span>
+                  @if (m.completed) { <span class="meta-done-tag">✓ Concluída</span> }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="metas-empty">Nenhuma meta ativa no momento.</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Modal de opção pós-conclusão do Desafio do Dia -->
+  @if (dcResultModal()) {
+    <div class="metas-modal-backdrop" (click)="closeDcResultModal()">
+      <div class="metas-modal dc-result-modal" (click)="$event.stopPropagation()">
+        <app-lottie-icon class="dc-result-emoji" src="assets/lottie/dart.json" [size]="76" [restFrame]="60" />
+        <h2>Desafio concluído!</h2>
+        @if (dc()?.result; as r) {
+          <p class="dc-result-sub">Você acertou <b>{{ r.correctCount }}/{{ r.total }}</b> · {{ r.score }} pts · #{{ r.rank }}</p>
+        }
+        <div class="dc-result-actions">
+          <button type="button" class="btn-lime" [disabled]="dcReviewLoading()" (click)="openDcReview()">
+            {{ dcReviewLoading() ? 'Carregando…' : 'Verificar questões' }}
+          </button>
+          <button type="button" class="btn-soft" (click)="closeDcResultModal()">Voltar aos desafios e fechar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+} @else if (view() === 'survival') {
+
+  <!-- ── Morte Súbita: 1 vida, maior sequência ────────────────────────────── -->
+  <div class="sv-play">
+
+    @if (svResult(); as r) {
+      <!-- Fim da rodada -->
+      <div class="card sv-over">
+        <app-lottie-icon [src]="r.victory ? 'assets/lottie/trophy.json' : 'assets/lottie/flame.json'" [size]="86" />
+        <h1>{{ r.victory ? 'Você sobreviveu a todas!' : 'Morte súbita!' }}@if (r.victory) { <app-lottie-icon class="lottie-inline" src="assets/lottie/star.json" [size]="36" /> }</h1>
+        <p class="sv-over-sub">Sua ofensiva</p>
+        <div class="sv-over-streak"><app-lottie-icon class="lottie-inline" src="assets/lottie/flame.json" [size]="40" /> {{ r.streak }}</div>
+        @if (r.rank) {
+          <p class="sv-over-rank">Você está em <b>#{{ r.rank }}</b> no ranking da semana</p>
+        }
+        <div class="sv-over-actions">
+          <button type="button" class="btn-lime" [disabled]="svStarting()" (click)="startSurvival()">Jogar de novo</button>
+          <button type="button" class="btn-ghost" (click)="exitSurvival()">Voltar</button>
+        </div>
+      </div>
+    } @else if (svQuestion(); as q) {
+      <!-- HUD: fechar · ofensiva · vida -->
+      <div class="sv-hud">
+        <button type="button" class="dc-close" (click)="exitSurvival()" aria-label="Sair">✕</button>
+        <span class="sv-streak"><app-lottie-icon class="lottie-inline" src="assets/lottie/flame.json" [size]="22" /> {{ svStreak() }}</span>
+        <span class="sv-life"><app-animated-emoji code="2764_fe0f" size="1.15em" /> 1</span>
+      </div>
+
+      <div class="card sv-q">
+        <div class="sv-q-head">
+          <span class="sv-q-sub">{{ q.subject }}</span>
+          <div class="q-meta">
+            @if (q.origin) { <span class="dc-origin"><app-lottie-icon class="lottie-inline" src="assets/lottie/doc.json" [size]="16" /> {{ q.origin }}</span> }
+            <span class="diff-pill" [class.easy]="q.difficulty === 'EASY'"
+                  [class.med]="q.difficulty === 'MEDIUM'" [class.hard]="q.difficulty === 'HARD'">
+              {{ q.difficulty === 'EASY' ? 'Fácil' : q.difficulty === 'HARD' ? 'Difícil' : 'Média' }}
+            </span>
+          </div>
+        </div>
+        <div class="sv-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+        <div class="sv-opts">
+          @for (o of q.options; track o.id) {
+            <button type="button" class="sv-opt"
+                    [class.sel]="isSvPicked(o.id)"
+                    [class.correct]="isSvCorrect(o.id)"
+                    [class.wrong]="isSvWrongPick(o.id)"
+                    [disabled]="svBusy()"
+                    (click)="answerSurvival(o.id)">
+              <span class="sv-opt-label display-num">{{ o.label }}</span>
+              <span class="sv-opt-text fmt-body" [innerHTML]="o.text | formatText"></span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+
+} @else if (view() === 'marathon') {
+
+  <!-- ── Maratona: pontos ilimitados + combos ─────────────────────────────── -->
+  <div class="ma-play">
+
+    @if (maSummary(); as s) {
+      <!-- Resumo da sessão -->
+      <div class="card sv-over">
+        <app-lottie-icon src="assets/lottie/target.json" [size]="86" />
+        <h1>Maratona encerrada!</h1>
+        <p class="sv-over-sub">Pontos nesta sessão</p>
+        <div class="sv-over-streak"><app-lottie-icon class="lottie-inline" src="assets/lottie/star.json" [size]="40" /> {{ s.sessionPoints }}</div>
+        <p class="ma-sum-line">{{ s.totalCorrect }}/{{ s.totalAnswered }} acertos</p>
+        @if (s.rank) {
+          <p class="sv-over-rank">Você está em <b>#{{ s.rank }}</b> no ranking da semana</p>
+        }
+        <div class="sv-over-actions">
+          <button type="button" class="btn-lime" [disabled]="maStarting()" (click)="startMarathon()">Continuar</button>
+          <button type="button" class="btn-ghost" (click)="exitMarathon()">Voltar</button>
+        </div>
+      </div>
+    } @else if (maQuestion(); as q) {
+      <!-- HUD: encerrar · pontos · combo -->
+      <div class="ma-hud">
+        <button type="button" class="dc-close" (click)="endMarathon()" [disabled]="maEnding()" aria-label="Encerrar">✕</button>
+        <span class="ma-points">
+          <app-lottie-icon class="lottie-inline" src="assets/lottie/star.json" [size]="22" /> {{ maPoints() }}
+          @if (maGain(); as g) { <span class="ma-gain">+{{ g }}</span> }
+        </span>
+        <span class="ma-combo" [class.hot]="maCombo() >= 5">
+          <app-lottie-icon class="lottie-inline" src="assets/lottie/flame.json" [size]="22" /> {{ maCombo() }} <small>x{{ maMultiplier() }}</small>
+        </span>
+      </div>
+
+      <div class="card sv-q">
+        <div class="sv-q-head">
+          <span class="sv-q-sub">{{ q.subject }}</span>
+          <div class="q-meta">
+            @if (q.origin) { <span class="dc-origin"><app-lottie-icon class="lottie-inline" src="assets/lottie/doc.json" [size]="16" /> {{ q.origin }}</span> }
+            <span class="diff-pill" [class.easy]="q.difficulty === 'EASY'"
+                  [class.med]="q.difficulty === 'MEDIUM'" [class.hard]="q.difficulty === 'HARD'">
+              {{ q.difficulty === 'EASY' ? 'Fácil' : q.difficulty === 'HARD' ? 'Difícil' : 'Média' }}
+            </span>
+          </div>
+        </div>
+        <div class="sv-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+        <div class="sv-opts">
+          @for (o of q.options; track o.id) {
+            <button type="button" class="sv-opt"
+                    [class.sel]="isMaPicked(o.id)"
+                    [class.correct]="isMaCorrect(o.id)"
+                    [class.wrong]="isMaWrongPick(o.id)"
+                    [disabled]="maBusy()"
+                    (click)="answerMarathon(o.id)">
+              <span class="sv-opt-label display-num">{{ o.label }}</span>
+              <span class="sv-opt-text fmt-body" [innerHTML]="o.text | formatText"></span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="btn-lime ma-end-btn" [disabled]="maEnding()" (click)="endMarathon()">
+        {{ maEnding() ? 'Encerrando…' : 'Encerrar maratona' }}
+      </button>
+    }
+
+  </div>
+
+} @else if (view() === 'dc-review') {
+
+  <!-- ── Revisão do Desafio do Dia (gabarito + explicações) ─────────────────── -->
+  <div class="dc-review-wrap">
+    <div class="dc-play-head">
+      <button type="button" class="dc-close" (click)="closeDcReview()" aria-label="Voltar">✕</button>
+      <h1 class="dc-review-title">Revisão do Desafio</h1>
+    </div>
+
+    @for (q of dcReview() ?? []; track q.id; let i = $index) {
+      <div class="card dc-q">
+        <div class="dc-q-head">
+          <div class="dc-q-left">
+            <span class="dc-q-n">Questão {{ i + 1 }}</span>
+            <span class="dc-q-sub">{{ q.subject }}</span>
+          </div>
+          <div class="q-meta">
+            @if (q.origin) { <span class="dc-origin"><app-lottie-icon class="lottie-inline" src="assets/lottie/doc.json" [size]="16" /> {{ q.origin }}</span> }
+            <span class="diff-pill" [class.easy]="q.difficulty === 'EASY'"
+                  [class.med]="q.difficulty === 'MEDIUM'" [class.hard]="q.difficulty === 'HARD'">
+              {{ q.difficulty === 'EASY' ? 'Fácil' : q.difficulty === 'HARD' ? 'Difícil' : 'Média' }}
+            </span>
+          </div>
+        </div>
+        <div class="dc-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+        <div class="dc-opts">
+          @for (o of q.options; track o.id) {
+            <div [class]="dcRevOptClass(o)">
+              <span class="dc-rev-key display-num">{{ o.label }}</span>
+              <span class="dc-rev-text fmt-body" [innerHTML]="o.text | formatText"></span>
+              @if (o.correct) { <span class="dc-rev-tag ok">Correta</span> }
+              @else if (o.selected) { <span class="dc-rev-tag no">Sua resposta</span> }
+            </div>
+          }
+        </div>
+        @if (dcRevComments(q).length) {
+          <div class="dc-rev-comments">
+            @for (c of dcRevComments(q); track c.label + c.type) {
+              <div [class]="'dc-rev-comment ' + c.type">
+                <span class="dc-rev-ckey">{{ c.label }}</span>
+                <span class="dc-rev-ctext fmt-body" [innerHTML]="c.text | formatText"></span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <button type="button" class="btn-lime dc-review-foot" (click)="closeDcReview()">Voltar aos desafios</button>
+  </div>
+
+} @else {
+
+  <!-- ── Modo de jogo: responder o bloco do dia ──────────────────────────── -->
+  <div class="dc-play">
+    <div class="dc-play-head">
+      <button type="button" class="dc-close" (click)="view.set('home')" aria-label="Voltar">✕</button>
+      <h1>Desafio do Dia</h1>
+      <span class="dc-progress">{{ answeredCount() }}/{{ dc()?.questions?.length ?? 0 }}</span>
+    </div>
+
+    @for (q of dc()?.questions ?? []; track q.id; let i = $index) {
+      <div class="card dc-q">
+        <div class="dc-q-head">
+          <div class="dc-q-left">
+            <span class="dc-q-n">Questão {{ i + 1 }}</span>
+            <span class="dc-q-sub">{{ q.subject }}</span>
+          </div>
+          <div class="q-meta">
+            @if (q.origin) { <span class="dc-origin"><app-lottie-icon class="lottie-inline" src="assets/lottie/doc.json" [size]="16" /> {{ q.origin }}</span> }
+            <span class="diff-pill" [class.easy]="q.difficulty === 'EASY'"
+                  [class.med]="q.difficulty === 'MEDIUM'" [class.hard]="q.difficulty === 'HARD'">
+              {{ q.difficulty === 'EASY' ? 'Fácil' : q.difficulty === 'HARD' ? 'Difícil' : 'Média' }}
+            </span>
+          </div>
+        </div>
+        <div class="dc-stem fmt-body" [innerHTML]="q.statement | formatText"></div>
+        <div class="dc-opts">
+          @for (o of q.options; track o.id) {
+            <button type="button" class="dc-opt" [class.sel]="isPicked(q.id, o.id)" (click)="pick(q.id, o.id)">
+              <span class="dc-opt-label display-num">{{ o.label }}</span>
+              <span class="dc-opt-text fmt-body" [innerHTML]="o.text | formatText"></span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <button type="button" class="btn-lime dc-submit" [disabled]="!allAnswered() || submitting()" (click)="submit()">
+      {{ submitting() ? 'Enviando…' : 'Enviar respostas' }}
+    </button>
+  </div>
+
+}
+
+</div>

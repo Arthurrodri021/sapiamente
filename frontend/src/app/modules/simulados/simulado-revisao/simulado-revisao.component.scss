@@ -1,0 +1,377 @@
+:host { display: block; width: 100%; }
+
+.rev-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 300px; color: var(--text-dim); font-size: 16px; font-weight: 600;
+}
+
+// ══ Cabeçalho: palco escuro ═══════════════════════════════════════════════════
+.rev-stage {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  border-radius: var(--r-lg);
+  background: radial-gradient(120% 120% at 100% 0%, var(--stage-c1), var(--stage-c2));
+  color: #fff; padding: 20px 26px;
+  box-shadow: var(--sh-card);
+}
+
+.rvs-info { min-width: 0; }
+
+.rvs-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--lime);
+}
+
+.rvs-title {
+  font-family: var(--display); font-size: 20px; font-weight: 700;
+  letter-spacing: -0.3px; margin-top: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.rvs-badge {
+  flex-shrink: 0;
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: #fff;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px; padding: 6px 14px;
+}
+
+// ══ Layout 2 colunas ══════════════════════════════════════════════════════════
+.rev-grid {
+  display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px;
+  margin-top: 18px; align-items: start;
+}
+
+.rev-q, .rev-side {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--sh-soft);
+  padding: 24px;
+}
+
+// ── Questão ──
+.rvq-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px;
+}
+
+.rvq-num {
+  font-family: var(--display); font-size: 20px; font-weight: 700;
+  letter-spacing: -0.3px; color: var(--text);
+
+  .display-num { font-size: 24px; }
+  em { font-style: normal; font-size: 15px; color: var(--text-dim); }
+}
+
+.rvq-subject {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--teal-deep);
+  background: var(--teal-soft); border-radius: 999px; padding: 5px 12px;
+  flex-shrink: 0;
+}
+
+// ── Veredito ──
+.rvq-verdict {
+  font-size: 13.5px; font-weight: 700;
+  border-radius: var(--r-sm); padding: 11px 16px; margin-bottom: 14px;
+  border: 1.5px solid transparent;
+
+  &.ok {
+    background: var(--ok-soft); color: var(--teal-ink);
+    border-color: var(--lime-deep);
+  }
+  &.no {
+    background: var(--wrong-soft); color: var(--coral-deep);
+    border-color: var(--coral-deep);
+  }
+  &.blank {
+    background: var(--paper-2); color: var(--text-mid);
+    border-color: var(--line-2);
+  }
+}
+
+.rvq-stem {
+  font-size: 15px; line-height: 1.65; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 18px 20px; margin-bottom: 16px;
+}
+
+// ── Alternativas (somente leitura) ──
+.rvq-opts { display: flex; flex-direction: column; gap: 10px; }
+
+.ropt {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14.5px; font-weight: 600; color: var(--text);
+  background: var(--surface); border: 1.5px solid var(--line-2);
+  border-radius: var(--r-sm); padding: 13px 16px;
+
+  .ro-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 10px; font-size: 15px;
+    background: var(--paper-2); color: var(--text-mid);
+  }
+
+  .ro-text { flex: 1; min-width: 0; }
+
+  .ro-tag {
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; border-radius: 999px; padding: 4px 10px;
+
+    &.ok { background: var(--lime-deep); color: var(--teal-ink); }
+    &.no { background: var(--coral-deep); color: #fff; }
+  }
+
+  // Alternativa correta: LIME
+  &.ok {
+    background: var(--ok-soft); border-color: var(--lime-deep);
+
+    .ro-key { background: var(--lime-deep); color: var(--teal-ink); }
+  }
+
+  // Marcação errada do aluno: CORAL
+  &.no {
+    background: var(--wrong-soft); border-color: var(--coral-deep);
+
+    .ro-key { background: var(--coral-deep); color: #fff; }
+  }
+}
+
+// ── Navegação ──
+.rvq-nav {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 18px;
+}
+
+.rvn-soft {
+  border: 1px solid var(--line-2); cursor: pointer; font-family: var(--font);
+  font-size: 13.5px; font-weight: 700; color: var(--text-mid);
+  background: var(--surface-2); border-radius: 999px; padding: 11px 20px;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) { background: var(--paper-2); color: var(--text); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &.block { display: block; width: 100%; margin-top: 16px; }
+}
+
+.rvn-teal {
+  border: none; cursor: pointer; font-family: var(--font);
+  font-size: 13.5px; font-weight: 800; color: #fff;
+  background: linear-gradient(170deg, var(--teal), var(--teal-deep));
+  border-radius: 999px; padding: 11px 22px;
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: var(--sh-glow-teal); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.rvn-coral {
+  border: 1.5px solid var(--coral-deep); cursor: pointer; font-family: var(--font);
+  font-size: 13.5px; font-weight: 800; color: var(--coral-deep);
+  background: var(--wrong-soft); border-radius: 999px; padding: 11px 20px;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover { background: var(--coral-deep); color: #fff; }
+  &.block { display: block; width: 100%; margin-top: 8px; }
+}
+
+// ── Resumo em tiles bento ──
+.rvt-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-bottom: 16px;
+}
+
+.rvt {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 14px 8px;
+
+  &.ok {
+    background: var(--ok-soft); border-color: var(--lime-deep);
+    .rvt-val { color: var(--teal-ink); }
+  }
+  &.no {
+    background: var(--wrong-soft); border-color: var(--coral-deep);
+    .rvt-val { color: var(--coral-deep); }
+  }
+}
+
+.rvt-val { font-size: 21px; color: var(--text); line-height: 1.1; }
+
+.rvt-lbl {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--text-dim); text-align: center;
+}
+
+// ── Filtro em pílula ──
+.rev-pills {
+  display: flex; gap: 4px; padding: 5px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 999px; margin-bottom: 14px;
+}
+
+.rp {
+  flex: 1;
+  border: none; cursor: pointer; font-family: var(--font);
+  font-size: 12.5px; font-weight: 700; color: var(--text-mid);
+  background: transparent; padding: 8px 10px; border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover { color: var(--text); }
+  &.active { background: var(--ink); color: #fff; }
+}
+
+// ── Legenda ──
+.rvg-legend {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+  font-size: 12px; font-weight: 600; color: var(--text-mid);
+
+  span { display: inline-flex; align-items: center; gap: 6px; }
+
+  i {
+    width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+
+    &.lg-ok    { background: var(--lime-deep); }
+    &.lg-no    { background: var(--coral-deep); }
+    &.lg-blank { background: var(--paper-2); border: 1px solid var(--line-2); }
+  }
+}
+
+// ── Grade ──
+.rvg-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  max-height: 340px; overflow-y: auto; padding: 4px;
+}
+
+.rvg-cell {
+  aspect-ratio: 1; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px;
+  background: var(--paper-2); color: var(--text-dim);
+  border: 1px solid var(--line); border-radius: 10px;
+  transition: box-shadow 0.15s ease, opacity 0.15s ease;
+
+  // Acertou: LIME
+  &.ok { background: var(--lime-deep); border-color: var(--lime-deep); color: var(--teal-ink); }
+
+  // Errou: CORAL
+  &.no { background: var(--coral-deep); border-color: var(--coral-deep); color: #fff; }
+
+  // Atual: anel teal
+  &.cur { box-shadow: 0 0 0 3px var(--teal); border-color: transparent; }
+
+  // Fora do filtro ativo
+  &.dim { opacity: 0.28; }
+}
+
+// ── Card "Sua nota" (abaixo da grade, card separado) ──────────────────────────
+.rev-score {
+  margin-top: 16px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 16px;
+}
+
+.rvsc-title {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--teal-deep); margin-bottom: 12px;
+}
+
+// TRI por área
+.rvsc-tri { display: flex; flex-direction: column; gap: 8px; }
+
+.rvsc-area {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 10px 14px;
+
+  // Estimativa (não calibrada / não equalizada): borda tracejada, como no resultado
+  &.est { border-style: dashed; border-color: var(--line-2); }
+}
+
+.rvsc-area-top { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.rvsc-area-name {
+  font-size: 13px; font-weight: 700; color: var(--text);
+}
+
+.rvsc-area-src {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--text-dim);
+}
+
+.rvsc-area-score {
+  font-size: 22px; color: var(--teal-deep); line-height: 1; flex-shrink: 0;
+}
+
+// Faixa estimada ENEM (/1000)
+.rvsc-enem {
+  display: flex; align-items: baseline; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 14px 16px;
+}
+.rvsc-enem-val { font-size: 26px; color: var(--teal-deep); line-height: 1; }
+.rvsc-enem-unit { font-size: 13px; font-weight: 700; color: var(--text-dim); }
+
+// Correção simples (percentual)
+.rvsc-simple {
+  display: flex; align-items: baseline; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 14px 16px;
+}
+.rvsc-simple-val { font-size: 26px; color: var(--teal-deep); line-height: 1; }
+.rvsc-simple-sub { font-size: 12px; font-weight: 600; color: var(--text-mid); }
+
+.rvsc-note {
+  font-size: 11.5px; line-height: 1.45; color: var(--text-dim);
+  margin: 10px 0 0;
+}
+
+// ── Comentários das alternativas (revisão) ────────────────────────────────────
+.rvq-comments {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 16px;
+}
+.rvq-comment {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border-radius: var(--r-sm, 14px);
+  border: 1px solid transparent;
+
+  &.ok  { background: var(--ok-soft);    border-color: var(--lime-deep); }
+  &.no  { background: var(--wrong-soft); border-color: var(--coral-deep); }
+}
+.rvc-key {
+  flex-shrink: 0; width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 700; font-size: 13px;
+  border-radius: 8px;
+
+  .rvq-comment.ok & { background: var(--lime-deep); color: var(--teal-ink); }
+  .rvq-comment.no & { background: var(--coral-deep); color: #fff; }
+}
+.rvc-text {
+  font-size: 14px; line-height: 1.55;
+
+  .rvq-comment.ok & { color: var(--teal-ink); }
+  .rvq-comment.no & { color: var(--coral-deep); }
+}
+
+// ── Modo escuro: legibilidade do gabarito ─────────────────────────────────────
+// No dark, os fundos "soft" (--ok-soft/--wrong-soft) ficam escuros, mas as cores de
+// texto do gabarito (--teal-ink/--coral-deep) são escuras e NÃO invertem → texto escuro
+// sobre fundo escuro (ilegível). Troca por tons claros de acerto/erro (--lime/--coral).
+:host-context(html.dark) {
+  .rvq-verdict.ok,
+  .rvq-comment.ok .rvc-text { color: var(--lime); }
+
+  .rvq-verdict.no,
+  .rvq-comment.no .rvc-text { color: var(--coral); }
+
+  // Números da nota (card "Sua nota"): --teal-deep fica apagado no fundo escuro.
+  .rvsc-title,
+  .rvsc-area-score,
+  .rvsc-enem-val,
+  .rvsc-simple-val { color: var(--teal); }
+}
+
+// ── Responsivo ────────────────────────────────────────────────────────────────
+@media (max-width: 920px) {
+  .rev-grid { grid-template-columns: 1fr; }
+}

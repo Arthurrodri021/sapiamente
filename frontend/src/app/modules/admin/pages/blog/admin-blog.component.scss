@@ -1,0 +1,112 @@
+// Editor do blog: grade responsiva (mesmo padrão do formulário de Desafios) + editor Markdown
+// com pré-visualização lado a lado. Reusa .adm-input/.adm-textarea/.adm-btn do tema admin.
+:host { display: block; }
+
+.blog-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 16px;
+  margin-bottom: 18px;
+}
+
+.bf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  > label {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    text-transform: uppercase; color: var(--a-muted);
+  }
+  > small { font-size: 12px; color: var(--a-muted); }
+  > small.err { color: var(--a-err); }
+  .invalid { border-color: var(--a-err) !important; }
+  code { font-family: var(--a-mono); }
+
+  &.span-2 { grid-column: span 2; }
+  &.span-full { grid-column: 1 / -1; }
+}
+
+.bf-cover { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.bf-cover-thumb {
+  width: 192px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--a-surface-2);
+  border: 1px solid var(--a-border);
+  color: var(--a-faint);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.bf-cover-actions {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  small { font-size: 12px; color: var(--a-muted); }
+}
+// Botões de arquivo (<label> com <input hidden>): capa e "Importar .md".
+.bf-cover-actions label.adm-btn,
+.adm-card-actions label.adm-btn { cursor: pointer; }
+
+.bf-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.bf-md {
+  min-height: 460px;
+  font-family: var(--a-mono) !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+// A pré-visualização usa os tokens do app do aluno (fundo/texto do artigo público).
+.bf-preview {
+  position: relative;
+  min-height: 460px;
+  max-height: 720px;
+  overflow-y: auto;
+  padding: 34px 26px 26px;
+  border-radius: 12px;
+  border: 1px solid var(--a-border);
+  background: var(--surface);
+  color: var(--text);
+
+  .blog-prose { font-size: 16px; }
+}
+.bf-preview-label {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--text-dim);
+}
+.bf-preview-empty { margin: 0; color: var(--text-dim); font-size: 14px; }
+
+.bf-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--a-border);
+}
+
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bl-slug { font-family: var(--a-mono); font-size: 12px; margin-top: 2px; }
+
+@media (max-width: 1100px) {
+  .bf-editor { grid-template-columns: 1fr; }
+  .bf-preview { max-height: none; }
+}
+
+@media (max-width: 960px) {
+  .blog-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bf-field.span-2,
+  .bf-field.span-full { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .blog-form { grid-template-columns: 1fr; }
+}

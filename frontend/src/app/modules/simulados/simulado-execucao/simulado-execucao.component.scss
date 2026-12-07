@@ -1,0 +1,504 @@
+// Execução estende-se apenas para a DIREITA (até a borda da tela): a grade de
+// questões encosta na borda direita e o card da questão estica para preencher.
+// A borda ESQUERDA permanece alinhada ao container central (1180px), como nas
+// demais telas. Sem zoom — mesma escala da Revisão. Seguro: html/body têm
+// overflow-x: hidden (mesmo recurso do header full-bleed).
+:host {
+  display: block;
+  margin-right: calc(50% - 50vw);
+  padding-right: clamp(16px, 3vw, 44px);
+}
+
+.ex-exec { display: block; }
+
+.ex-loading {
+  display: flex; align-items: center; justify-content: center;
+  height: 300px; color: var(--text-dim); font-size: 16px; font-weight: 600;
+}
+
+// ══ Cabeçalho da prova: palco escuro ══════════════════════════════════════════
+.ex-stage {
+  display: flex; align-items: center; gap: 26px;
+  border-radius: var(--r-lg);
+  background: radial-gradient(120% 120% at 100% 0%, var(--stage-c1), var(--stage-c2));
+  color: #fff; padding: 20px 26px;
+  box-shadow: var(--sh-card);
+}
+
+.exs-info { min-width: 0; }
+
+.exs-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--lime);
+}
+
+.exs-title {
+  font-family: var(--display); font-size: 20px; font-weight: 700;
+  margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.exs-progress { flex: 1; min-width: 120px; }
+
+.exs-count {
+  font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.72); margin-bottom: 6px;
+
+  .display-num { color: #fff; font-size: 14px; }
+}
+
+.exs-track {
+  height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden;
+
+  i {
+    display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--lime), var(--lime-deep));
+    transition: width 0.4s;
+  }
+}
+
+.exs-timer {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px; padding: 9px 16px; font-size: 17px; color: #fff;
+  transition: 0.3s;
+
+  // Perto do fim: CORAL
+  &.timer-warning {
+    background: var(--wrong-soft); border-color: var(--coral-deep); color: var(--coral);
+    animation: tpulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes tpulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226,75,62,0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(226,75,62,0); }
+}
+
+// ══ Prova: 2 colunas ══════════════════════════════════════════════════════════
+.ex-grid {
+  display: grid;
+  // Card da questão estica (1fr) para ocupar todo o espaço; a grade fica com a
+  // largura de hoje (~425px) e encostada na borda direita. Mesmo gap de 18px.
+  grid-template-columns: minmax(0, 1fr) 425px;
+  gap: 18px;
+  margin-top: 18px; align-items: start;
+}
+
+.ex-q, .ex-side {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--sh-soft); padding: 24px;
+}
+
+.exq-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.exq-num {
+  font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--text);
+
+  .display-num { font-size: 24px; }
+  em { font-style: normal; font-size: 15px; color: var(--text-dim); }
+}
+
+.exq-head-right {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+
+.exq-subject {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--teal-deep); background: var(--teal-soft);
+  border-radius: 999px; padding: 5px 12px; flex-shrink: 0;
+}
+
+// Botão discreto de denúncia (não compete com as alternativas).
+.exq-report {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 700; color: var(--text-dim);
+  background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+
+  .material-icons { font-size: 15px; }
+
+  &:hover { color: var(--coral); border-color: var(--coral); background: rgba(248,113,113,0.08); }
+}
+
+// ── Modal de denúncia ───────────────────────────────────────────────────────
+.rep-overlay {
+  position: fixed; inset: 0; z-index: 210;
+  background: rgba(4,28,25,0.72); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+
+.rep-card {
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh-pop);
+  max-width: 460px; width: 100%; padding: 22px 24px;
+}
+
+.rep-head {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--display); font-size: 18px; color: var(--text);
+
+  .material-icons { color: var(--coral); }
+}
+
+.rep-sub { font-size: 13.5px; color: var(--text-dim); margin: 6px 0 16px; }
+
+.rep-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+.rep-reason {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  transition: all .18s ease;
+
+  &:hover { border-color: var(--teal); }
+  &.sel { background: var(--teal); border-color: var(--teal); color: #fff; }
+}
+
+.rep-comment {
+  width: 100%; resize: vertical; font: inherit; font-size: 14px;
+  color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 10px 12px; margin-bottom: 16px;
+
+  &:focus { outline: none; border-color: var(--teal); }
+}
+
+.rep-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+// Enunciado em largura total do card (cresce com o conteúdo, sem rolagem própria).
+.exq-stem {
+  font-size: 15.5px; line-height: 1.7; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 20px 22px; margin-bottom: 18px;
+  overflow-wrap: break-word; word-break: break-word;
+
+  // Conteúdo responsivo: imagens, fórmulas e tabelas nunca estouram o card.
+  :is(img, svg, table, iframe, video) { max-width: 100%; height: auto; }
+  img { display: block; border-radius: var(--r-sm); margin: 10px auto; }
+  table { border-collapse: collapse; }
+}
+
+// ── Alternativas A–E em coluna única (mesmo layout da Revisão), porém clicáveis ──
+.exq-multi-hint {
+  font-size: 12.5px; font-weight: 700; color: var(--teal-deep, #0A8C7E);
+  background: rgba(15, 183, 166, 0.10); border-radius: 999px;
+  padding: 6px 14px; margin-bottom: 12px; display: inline-block;
+}
+
+.exq-opts { display: flex; flex-direction: column; gap: 10px; }
+
+.exo {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  text-align: left; cursor: pointer; font: 600 14.5px var(--font); color: var(--text);
+  background: var(--surface); border: 1.5px solid var(--line-2);
+  border-radius: var(--r-sm); padding: 13px 16px; transition: 0.15s;
+
+  &:hover { border-color: var(--teal); background: var(--surface-2); }
+
+  .exo-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
+    font-size: 15px; background: var(--paper-2); color: var(--text-mid);
+  }
+
+  .exo-text {
+    flex: 1; min-width: 0; line-height: 1.5;
+    overflow-wrap: break-word; word-break: break-word;
+
+    :is(img, svg) { max-width: 100%; height: auto; }
+  }
+
+  // Selecionada: TEAL com glow
+  &.sel {
+    border-color: var(--teal); background: var(--teal-soft); box-shadow: var(--sh-glow-teal);
+
+    .exo-key { background: var(--teal); color: #fff; }
+  }
+}
+
+.exq-nav {
+  display: flex; gap: 10px; margin-top: 18px;
+
+  .exn-teal { margin-left: auto; }
+}
+
+.exn-soft, .res-back {
+  border: 1px solid var(--line-2); cursor: pointer;
+  font: 700 13.5px var(--font); color: var(--text-mid);
+  background: var(--surface-2); border-radius: 999px; padding: 11px 20px;
+  transition: 0.15s;
+
+  &:hover:not(:disabled) { background: var(--paper-2); color: var(--text); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.exn-soft.block { display: block; width: 100%; margin-top: 16px; }
+
+.exn-teal {
+  border: none; cursor: pointer; font: 800 13.5px var(--font); color: #fff;
+  background: linear-gradient(170deg, var(--teal), var(--teal-deep));
+  border-radius: 999px; padding: 11px 22px; transition: 0.15s;
+
+  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: var(--sh-glow-teal); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+// ── Grade lateral ──
+.exg-title {
+  font-family: var(--display); font-size: 17px; font-weight: 700;
+  color: var(--text); margin-bottom: 12px;
+}
+
+.exg-legend {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+  font-size: 12px; font-weight: 600; color: var(--text-mid);
+
+  span { display: inline-flex; align-items: center; gap: 6px; }
+
+  i {
+    width: 12px; height: 12px; border-radius: 4px;
+
+    &.lg-none { background: var(--paper-2); border: 1px solid var(--line-2); }
+    &.lg-cur { background: var(--surface); box-shadow: 0 0 0 2px var(--teal); }
+    &.lg-ans { background: var(--teal); }
+  }
+}
+
+.exg-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  max-height: 340px; overflow-y: auto; padding: 4px;
+}
+
+.exg-cell {
+  aspect-ratio: 1; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px;
+  background: var(--paper-2); color: var(--text-mid);
+  border: 1px solid var(--line); border-radius: 10px; transition: 0.15s;
+
+  &:hover { border-color: var(--teal); }
+  &.ans { background: var(--teal); border-color: var(--teal); color: #fff; }   // respondida: TEAL
+  &.cur { box-shadow: 0 0 0 3px var(--teal); border-color: transparent; }      // atual: anel teal
+}
+
+.ex-finish { width: 100%; margin-top: 8px; }
+
+// ══ Resultado (overlay) ═══════════════════════════════════════════════════════
+.res-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(4,28,25,0.72); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+
+.res-card {
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh-pop);
+  max-width: 880px; width: 100%; max-height: 85vh; overflow: hidden auto;
+}
+
+.res-hero {
+  position: relative; overflow: hidden;
+  background: radial-gradient(120% 120% at 100% 0%, var(--stage-c1), var(--stage-c2));
+  color: #fff; text-align: center; padding: 18px 32px 22px;
+
+  > div { position: relative; z-index: 2; }
+}
+
+// Absolute de verdade (a regra `.res-hero > div` tem especificidade maior; daí o
+// !important) — assim o confete sobrepõe o herói em vez de ocupar espaço no topo.
+.res-confetti {
+  position: absolute !important; top: -10px; left: 50%; transform: translateX(-50%);
+  pointer-events: none; z-index: 1 !important;
+}
+
+.res-ring {
+  width: 130px; height: 130px; margin: 0 auto 6px;
+
+  svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+  circle {
+    fill: none; stroke-width: 10; stroke-linecap: round;
+
+    &.ring-bg { stroke: rgba(255,255,255,0.14); }
+    &.ring-val { stroke: var(--lime); transition: stroke-dashoffset 0.8s; }
+  }
+}
+
+.res-pct {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; color: #fff; line-height: 1;
+
+  small { font-size: 18px; color: var(--lime); }
+}
+
+.res-trophy { margin-top: -8px; }
+
+.res-title { font-family: var(--display); font-size: 26px; font-weight: 700; margin-top: 2px; }
+.res-sub { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.72); margin-top: 2px; }
+
+.res-detail {
+  font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.85); margin-top: 10px;
+
+  b { font-size: 18px; color: var(--lime); }
+}
+
+// Nota ofuscada (plano Free) na tela de resultado: só o número borra — a nota
+// travada de verdade (backend) usa `.res-unlock` (global, ver _answer-theme.scss).
+.res-blur {
+  filter: blur(7px);
+  user-select: none;
+  transition: filter 0.2s ease;
+}
+
+.res-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.res-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px; padding: 6px 14px;
+  font-size: 13px; font-weight: 700; color: #fff;
+
+  &.xp { color: var(--lime); border-color: rgba(183,242,61,0.35); }
+}
+
+// Corpo em 2 colunas para caber sem rolar: desempenho por área | bloco ENEM;
+// aviso e ações ocupam a largura toda. Em telas estreitas, coluna única.
+.res-body {
+  padding: 22px 28px 28px; text-align: left;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; align-items: start;
+}
+.res-subjects { grid-column: 1; }
+.res-enem { grid-column: 2; margin-top: 0; }
+.res-note { grid-column: 1 / -1; }
+.res-actions { grid-column: 1 / -1; }
+
+// ── Nota TRI (destaque, largura total) ──────────────────────────────────────
+.res-tri {
+  grid-column: 1 / -1;
+  background: linear-gradient(180deg, var(--teal-soft), var(--surface));
+  border: 1px solid var(--teal); border-radius: var(--r-md); padding: 16px 18px;
+}
+.res-tri-badge {
+  margin-left: 8px; font-size: 10px; font-weight: 800; letter-spacing: .5px;
+  color: #fff; background: var(--teal-deep); border-radius: 999px; padding: 2px 8px;
+  vertical-align: middle;
+}
+.res-tri-sub { font-size: 12.5px; color: var(--text-mid); margin: 0 0 12px; line-height: 1.5; }
+.res-tri-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+}
+.res-tri-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 12px 14px;
+
+  &.low { border-color: var(--warning, #FACC15); }
+  // Estimativa não calibrada (parâmetros sintéticos): borda tracejada para diferenciar.
+  &.synthetic { border-style: dashed; }
+}
+.rtc-area {
+  font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.rtc-source {
+  font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+  color: var(--text-dim); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px;
+}
+.rtc-score { font-size: 28px; font-weight: 800; color: var(--teal-deep); letter-spacing: -1px; }
+.rtc-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.rtc-warn { font-size: 10.5px; font-weight: 700; color: #9a6a00; margin-top: 6px; }
+
+@media (max-width: 680px) {
+  .res-body { grid-template-columns: 1fr; }
+  .res-subjects, .res-enem { grid-column: 1; }
+}
+
+.res-sec-title {
+  font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-dim); margin-bottom: 10px;
+}
+
+.rsb-row {
+  display: grid; grid-template-columns: 1fr 130px 44px;
+  align-items: center; gap: 10px; margin-bottom: 8px;
+}
+
+.rsb-label {
+  font-size: 12.5px; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.rsb-track {
+  background: var(--paper-2); border-radius: 999px; height: 8px; overflow: hidden;
+
+  i {
+    display: block; height: 100%; border-radius: 999px;
+    background: var(--text-dim); transition: width 0.5s;
+
+    &.hi  { background: var(--lime-deep); }   // ≥70: LIME
+    &.mid { background: var(--gold); }        // 40–69: GOLD
+    &.low { background: var(--coral-deep); }  // <40: CORAL
+  }
+}
+
+.rsb-pct { font-size: 13px; color: var(--text); text-align: right; }
+
+// ── Bloco ENEM (mantido) ──
+.res-enem {
+  margin-top: 16px; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 14px 18px;
+}
+
+.re-range {
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+
+  b { font-size: 19px; color: var(--teal-deep); }
+  small { font-size: 12px; color: var(--text-dim); }
+}
+
+.re-coher { font-size: 13px; font-weight: 600; color: var(--text-mid); margin: 6px 0 10px; }
+
+.coher-high { color: var(--lime-deep); font-weight: 800; }
+.coher-mid  { color: var(--gold-deep); font-weight: 800; }
+.coher-low  { color: var(--coral-deep); font-weight: 800; }
+
+.re-diff { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.re-pill {
+  font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 12px;
+
+  &.easy   { background: var(--ok-soft); color: var(--teal-ink); }
+  &.medium { background: var(--warn-soft); color: var(--warn-fg); }
+  &.hard   { background: var(--wrong-soft); color: var(--coral-deep); }
+}
+
+.res-note {
+  font-size: 12.5px; font-weight: 600; color: var(--text-mid); line-height: 1.55;
+  margin-top: 14px; background: var(--surface-2);
+  border-radius: var(--r-sm); padding: 12px 14px;
+}
+
+.res-actions {
+  display: flex; gap: 10px; margin-top: 20px;
+
+  .btn-lime, .res-back { flex: 1; }
+}
+
+// Telas estreitas: grade desce para baixo da questão (mesmo ponto de quebra da Revisão).
+@media (max-width: 920px) {
+  .ex-grid { grid-template-columns: 1fr; }
+  .ex-stage { flex-wrap: wrap; gap: 14px; }
+  .exs-progress { order: 3; flex-basis: 100%; }
+}
+
+// ── Aviso ao sair no meio da prova ──
+.leave-card .rep-head .material-icons { color: var(--teal); }
+
+.leave-actions {
+  display: flex; flex-direction: column; gap: 10px;
+
+  button { width: 100%; }
+}

@@ -1,0 +1,85 @@
+# Stack LOCAL de observabilidade — validar métricas/logs ANTES do deploy.
+# Sobe Prometheus + Loki + Grafana e raspa o backend rodando no host (localhost:8080).
+#
+# Uso:
+#   1. No backend/.env (dev) aponte o backend para a stack:
+#        PROMETHEUS_URL=http://localhost:9090
+#        LOKI_URL=http://localhost:3100
+#      (o backend PUSHa logs no Loki via loki4j; o Dashboard admin CONSULTA Prometheus/Loki)
+#   2. Suba o backend:  mvn spring-boot:run
+#   3. docker compose -f docker-compose.observability.yml up -d
+#   4. Grafana:    http://localhost:3001   (admin / admin)
+#      Prometheus: http://localhost:9090
+#
+# Esta stack é SÓ para dev/validação — não faz parte do docker-compose.yml de produção.
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.rules.yml:/etc/prometheus/alerts.rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    # host.docker.internal => alcança o backend rodando no host (Docker Desktop e Linux)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    restart: unless-stopped
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      # Segredo SMTP (gitignored) lido via auth_password_file. Se o arquivo não existir,
+      # crie-o a partir do smtp_password.example (o Alertmanager falha ao subir sem ele).
+      - ./observability/alertmanager/smtp_password:/etc/alertmanager/smtp_password:ro
+    ports:
+      - "9093:9093"
+
+  # Healthcheck externo (black-box): sonda o HTTP do app de fora do processo.
+  blackbox-exporter:
+    image: prom/blackbox-exporter:latest
+    restart: unless-stopped
+    volumes:
+      - ./observability/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    ports:
+      - "9115:9115"
+    # host.docker.internal => alcança o backend/frontend rodando no host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  loki:
+    image: grafana/loki:3.2.1
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+      - loki
+
+volumes:
+  prometheus-data:
+  loki-data:
+  grafana-data:

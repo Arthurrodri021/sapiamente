@@ -1,0 +1,151 @@
+:host { display: block; }
+
+.league-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cabeçalho: badge da divisão + trilha de tiers */
+.lg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lg-badge { display: flex; align-items: center; gap: 12px; }
+.lg-emoji { flex-shrink: 0; }
+.lg-badge-txt { display: flex; flex-direction: column; }
+.lg-kicker {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim, #6b7280);
+  font-weight: 600;
+}
+.lg-tier {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text, var(--ink, #1b1f24));
+  font-family: var(--display, inherit);
+}
+
+.lg-tiers { display: flex; gap: 6px; }
+.lg-dot {
+  width: 10px; height: 10px; border-radius: 999px;
+  background: var(--border, #e7ecf2);
+  transition: transform 0.2s ease;
+}
+.lg-dot.done { background: var(--lime, #4ade80); opacity: 0.55; }
+.lg-dot.on {
+  background: var(--teal, #12b5ea);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal, #12b5ea) 22%, transparent);
+}
+
+/* Banner do último fechamento */
+.lg-banner {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.lg-banner.up {
+  background: color-mix(in srgb, var(--lime, #4ade80) 16%, transparent);
+  color: var(--lime-deep, #15803d);
+}
+.lg-banner.down {
+  background: color-mix(in srgb, var(--coral, #f87171) 16%, transparent);
+  color: var(--coral-deep, #b91c1c);
+}
+
+/* Legenda */
+.lg-legend { display: flex; gap: 8px; flex-wrap: wrap; }
+.lg-leg {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2, #f5f7fa);
+  color: var(--text-dim, #6b7280);
+}
+.lg-leg.up { color: var(--lime-deep, #15803d); background: color-mix(in srgb, var(--lime, #4ade80) 14%, transparent); }
+.lg-leg.down { color: var(--coral-deep, #b91c1c); background: color-mix(in srgb, var(--coral, #f87171) 14%, transparent); }
+.lg-leg.pos { margin-left: auto; color: var(--teal, #12b5ea); background: color-mix(in srgb, var(--teal, #12b5ea) 12%, transparent); }
+
+/* Lista */
+.lg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border-left: 3px solid transparent;
+  transition: background 0.15s ease;
+}
+.lg-row.z-up { border-left-color: var(--lime, #4ade80); }
+.lg-row.z-down { border-left-color: var(--coral, #f87171); }
+.lg-row.me {
+  background: color-mix(in srgb, var(--teal, #12b5ea) 10%, transparent);
+  border-left-color: var(--teal, #12b5ea);
+}
+
+.lg-rank {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-dim, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+.lg-av {
+  width: 34px; height: 34px; border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.lg-av-fallback {
+  display: grid; place-items: center;
+  background: var(--teal, #12b5ea);
+  color: #fff; font-weight: 700; font-size: 14px;
+}
+.lg-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text, var(--ink, #1b1f24));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lg-xp {
+  font-weight: 800;
+  color: var(--text, var(--ink, #1b1f24));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cabeçalho de divisão (a lista vem agrupada por divisão) */
+.lg-group {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0 2px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800;
+  color: var(--text-dim, #6b7280);
+}
+.lg-group:first-child { margin-top: 0; }
+.lg-group::after {
+  content: ''; flex: 1; height: 2px; border-radius: 2px;
+  background: var(--border, #e7ecf2);
+}
+.lg-group-label { display: inline-flex; align-items: center; gap: 4px; }
+.lg-group.mine { color: var(--teal, #12b5ea); }
+.lg-group.mine::after { background: color-mix(in srgb, var(--teal, #12b5ea) 35%, transparent); }
+
+/* Seta de zona (sobe/desce na sala do jogador) */
+.lg-zone { font-weight: 800; font-size: 15px; }
+.lg-zone.up { color: var(--lime-deep, #15803d); }
+.lg-zone.down { color: var(--coral-deep, #b91c1c); }
+
+.lg-empty, .lg-loading {
+  text-align: center;
+  color: var(--text-dim, #6b7280);
+  padding: 16px;
+  font-size: 14px;
+}

@@ -1,0 +1,28 @@
+@if (allowed) {
+  <div class="ad-slot" [class.tall]="tall" aria-label="Publicidade">
+    @if (label) {
+      <span class="ad-label">{{ label }}</span>
+    }
+
+    @if (showReal) {
+      <ins class="adsbygoogle"
+           style="display:block"
+           [style.width.px]="fixed ? width : null"
+           [style.height.px]="fixed ? height : null"
+           [attr.data-ad-client]="clientId"
+           [attr.data-ad-slot]="slot"
+           [attr.data-ad-format]="fixed ? null : format"
+           [attr.data-full-width-responsive]="fixed ? null : 'true'"></ins>
+    } @else {
+      <div class="ad-fill"
+           [style.width.px]="fixed ? width : null"
+           [style.height.px]="fixed ? height : null">
+        <span class="ad-placeholder">{{ placeholderLabel }}</span>
+      </div>
+    }
+
+    @if (upgradeLink) {
+      <a routerLink="/planos" [queryParams]="{ from: 'ads' }" class="ad-remove">Remover anúncios →</a>
+    }
+  </div>
+}

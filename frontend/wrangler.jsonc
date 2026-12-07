@@ -1,0 +1,18 @@
+{
+  // Deploy do frontend Angular como Worker de assets estáticos (Cloudflare).
+  // Build: `npm run build` gera dist/frontend/browser (ver angular.json).
+  //
+  // SSG/AdSense (TEMPORÁRIO — ver docs/SSG_ADSENSE.md): o build agora PRERENDERIZA as rotas
+  // públicas (/, /blog, /blog/:slug, /termos, /privacidade, /exclusao-conta, /fale-conosco),
+  // cada uma com seu próprio index.html servido direto pelo Cloudflare (HTML com conteúdo real
+  // para o crawler). Nenhuma mudança foi necessária aqui — o diretório já é dist/frontend/browser.
+  // Rotas de app (CSR) caem no fallback SPA abaixo (servem a landing /index.html e o Angular
+  // re-renderiza no cliente; sem hidratação, sem mismatch).
+  "name": "sapiamente",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./dist/frontend/browser",
+    // SPA: rotas sem arquivo correspondente servem index.html (F5 em /trilha etc.)
+    "not_found_handling": "single-page-application"
+  }
+}

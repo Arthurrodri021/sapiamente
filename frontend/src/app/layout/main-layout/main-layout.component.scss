@@ -1,0 +1,20 @@
+.main-content {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - 74px);
+}
+
+// Container central do Design System (§4): .app { max-width:1180px; padding:0 28px 80px }
+.page-content {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 28px 80px;
+}
+
+@media (max-width: 1024px) {
+  .page-content { padding: 20px 24px 48px; }
+}
+
+@media (max-width: 768px) {
+  .page-content { padding: 16px 16px 40px; }
+}

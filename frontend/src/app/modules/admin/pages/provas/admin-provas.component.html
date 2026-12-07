@@ -1,0 +1,560 @@
+<!-- ══ Fluxo de inserção em 4 etapas (só exibição — mesmos estados e handlers de antes) ══ -->
+<div class="adm-card">
+
+  <!-- Stepper -->
+  <nav class="adm-stepper" aria-label="Etapas">
+    @for (s of steps; track s.n) {
+      <button type="button" class="adm-step"
+              [class.done]="step() > s.n" [class.current]="step() === s.n"
+              [disabled]="s.n > 1 && !examFile()"
+              [attr.aria-current]="step() === s.n ? 'step' : null"
+              (click)="goStep(s.n)">
+        <span class="adm-step-dot">
+          @if (step() > s.n) { <span class="material-icons">check</span> } @else { {{ s.n }} }
+        </span>
+        <span class="adm-step-text"><b>{{ s.label }}</b><small>{{ s.hint }}</small></span>
+      </button>
+    }
+  </nav>
+
+  <!-- ═════════ Etapa 1 — Arquivos ═════════ -->
+  <div [hidden]="step() !== 1" style="margin-top: 22px;">
+    <div class="adm-drop-pair">
+
+      <!-- Arquivo de questões (obrigatório) -->
+      <div>
+        <h3 class="adm-card-title"><span class="material-icons">upload_file</span>Arquivo de questões
+          <span class="adm-tag warn" style="margin-left: 4px;">obrigatório</span></h3>
+        <p class="adm-card-sub">PDF ou JSON, até 20 MB. O JSON segue o schema de importação (prova + questoes[]).</p>
+
+        @if (!examFile()) {
+          <label class="adm-dropzone" [class.dragover]="dragExam()"
+                 (dragover)="$event.preventDefault(); dragExam.set(true)"
+                 (dragleave)="dragExam.set(false)"
+                 (drop)="onExamDrop($event)">
+            <span class="material-icons">cloud_upload</span>
+            <b>Arraste o arquivo aqui ou clique para selecionar</b>
+            <span>.pdf ou .json · máx. 20 MB</span>
+            <input type="file" accept=".pdf,.json" hidden (change)="onExamPicked($event)" />
+          </label>
+        } @else {
+          <div class="adm-dropzone loaded" style="cursor: default;">
+            <span class="material-icons">task</span>
+            <b>Arquivo carregado</b>
+            <div class="adm-file-chips" style="margin-top: 4px; justify-content: center;">
+              <span class="adm-file-chip">
+                <span class="adm-file-kind">{{ examFile()!.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'JSON' }}</span>
+                {{ examFile()!.name }}
+                <small>{{ fileSizeLabel(examFile()!) }}</small>
+                <button type="button" title="Remover" (click)="removeExamFile()">
+                  <span class="material-icons">close</span>
+                </button>
+              </span>
+            </div>
+          </div>
+        }
+
+        @if (fileError(); as err) {
+          <p style="color: var(--a-err); font-size: 12.5px; font-weight: 500; margin: 10px 0 0;">{{ err }}</p>
+        }
+
+        <!-- JSON: usa o campo "correta" do próprio arquivo -->
+        @if (examFile() && !isPdfExam()) {
+          <div class="adm-switch-row" style="margin-top: 6px;">
+            <div>
+              <b>Importar gabarito automaticamente</b>
+              <p>Usa o campo "correta" de cada questão do arquivo como gabarito oficial.</p>
+            </div>
+            <label class="adm-switch">
+              <input type="checkbox" [checked]="autoGabarito()" (change)="autoGabarito.set(!autoGabarito())" />
+              <span class="adm-switch-track"></span>
+            </label>
+          </div>
+        }
+
+        <!-- PDF: gabarito por PDF de respostas (cruzamento número × alternativa correta) -->
+        @if (isPdfExam()) {
+          <div style="margin-top: 16px;">
+            <b style="font-size: 13.5px; font-weight: 500;">PDF de respostas (gabarito) — opcional</b>
+            <p class="adm-card-sub" style="margin: 4px 0 10px;">
+              Cruza o número de cada questão com a alternativa correta e preenche a área/disciplina por faixa (ENEM).
+            </p>
+
+            @if (!gabaritoFile()) {
+              <label class="adm-dropzone" [class.dragover]="dragGabarito()"
+                     (dragover)="$event.preventDefault(); dragGabarito.set(true)"
+                     (dragleave)="dragGabarito.set(false)"
+                     (drop)="onGabaritoDrop($event)">
+                <span class="material-icons">fact_check</span>
+                <b>Arraste o PDF do gabarito aqui ou clique para selecionar</b>
+                <span>.pdf · máx. 20 MB</span>
+                <input type="file" accept=".pdf" hidden (change)="onGabaritoPicked($event)" />
+              </label>
+            } @else {
+              <div class="adm-file-chips">
+                <span class="adm-file-chip">
+                  <span class="adm-file-kind">GABARITO</span>
+                  {{ gabaritoFile()!.name }}
+                  <small>{{ fileSizeLabel(gabaritoFile()!) }}</small>
+                  <button type="button" title="Remover" (click)="removeGabaritoFile()">
+                    <span class="material-icons">close</span>
+                  </button>
+                </span>
+              </div>
+            }
+
+            @if (gabaritoError(); as gerr) {
+              <p style="color: var(--a-err); font-size: 12.5px; font-weight: 500; margin: 10px 0 0;">{{ gerr }}</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Correção TRI: parâmetros dos itens (microdados INEP) — opcional, independente da prova acima -->
+      <div>
+        <h3 class="adm-card-title"><span class="material-icons">calculate</span>CSV INEP — parâmetros TRI
+          <span class="adm-tag" style="margin-left: 4px;">opcional</span></h3>
+        <p class="adm-card-sub">
+          CSV de itens dos microdados do INEP (<code>ITENS_PROVA_AAAA.csv</code>). Casa <code>CO_ITEM</code>
+          com o código da questão e grava os parâmetros a, b, c por item. A fonte é derivada do arquivo.
+        </p>
+
+        @if (!triFile()) {
+          <label class="adm-dropzone" [class.dragover]="dragTri()"
+                 (dragover)="$event.preventDefault(); dragTri.set(true)"
+                 (dragleave)="dragTri.set(false)"
+                 (drop)="onTriDrop($event)">
+            <span class="material-icons">calculate</span>
+            <b>Arraste o CSV de itens aqui ou clique para selecionar</b>
+            <span>ITENS_PROVA_AAAA.csv · microdados do INEP</span>
+            <input type="file" accept=".csv,text/csv" hidden (change)="onTriPicked($event)" />
+          </label>
+        } @else {
+          <div class="adm-dropzone loaded" style="cursor: default;">
+            <span class="material-icons">task</span>
+            <b>CSV carregado</b>
+            <div class="adm-file-chips" style="margin-top: 4px; justify-content: center;">
+              <span class="adm-file-chip">
+                <span class="adm-file-kind">CSV</span>
+                {{ triFile()!.name }}
+                <small>{{ fileSizeLabel(triFile()!) }}</small>
+                <button type="button" title="Remover" (click)="removeTriFile()">
+                  <span class="material-icons">close</span>
+                </button>
+              </span>
+            </div>
+          </div>
+
+          <div class="adm-form-grid" style="margin-top: 14px; grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="adm-field">
+              <label>Fonte (derivada do arquivo)</label>
+              <input class="adm-input" [ngModel]="triSource()" (ngModelChange)="triSource.set($event)" />
+            </div>
+            <div class="adm-field">
+              <label>Constante D (escala)</label>
+              <input class="adm-input" [value]="'1.0 (microdados INEP)'" readonly disabled
+                     title="Os NU_PARAM publicados do INEP estão na métrica D=1.0 (validado contra a nota oficial). Não editável." />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+            <button class="adm-btn teal" [disabled]="triImporting()" (click)="runTriImport()">
+              <span class="material-icons">{{ triImporting() ? 'hourglass_top' : 'cloud_upload' }}</span>
+              {{ triImporting() ? 'Importando…' : 'Importar parâmetros' }}
+            </button>
+          </div>
+        }
+
+        @if (triSummary(); as s) {
+          <div class="adm-counters">
+            <span class="adm-tag ok">{{ s.calibrated | number:'1.0-0' }} calibrados</span>
+            <span class="adm-tag warn">{{ s.annulled | number:'1.0-0' }} anulados</span>
+            <span class="adm-tag neutral">{{ s.notCalibrated | number:'1.0-0' }} não calibrados</span>
+          </div>
+        }
+
+        <!-- Dificuldade pela TRI: terços por área (roda sozinho a cada import; o botão refaz para o acervo). -->
+        <div class="adm-difficulty-recalc" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px;">
+          <span class="adm-hint" style="font-size: 12.5px; color: var(--adm-text-mid, var(--text-mid));">
+            Dificuldade das questões calibradas = terços por área pelo parâmetro b da TRI
+            (1/3 mais fácil → Fácil, meio → Média, 1/3 mais difícil → Difícil).
+          </span>
+          <button class="adm-btn" [disabled]="difficultyRecalcing()" (click)="recalculateDifficulty()">
+            <span class="material-icons">{{ difficultyRecalcing() ? 'hourglass_top' : 'tune' }}</span>
+            {{ difficultyRecalcing() ? 'Recalculando…' : 'Recalcular dificuldade' }}
+          </button>
+        </div>
+        @if (difficultyResult(); as d) {
+          <div class="adm-ministats" style="margin-top: 12px;">
+            @for (a of d.areas; track a.area) {
+              <div><b>{{ a.area }}</b><span>{{ a.easy }} F · {{ a.medium }} M · {{ a.hard }} D</span></div>
+            }
+            <div><b>{{ d.changed }}</b><span>mudaram</span></div>
+          </div>
+        }
+
+        @if (triResult(); as r) {
+          <div class="adm-ministats" style="margin-top: 16px;">
+            <div><b>{{ r.totalRows }}</b><span>Linhas</span></div>
+            <div><b>{{ r.matched }}</b><span>Casaram</span></div>
+            <div><b>{{ r.unmatched }}</b><span>Sem questão</span></div>
+            <div><b>{{ r.calibrated }}</b><span>Calibrados</span></div>
+            <div><b>{{ r.annulled }}</b><span>Anulados</span></div>
+            <div><b>{{ r.invalid }}</b><span>Inválidos</span></div>
+          </div>
+          @if (r.sampleUnmatched.length > 0) {
+            <p class="adm-card-sub" style="margin-top: 10px;">Exemplos sem correspondência: <span class="adm-mono">{{ r.sampleUnmatched.join(', ') }}</span></p>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Imagens das questões -->
+    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--a-border);">
+      <h3 class="adm-card-title"><span class="material-icons">image</span>Imagens das questões</h3>
+      <p class="adm-card-sub">PNG ou JPG, várias de uma vez. O vínculo é feito pelo nome do arquivo (ex.: <code>Q3.png</code> → questão com identificador <code>Q3</code>).</p>
+
+      <label class="adm-dropzone" [class.dragover]="dragImages()" [class.loaded]="images().length > 0"
+             (dragover)="$event.preventDefault(); dragImages.set(true)"
+             (dragleave)="dragImages.set(false)"
+             (drop)="onImagesDrop($event)">
+        <span class="material-icons">add_photo_alternate</span>
+        <b>Arraste as imagens ou clique para selecionar</b>
+        <span>PNG / JPG · seleção múltipla</span>
+        <input type="file" accept="image/png,image/jpeg" multiple hidden (change)="onImagesPicked($event)" />
+      </label>
+
+      @if (images().length > 0) {
+        <div class="adm-file-chips">
+          @for (img of images(); track img.name) {
+            <span class="adm-file-chip">
+              <img [src]="img.previewUrl" [alt]="img.name" />
+              <span class="adm-file-kind img">{{ img.name }}</span>
+              <small>{{ fileSizeLabel(img.file) }}</small>
+              <button type="button" title="Remover" (click)="removeImage(img.name)">
+                <span class="material-icons">close</span>
+              </button>
+            </span>
+          }
+        </div>
+
+        <!-- Enviar as imagens do dropzone direto para uma prova existente (R2) -->
+        <div style="display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap;">
+          <label style="font-size: 12.5px; color: var(--a-muted);">Enviar para a prova:</label>
+          <select class="adm-select" style="width: auto; min-width: 240px;"
+                  [ngModel]="imgTargetProvaId()" (ngModelChange)="imgTargetProvaId.set($event)">
+            <option value="">Selecione uma prova…</option>
+            @for (u of provasComId(); track u.uploadId) {
+              <option [value]="u.provaId">{{ u.examName }}</option>
+            }
+          </select>
+          <button class="adm-btn teal sm"
+                  [disabled]="!imgTargetProvaId() || images().length === 0 || uploadingImagesFor() !== null"
+                  (click)="sendDropzoneImages()">
+            <span class="material-icons">cloud_upload</span>
+            {{ uploadingImagesFor() ? 'Enviando…' : 'Enviar imagens' }}
+          </button>
+        </div>
+        @if (uploadingImagesFor() !== null) {
+          <div class="adm-progress" [class.indeterminate]="imagesBar().indeterminate">
+            <div class="adm-progress-head">
+              <span>{{ imagesBar().label }}</span>
+              @if (imagesBar().pct !== null) {
+                <span class="adm-progress-pct">{{ imagesBar().pct }}%</span>
+              }
+            </div>
+            <div class="adm-progress-track">
+              <div class="adm-progress-fill" [style.width.%]="imagesBar().pct ?? 100"></div>
+            </div>
+          </div>
+        }
+        @if (provasComId().length === 0) {
+          <p class="adm-card-sub" style="margin-top: 8px;">Nenhuma prova disponível ainda — envie uma prova acima primeiro.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- ═════════ Etapa 2 — Dados da prova ═════════ -->
+  <div [hidden]="step() !== 2" style="margin-top: 22px;">
+    <h3 class="adm-card-title"><span class="material-icons">description</span>Dados da prova</h3>
+    <p class="adm-card-sub">Preenchido automaticamente no upload (JSON ou PDF). Ajuste como quiser — os dados são aplicados à prova ao enviar.</p>
+
+    <div class="adm-form-grid-6">
+      <div class="adm-field span-4">
+        <label>Nome da prova</label>
+        <input class="adm-input" placeholder="ENEM 2024 · 2º dia"
+               [ngModel]="meta().nome" (ngModelChange)="updateMeta('nome', $event)" />
+      </div>
+      <div class="adm-field span-2">
+        <label>Banca / tipo</label>
+        <input class="adm-input" placeholder="ENEM"
+               [ngModel]="meta().banca" (ngModelChange)="updateMeta('banca', $event)" />
+      </div>
+      <div class="adm-field span-2">
+        <label>Ano</label>
+        <input class="adm-input" type="number" placeholder="2024"
+               [ngModel]="meta().ano" (ngModelChange)="updateMeta('ano', $event)" />
+      </div>
+      <div class="adm-field span-2">
+        <label>Duração</label>
+        <select class="adm-input" [ngModel]="meta().duracaoMin"
+                (ngModelChange)="updateMeta('duracaoMin', $event)">
+          <option [ngValue]="null">Selecione…</option>
+          @for (d of duracaoOptions; track d.min) {
+            <option [ngValue]="d.min">{{ d.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="adm-field span-2">
+        <label>Disciplina</label>
+        <select class="adm-input" [ngModel]="meta().disciplina"
+                (ngModelChange)="updateMeta('disciplina', $event)">
+          @for (disc of disciplinaOptions; track disc) {
+            <option [ngValue]="disc">{{ disc }}</option>
+          }
+        </select>
+      </div>
+      <div class="adm-field span-2">
+        <label>Nº de questões</label>
+        <input class="adm-input" type="number" placeholder="90"
+               [ngModel]="meta().numQuestoes" (ngModelChange)="updateMeta('numQuestoes', $event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ Etapa 3 — Revisão ═════════ -->
+  <div [hidden]="step() !== 3" style="margin-top: 22px;">
+    <h3 class="adm-card-title"><span class="material-icons">preview</span>Pré-visualização das questões</h3>
+
+    @if (parseWarning(); as warn) {
+      <div class="adm-callout" style="margin: 8px 0 14px;">
+        <span class="material-icons">warning</span>
+        <span>{{ warn }}</span>
+      </div>
+    }
+
+    @if (parsedQuestions().length > 0) {
+      <p class="adm-card-sub">{{ parsedQuestions().length }} questões detectadas no arquivo.</p>
+      @for (q of parsedQuestions(); track q.numero) {
+        <div class="adm-preview-q">
+          <div class="adm-q-num">{{ q.numero }}</div>
+          <div class="adm-q-body">
+            <div class="adm-q-meta">
+              @if (q.codigo) {
+                <span class="adm-tag adm-mono">Cód: {{ q.codigo }}</span>
+              }
+              <span class="adm-tag pro">{{ q.disciplina }}</span>
+              <span class="adm-q-diff" [class]="diffClass(q.dificuldade)">{{ q.dificuldade }}</span>
+              @if (q.imagem) {
+                <span class="adm-tag inativo">img: {{ q.imagem }}</span>
+              }
+              @if (q.alternativas?.length && (q.correta ?? -1) < 0) {
+                <span class="adm-tag warn">sem gabarito</span>
+              }
+            </div>
+            <p class="adm-q-text">{{ q.enunciado }}</p>
+            @if (q.alternativas?.length) {
+              <div class="adm-q-alts">
+                @for (alt of q.alternativas; track $index) {
+                  <div class="adm-q-alt" [class.correct]="$index === q.correta">
+                    <span>{{ letters[$index] }}</span>
+                    <p>{{ alt }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          @if (imageFor(q); as thumb) {
+            <img [src]="thumb" alt="Imagem da questão" />
+          }
+        </div>
+      }
+    } @else if (!parseWarning()) {
+      <div class="adm-empty">
+        <span class="material-icons">quiz</span>
+        <b>Nenhuma questão para exibir</b>
+        <span>Envie um arquivo .json para ver o preview aqui.</span>
+      </div>
+    }
+  </div>
+
+  <!-- ═════════ Etapa 4 — Publicação ═════════ -->
+  <div [hidden]="step() !== 4" style="margin-top: 22px;">
+    <h3 class="adm-card-title"><span class="material-icons">rocket_launch</span>Publicação</h3>
+    <p class="adm-card-sub">Escolha como a prova entra no sistema. Provas em rascunho ficam invisíveis ao aluno.</p>
+
+    <div class="adm-radio-cards" role="radiogroup" aria-label="Visibilidade">
+      @for (v of visibilidades; track v.id) {
+        <button type="button" class="adm-radio-card" role="radio"
+                [class.active]="meta().visibilidade === v.id"
+                [attr.aria-checked]="meta().visibilidade === v.id"
+                (click)="updateMeta('visibilidade', v.id)">
+          <span class="adm-radio-dot"></span>
+          <div>
+            <b>{{ v.label }}</b>
+            <span>
+              @switch (v.id) {
+                @case ('publicar') { Fica visível aos alunos assim que o envio terminar. }
+                @case ('rascunho') { Importa como rascunho para revisar antes. }
+                @case ('agendar')  { Importa com status agendado. }
+              }
+            </span>
+          </div>
+        </button>
+      }
+    </div>
+
+    <div class="adm-summary">
+      <div><span>Arquivo</span><b class="adm-mono">{{ examFile()?.name ?? '—' }}</b></div>
+      <div><span>Prova</span><b>{{ meta().nome || '—' }}</b></div>
+      <div><span>Banca · ano</span><b>{{ meta().banca || '—' }} · {{ meta().ano ?? '—' }}</b></div>
+      <div><span>Questões</span><b>{{ parsedQuestions().length || meta().numQuestoes || '—' }}</b></div>
+      <div><span>Imagens</span><b>{{ images().length }}</b></div>
+      <div><span>Gabarito</span><b>{{ isPdfExam() ? (gabaritoFile() ? 'PDF de respostas' : 'sem PDF de respostas') : (autoGabarito() ? 'do próprio JSON' : 'manual') }}</b></div>
+    </div>
+
+    @if (uploading()) {
+      <div class="adm-progress" [class.indeterminate]="uploadBar().indeterminate">
+        <div class="adm-progress-head">
+          <span>{{ uploadBar().label }}</span>
+          @if (uploadBar().pct !== null) {
+            <span class="adm-progress-pct">{{ uploadBar().pct }}%</span>
+          }
+        </div>
+        <div class="adm-progress-track">
+          <div class="adm-progress-fill" [style.width.%]="uploadBar().pct ?? 100"></div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Rodapé fixo do card: Voltar | Salvar rascunho | Continuar/Publicar -->
+  <div class="adm-step-foot">
+    <button type="button" class="adm-btn ghost" [disabled]="step() === 1" (click)="goStep(step() - 1)">
+      <span class="material-icons">arrow_back</span> Voltar
+    </button>
+    <div class="adm-step-foot-end">
+      <button type="button" class="adm-btn" [disabled]="!canSubmit()" (click)="submit(true)">
+        <span class="material-icons">save</span> Salvar rascunho
+      </button>
+      @if (step() < 4) {
+        <button type="button" class="adm-btn primary" [disabled]="!examFile()" (click)="goStep(step() + 1)">
+          Continuar <span class="material-icons">arrow_forward</span>
+        </button>
+      } @else if (meta().visibilidade === 'rascunho') {
+        <button type="button" class="adm-btn primary" [disabled]="!canSubmit()" (click)="submit(true)">
+          <span class="material-icons">{{ uploading() ? 'hourglass_top' : 'save' }}</span>
+          {{ uploading() ? 'Enviando…' : 'Importar como rascunho' }}
+        </button>
+      } @else {
+        <button type="button" class="adm-btn primary" [disabled]="!canSubmit()" (click)="submit(false)">
+          <span class="material-icons">{{ uploading() ? 'hourglass_top' : (meta().visibilidade === 'agendar' ? 'schedule' : 'publish') }}</span>
+          {{ uploading() ? 'Enviando…' : (meta().visibilidade === 'agendar' ? 'Agendar prova' : 'Publicar prova') }}
+        </button>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- ── Progresso do envio (visível em qualquer etapa) ── -->
+@if (uploading() && step() !== 4) {
+  <div class="adm-card">
+    <div class="adm-progress" [class.indeterminate]="uploadBar().indeterminate" style="margin-top: 0;">
+      <div class="adm-progress-head">
+        <span>{{ uploadBar().label }}</span>
+        @if (uploadBar().pct !== null) {
+          <span class="adm-progress-pct">{{ uploadBar().pct }}%</span>
+        }
+      </div>
+      <div class="adm-progress-track">
+        <div class="adm-progress-fill" [style.width.%]="uploadBar().pct ?? 100"></div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Avisos do último upload ── -->
+@if (lastAvisos().length > 0) {
+  <div class="adm-callout">
+    <span class="material-icons">warning</span>
+    <div>
+      <b style="font-weight: 600;">Avisos do upload</b>
+      <ul>
+        @for (a of lastAvisos(); track $index) {
+          <li>{{ a }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+
+<!-- ── Uploads recentes ── -->
+<div class="adm-card flush">
+  <div class="adm-card-head">
+    <div>
+      <h3 class="adm-card-title"><span class="material-icons">history</span>Uploads recentes</h3>
+      <p class="adm-card-sub">Os envios mais recentes e suas ações.</p>
+    </div>
+  </div>
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th>Prova</th><th>Arquivo</th><th>Questões</th><th>Imagens</th><th>Status</th><th>Data</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (up of uploads(); track up.uploadId) {
+          <tr>
+            <td><b>{{ up.examName }}</b></td>
+            <td><span class="adm-mono" style="color: var(--a-muted); font-size: 12.5px;">{{ up.fileName }}</span></td>
+            <td>{{ up.questions }}</td>
+            <td>{{ up.images }}</td>
+            <td>
+              <span class="adm-tag"
+                    [class.ativo]="up.status === 'PUBLISHED'"
+                    [class.pendente]="up.status === 'DRAFT' || up.status === 'SCHEDULED' || up.status === 'REVIEW_REQUIRED'"
+                    [class.cancelado]="up.status === 'ERROR'">
+                {{ statusLabel(up.status) }}
+              </span>
+            </td>
+            <td>{{ up.uploadedAt }}</td>
+            <td>
+              @if (up.provaId) {
+                <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                  <a class="adm-btn sm" [routerLink]="['/admin', 'provas', up.provaId, 'revisar']">
+                    <span class="material-icons">rate_review</span> Revisar
+                  </a>
+                  <button class="adm-btn sm" [disabled]="uploadingImagesFor() === up.provaId"
+                          (click)="addImagesToRow(up)">
+                    <span class="material-icons">add_photo_alternate</span>
+                    {{ uploadingImagesFor() === up.provaId ? 'Enviando…' : 'Imagens' }}
+                  </button>
+                  @if (up.status === 'PUBLISHED') {
+                    <button class="adm-btn sm" (click)="draftRow(up)">
+                      <span class="material-icons">unpublished</span> Despublicar
+                    </button>
+                  } @else {
+                    <button class="adm-btn sm teal" (click)="publishRow(up)">
+                      <span class="material-icons">publish</span> Publicar
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        }
+        @if (uploads().length === 0) {
+          <tr><td colspan="7">
+            <div class="adm-empty">
+              <span class="material-icons">inbox</span>
+              <b>Nenhum upload ainda</b>
+              <span>Envie uma prova acima para vê-la aqui.</span>
+            </div>
+          </td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

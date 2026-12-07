@@ -1,0 +1,46 @@
+# Sapiamente — robots.txt
+#
+# Os robôs do Google têm acesso completo. Cada grupo abaixo substitui o grupo "*"
+# para aquele robô, então as restrições do final não valem para eles.
+
+# Google Search
+User-agent: Googlebot
+Allow: /
+
+# Search Console (inspeção de URL / teste em tempo real)
+User-agent: Google-InspectionTool
+Allow: /
+
+# Google AdSense
+User-agent: Mediapartners-Google
+Allow: /
+
+# Verificação do Google AdSense
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
+# Google Ads (precisa de grupo próprio: ignora o grupo "*")
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+# Outros rastreadores: só as páginas públicas
+User-agent: *
+Allow: /
+Allow: /trilha-demo
+Allow: /blog
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /planos
+Disallow: /desafios
+Disallow: /ranking
+Disallow: /revisar
+Disallow: /simulados
+Disallow: /trilha
+Disallow: /auth/
+
+Sitemap: https://sapiamente.com/sitemap.xml
+# Artigos do blog (gerado pelo backend a partir dos posts publicados)
+Sitemap: https://api.sapiamente.com/api/public/blog/sitemap.xml

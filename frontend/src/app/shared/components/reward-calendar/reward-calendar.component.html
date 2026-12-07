@@ -1,0 +1,132 @@
+@if (rewards.open() && cal(); as c) {
+  <div class="rw-backdrop" (click)="close()">
+    <div class="rw-card" (click)="$event.stopPropagation()">
+      <button type="button" class="rw-close" (click)="close()" aria-label="Fechar">✕</button>
+
+      @if (result(); as r) {
+        <!-- Celebração pós-coleta: o presente treme e abre, depois os prêmios entram em sequência. -->
+        <div class="rw-celebrate">
+          @if (phase() === 'opening') {
+            <div class="rw-open" aria-live="polite">
+              <span class="rw-open-glow" aria-hidden="true"></span>
+              <span class="rw-open-gift">
+                <app-lottie-icon src="assets/lottie/gift.json" [size]="128" [respectReducedMotion]="false" />
+              </span>
+              <span class="rw-open-sparks" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </span>
+              <p class="rw-open-text">Abrindo seu presente…</p>
+            </div>
+          } @else {
+            <span class="rw-rays" aria-hidden="true"></span>
+            <span class="rw-flash" aria-hidden="true"></span>
+            <app-lottie-icon class="rw-confetti" src="assets/lottie/confetti.json" [size]="340"
+                             [loop]="false" [respectReducedMotion]="false" />
+            <h2 class="rw-pop" style="--i: 0">Recompensa coletada!</h2>
+
+            @if (r.avatar; as a) {
+              <div class="rw-avatar-prize rw-pop" style="--i: 1">
+                <span class="rw-avatar-img">
+                  <img [src]="avatarAsset(a.id)" [alt]="a.label" />
+                  <span class="rw-shine" aria-hidden="true"></span>
+                </span>
+                <div class="rw-avatar-text">
+                  <span class="rw-avatar-kicker">Novo ícone{{ a.seasonLabel ? ' de ' + a.seasonLabel : '' }}!</span>
+                  <b>{{ a.label }}</b>
+                </div>
+                <button type="button" class="rw-btn small" (click)="useAvatar(a)"
+                        [disabled]="applyingAvatar() || avatarApplied()">
+                  {{ avatarApplied() ? 'Em uso ✓' : (applyingAvatar() ? 'Aplicando…' : 'Usar agora') }}
+                </button>
+              </div>
+            }
+
+            <div class="rw-cel-rewards">
+              @for (p of prizes(); track p.kind; let i = $index) {
+                <div class="rw-cel-item rw-pop" [class]="'k-' + p.kind" [style.--i]="popIndex(i)">
+                  <span class="rw-cel-ico">
+                    @switch (p.kind) {
+                      @case ('coins') {
+                        <app-lottie-icon src="assets/lottie/coin.json" [size]="40" [respectReducedMotion]="false" />
+                      }
+                      @case ('voucher') { <span class="rw-ic">🎟️</span> }
+                      @case ('heart') { <app-animated-emoji class="rw-big-ic" code="2764_fe0f" [size]="38" /> }
+                      @case ('powerup') { <span class="material-icons rw-pu-ic">{{ p.icon }}</span> }
+                      @case ('xp') {
+                        <app-lottie-icon src="assets/lottie/star.json" [size]="40" [respectReducedMotion]="false" />
+                      }
+                    }
+                  </span>
+                  <b>+{{ p.kind === 'coins' ? coinsShown() : p.amount }}</b>
+                  <span class="rw-cel-label">{{ p.label }}</span>
+                </div>
+              }
+            </div>
+
+            @if (r.monthlyGift) {
+              <div class="rw-monthly rw-pop" [style.--i]="popIndex(prizes().length)">🏆 Marco mensal desbloqueado!</div>
+            }
+            <button type="button" class="rw-btn rw-pop" [style.--i]="popIndex(prizes().length) + 1"
+                    (click)="close()">Continuar</button>
+          }
+        </div>
+
+      } @else {
+        <!-- Calendário do ciclo -->
+        <div class="rw-head">
+          <span class="rw-kicker">Presente diário <app-lottie-icon src="assets/lottie/gift.json" [size]="20" /></span>
+          <h2>Recompensa de hoje</h2>
+          <p>Cada dia da semana tem o seu prêmio — entre e colete no mesmo dia. Quarta tem <b>ícone novo</b>, quinta um <b>power-up</b> e domingo um <b>simulado grátis</b>!</p>
+        </div>
+
+        <div class="rw-strip">
+          @for (d of c.days; track d.day) {
+            <div class="rw-day" [class]="'st-' + dayState(c, d.day)" [class.weekly]="d.voucherDay">
+              <span class="rw-day-label">{{ weekLabels[d.day - 1] }}</span>
+              <span class="rw-day-ico">
+                @switch (dayKind(d)) {
+                  @case ('VOUCHER') {
+                    <app-lottie-icon src="assets/lottie/gift.json" [size]="28"
+                                     [playing]="dayLive(c, d.day)"
+                                     [grayscale]="!dayLive(c, d.day)" />
+                  }
+                  @case ('HEART') { <span class="rw-emoji"><app-animated-emoji code="2764_fe0f" [size]="22" [playing]="dayLive(c, d.day)" /></span> }
+                  @case ('AVATAR') { <span class="rw-emoji rw-mystery" [class.season]="d.seasonLabel">?</span> }
+                  @case ('POWERUP') { <span class="rw-emoji"><span class="material-icons rw-pu-ic small">bolt</span></span> }
+                  @default {
+                    <app-lottie-icon src="assets/lottie/coin.json" [size]="26"
+                                     [playing]="dayLive(c, d.day)"
+                                     [grayscale]="!dayLive(c, d.day)" />
+                  }
+                }
+              </span>
+              @switch (dayState(c, d.day)) {
+                @case ('unclaimed') { <span class="rw-day-note">Recompensa não coletada</span> }
+                @case ('missed') { <span class="rw-day-note">Dia perdido</span> }
+                @default {
+                  <span class="rw-day-amt">{{ dayAmount(d) }}</span>
+                  @if (dayKind(d) === 'AVATAR' && d.seasonLabel) {
+                    <span class="rw-day-sub">{{ d.seasonLabel }}</span>
+                  }
+                }
+              }
+              @if (dayState(c, d.day) === 'done') { <span class="rw-check">✓</span> }
+              @if (dayState(c, d.day) === 'missed') { <span class="rw-check miss">✕</span> }
+            </div>
+          }
+        </div>
+
+        <div class="rw-foot">
+          <span class="rw-monthly-progress">🏆 Marco mensal em {{ c.daysToMonthlyGift }} dia(s)</span>
+          @if (c.claimableToday) {
+            <button type="button" class="rw-btn" (click)="claim()" [disabled]="claiming()">
+              {{ claiming() ? 'Coletando…' : 'Coletar' }}
+            </button>
+          } @else {
+            <button type="button" class="rw-btn ghost" (click)="close()">Você já coletou hoje ✓</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

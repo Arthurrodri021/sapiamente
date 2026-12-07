@@ -1,0 +1,231 @@
+<!-- Abas -->
+<div class="adm-toolbar">
+  <div class="adm-pills">
+    <button type="button" class="adm-pill" [class.active]="tab() === 'pendentes'" (click)="setTab('pendentes')">
+      Pendentes
+      @if (!loading()) { <span class="adm-chip-count">{{ reported().length }}</span> }
+    </button>
+    <button type="button" class="adm-pill" [class.active]="tab() === 'historico'" (click)="setTab('historico')">
+      Histórico
+    </button>
+  </div>
+</div>
+
+<div>
+  <!-- ════════════ PENDENTES (mestre-detalhe) ════════════ -->
+  @if (tab() === 'pendentes') {
+    @if (loading()) {
+      <div class="adm-card"><app-admin-spinner label="Aguarde" /></div>
+    } @else if (error()) {
+      <div class="adm-card adm-empty">
+        <span class="material-icons">error_outline</span>
+        <b>Erro ao carregar</b>
+        <span>Não foi possível buscar as questões reportadas.</span>
+        <button class="adm-btn sm" (click)="loadPending()">
+          <span class="material-icons">refresh</span> Tentar novamente
+        </button>
+      </div>
+    } @else if (reported().length > 0) {
+      <div class="adm-md">
+
+        <!-- Fila -->
+        <div class="adm-md-list" role="list">
+          @for (report of reported(); track report.id) {
+            <div class="adm-report-item" role="listitem" tabindex="0"
+                 [class.selected]="expandedId() === report.id"
+                 [attr.aria-current]="expandedId() === report.id ? 'true' : null"
+                 (click)="expandedId() !== report.id && toggleDetail(report)"
+                 (keydown.enter)="expandedId() !== report.id && toggleDetail(report)">
+              <div class="adm-report-count">
+                <b>{{ report.reports }}</b>
+                <span>reports</span>
+              </div>
+              <div class="adm-report-body">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                  <span class="adm-tag err">{{ report.topReason }}</span>
+                  <span class="adm-tag pro">{{ report.subject }}</span>
+                </div>
+                <p class="adm-clamp-2">{{ report.statement }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Detalhe -->
+        <div class="adm-md-detail">
+          @if (selected(); as report) {
+            <div class="adm-card">
+              <div class="adm-card-head">
+                <div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <span class="adm-tag err">{{ report.topReason }}</span>
+                    <span class="adm-tag pro">{{ report.subject }}</span>
+                    <span class="adm-tag">{{ report.reports }} {{ report.reports === 1 ? 'denúncia' : 'denúncias' }}</span>
+                  </div>
+                  <h3 class="adm-card-title" style="margin: 0;">Enunciado</h3>
+                </div>
+                <div class="adm-card-actions">
+                  <button class="adm-icon-btn" title="Fechar" aria-label="Fechar detalhe" (click)="toggleDetail(report)">
+                    <span class="material-icons">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="adm-stem">{{ report.statement }}</div>
+
+              @if (isLoadingDetail(report.id)) {
+                <app-admin-spinner label="Aguarde" />
+              } @else if (detailFor(report.id); as d) {
+                <h4 class="adm-card-title" style="margin: 18px 0 10px; font-size: 14px;">Motivos e comentários</h4>
+                <!-- Quebra por motivo -->
+                <div class="rep-reasons">
+                  @for (rc of d.reasonBreakdown; track rc.reason) {
+                    <span class="rep-reason-chip">{{ rc.label }} <b>{{ rc.count }}</b></span>
+                  }
+                </div>
+
+                <!-- Comentários dos alunos -->
+                <div class="rep-comments">
+                  @for (r of d.reports; track $index) {
+                    <div class="rep-comment">
+                      <div class="rep-comment-head">
+                        <span class="rep-reporter">{{ r.reporter }}</span>
+                        <span class="rep-reason-tag">{{ r.label }}</span>
+                        <span class="rep-date">{{ r.createdAt | date:'dd/MM/yy HH:mm' }}</span>
+                      </div>
+                      @if (r.comment) {
+                        <p class="rep-comment-text">"{{ r.comment }}"</p>
+                      } @else {
+                        <p class="rep-comment-empty">Sem comentário.</p>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Ações (mesmos handlers de antes) -->
+                <div class="rep-detail-actions">
+                  <button class="adm-btn primary" [disabled]="!d.examId" (click)="corrigir(d)">
+                    <span class="material-icons">edit</span> Corrigir questão
+                  </button>
+                  <button class="adm-btn danger" [disabled]="isResolving(report.id)" (click)="resolve(report, 'remover')">
+                    <span class="material-icons">delete</span> Remover
+                  </button>
+                  <button class="adm-btn ghost" [disabled]="isResolving(report.id)" (click)="resolve(report, 'revisar')"
+                          title="Dispensa a denúncia sem alterar a questão">
+                    <span class="material-icons">rate_review</span> Revisar
+                  </button>
+                  <button class="adm-btn ghost" style="margin-left: auto;" (click)="openPreview(d)">
+                    <span class="material-icons">visibility</span> Pré-visualizar
+                  </button>
+                </div>
+              } @else {
+                <!-- Detalhe indisponível (erro ao carregar): as ações de resolução continuam disponíveis -->
+                <div class="rep-detail-actions">
+                  <button class="adm-btn danger" [disabled]="isResolving(report.id)" (click)="resolve(report, 'remover')">
+                    <span class="material-icons">delete</span> Remover
+                  </button>
+                  <button class="adm-btn ghost" [disabled]="isResolving(report.id)" (click)="resolve(report, 'revisar')">
+                    <span class="material-icons">rate_review</span> Revisar
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="adm-card adm-empty">
+              <span class="material-icons">left_click</span>
+              <b>Selecione uma denúncia</b>
+              <span>Escolha um item da fila para ver motivos, comentários e ações.</span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="adm-card adm-empty">
+        <span class="material-icons">task_alt</span>
+        <b>Tudo moderado!</b>
+        <span>Nenhuma questão reportada pendente.</span>
+      </div>
+    }
+  }
+
+  <!-- ════════════ HISTÓRICO ════════════ -->
+  @if (tab() === 'historico') {
+    <div class="adm-card">
+    @if (loadingHistory()) {
+      <app-admin-spinner label="Aguarde" />
+    } @else if (errorHistory()) {
+      <div class="adm-empty">
+        <span class="material-icons">error_outline</span>
+        <b>Erro ao carregar</b>
+        <span>Não foi possível buscar o histórico.</span>
+        <button class="adm-btn sm" (click)="loadHistory()">
+          <span class="material-icons">refresh</span> Tentar novamente
+        </button>
+      </div>
+    } @else if (history().length > 0) {
+      @for (h of history(); track $index) {
+        <div class="adm-report-item">
+          <div class="rep-hist-action" [class.removido]="h.action === 'REMOVIDO'">
+            <span class="material-icons">{{ h.action === 'REMOVIDO' ? 'delete' : 'rate_review' }}</span>
+            <span>{{ h.action === 'REMOVIDO' ? 'Removida' : 'Revisada' }}</span>
+          </div>
+          <div class="adm-report-body">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+              <span class="adm-tag pro">{{ h.subject }}</span>
+              <span class="adm-tag cancelado">{{ h.topReason }}</span>
+              <span class="rep-hist-meta">{{ h.reports }} report(s)</span>
+            </div>
+            <p>{{ h.statement }}</p>
+            <div class="rep-hist-foot">
+              <span class="material-icons">schedule</span>
+              {{ h.resolvedAt | date:'dd/MM/yy HH:mm' }}
+              @if (h.resolvedBy) { · por {{ h.resolvedBy }} }
+            </div>
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="adm-empty">
+        <span class="material-icons">history</span>
+        <b>Sem histórico ainda</b>
+        <span>Nenhuma denúncia foi resolvida até agora.</span>
+      </div>
+    }
+    </div>
+  }
+</div>
+
+<!-- ── Modal de pré-visualização (visão do aluno) ── -->
+@if (preview(); as d) {
+  <div class="adm-modal-backdrop" (click)="closePreview()">
+    <div class="pv-modal" (click)="$event.stopPropagation()">
+      <div class="pv-head">
+        <span class="pv-kicker">Pré-visualização · como o aluno vê</span>
+        <button class="adm-icon-btn" (click)="closePreview()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="pv-body">
+        <div class="pvq-head">
+          <span class="pvq-subject">{{ d.subject || 'Geral' }}</span>
+          <span class="pvq-type">{{ isMultiple(d) ? 'Múltipla escolha' : 'Escolha única' }}</span>
+        </div>
+
+        <div class="pvq-stem fmt-body" [innerHTML]="d.statement | formatText"></div>
+
+        <div class="pvq-opts">
+          @for (opt of d.options; track opt.label) {
+            <div class="pv-opt" [class.correct]="opt.correct">
+              <span class="pvo-key">{{ opt.label }}</span>
+              <span class="pvo-text" [innerHTML]="opt.text | formatText"></span>
+              @if (opt.correct) {
+                <span class="pvo-badge">Gabarito</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

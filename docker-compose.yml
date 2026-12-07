@@ -1,0 +1,153 @@
+# Deploy de produção na VPS Hostinger.
+# A origem (backend) NÃO expõe portas ao host — só o cloudflared alcança o
+# container pela rede interna do compose. Toda entrada passa pela Cloudflare.
+#
+# Uso na VPS:
+#   1. Copie .env.prod.example para .env e preencha os secrets
+#   2. docker compose pull && docker compose up -d
+#
+# A imagem é publicada pelo GitHub Actions (GHCR). Defina BACKEND_IMAGE no .env
+# (ex.: ghcr.io/primaldevsdevs/projectanswer-backend:latest).
+#
+# BANCO: o serviço `postgres` abaixo hospeda o banco NA PRÓPRIA VPS (substitui o Neon).
+# Na primeira vez, siga a ordem de migração em docs/MIGRACAO_BANCO_VPS.md:
+#   suba só o postgres -> restaure o dump -> só então suba o backend.
+
+services:
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/primaldevsdevs/projectanswer-backend:latest}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DATASOURCE_URL: ${DATASOURCE_URL}
+      DATASOURCE_USERNAME: ${DATASOURCE_USERNAME}
+      DATASOURCE_PASSWORD: ${DATASOURCE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-answer-platform}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-answer-app}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-disabled}
+      BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET}
+      ASAAS_API_KEY: ${ASAAS_API_KEY}
+      ASAAS_BASE_URL: ${ASAAS_BASE_URL:-https://api.asaas.com/v3}
+      ASAAS_SUCCESS_URL: ${ASAAS_SUCCESS_URL}
+      GOOGLE_PLAY_PACKAGE_NAME: ${GOOGLE_PLAY_PACKAGE_NAME:-com.sapiamente.sapiamente_app}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}
+      GOOGLE_PLAY_RTDN_TOKEN: ${GOOGLE_PLAY_RTDN_TOKEN:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      # E-mail transacional (Brevo) — sem estes o cadastro não envia confirmação
+      BREVO_API_KEY: ${BREVO_API_KEY}
+      BREVO_BASE_URL: ${BREVO_BASE_URL:-https://api.brevo.com/v3}
+      MAIL_FROM: ${MAIL_FROM}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Answer}
+      APP_BASE_URL: ${APP_BASE_URL}
+      # Imagens das questões (Cloudflare R2) — sem estes o storage fica em no-op
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY}
+      R2_BUCKET: ${R2_BUCKET:-answer-questions}
+      R2_PUBLIC_BASE_URL: ${R2_PUBLIC_BASE_URL}
+      # Observabilidade — Sentry (no-op sem DSN) + URLs Prometheus/Loki consultadas pelo dashboard admin
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+      PROMETHEUS_URL: ${PROMETHEUS_URL}
+      LOKI_URL: ${LOKI_URL}
+      # Cloudflare Turnstile (anti-bot em cadastro/login/reset) — em branco => desativado (no-op)
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET}
+      # Proxies confiáveis (IP ou CIDR) para o rate limit usar o IP real (CF-Connecting-IP).
+      # Sem isto, atrás do túnel todo visitante parece o IP do cloudflared => rate limit GLOBAL.
+      # O backend não publica portas: só containers da rede interna o alcançam, então confiar
+      # nas faixas privadas é seguro. ATENÇÃO: o compose da VPS não é sincronizado pelo deploy.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      # Ofuscação AES-GCM do corpo de respostas com conteúdo de questão (Trilha/Simulado/Desafios).
+      # Precisa ser IDÊNTICA à chave em frontend environment.prod.ts (payloadEncryptionKey).
+      PAYLOAD_ENCRYPTION_KEY: ${PAYLOAD_ENCRYPTION_KEY}
+      # Notificações push no navegador (Web Push/VAPID) — em branco => envio desativado (no-op)
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:contato@sapiamente.com}
+    expose:
+      - "8080"
+    networks:
+      - edge
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Cap de memória: com MaxRAMPercentage=75% no Dockerfile, o heap passa a ser
+    # calculado sobre ESTE limite (~1.5 GB), e não sobre os 8 GB do host — sobra
+    # RAM para o Postgres co-existir na mesma VPS.
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      # Token do túnel criado no painel Zero Trust da Cloudflare.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - edge
+
+  # Banco de dados — PostgreSQL self-hosted na VPS (substitui o Neon).
+  # NÃO expõe portas ao host: só o backend o alcança pela rede interna `data`.
+  # Versão 18 para casar com a base de origem (o Neon estava em PG 18).
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    shm_size: "256mb"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sapiamente}
+      # Reaproveita as MESMAS credenciais do backend (fonte única — não deixa dessincronizar).
+      POSTGRES_USER: ${DATASOURCE_USERNAME}
+      POSTGRES_PASSWORD: ${DATASOURCE_PASSWORD}
+    # Tuning para a KVM2 (2 vCPU / 8 GB), co-existindo com a JVM. Tudo ajustável.
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=1536MB"
+      - "-c"
+      - "effective_cache_size=3GB"
+      - "-c"
+      - "work_mem=16MB"
+      - "-c"
+      - "maintenance_work_mem=256MB"
+      - "-c"
+      - "max_connections=50"
+      - "-c"
+      - "wal_compression=on"
+    volumes:
+      # PG 18+: montar em /var/lib/postgresql (a imagem grava numa subpasta por
+      # versão, ex.: /var/lib/postgresql/18/docker). Montar em .../data quebra o boot.
+      - pgdata:/var/lib/postgresql
+    networks:
+      - data
+    # Teto de RAM do banco (shared_buffers 1.5 GB + work_mem + overhead). O resto
+    # dos 8 GB vira page cache do SO, que é o que acelera as leituras.
+    mem_limit: 2560m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATASOURCE_USERNAME} -d ${POSTGRES_DB:-sapiamente}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  edge:
+    driver: bridge
+  # Rede interna só entre backend e postgres (isola o banco do cloudflared).
+  data:
+    driver: bridge
+
+volumes:
+  # Dados do Postgres — persistem entre recriações do container.
+  pgdata:

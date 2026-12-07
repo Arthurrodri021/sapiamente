@@ -1,0 +1,38 @@
+# Alertmanager de PRODUÇÃO — notificação por e-mail via Brevo (SMTP relay).
+# A SMTP key (segredo) fica em observability/alertmanager/smtp_password na VPS (gitignored,
+# dono uid 65534 = usuário do container). Remetente = o mesmo dos e-mails transacionais
+# (no-reply@sapiamente.com), já autorizado na conta Brevo.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: email
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 3h
+  routes:
+    # Críticos repetem com mais frequência.
+    - matchers:
+        - severity="critical"
+      receiver: email
+      repeat_interval: 1h
+
+receivers:
+  - name: email
+    email_configs:
+      - to: 'primaldevsdevs@gmail.com'
+        from: 'Sapiamente Alertas <no-reply@sapiamente.com>'
+        smarthost: 'smtp-relay.brevo.com:587'
+        auth_username: 'af13ab001@smtp-brevo.com'
+        auth_password_file: '/etc/alertmanager/smtp_password'
+        require_tls: true
+        send_resolved: true
+        headers:
+          Subject: '[Sapiamente/{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+
+# Silencia um alerta de warning quando já existe um critical com o mesmo alertname.
+inhibit_rules:
+  - source_matchers: [ severity="critical" ]
+    target_matchers: [ severity="warning" ]
+    equal: [ alertname ]

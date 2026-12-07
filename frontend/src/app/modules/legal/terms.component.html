@@ -1,0 +1,438 @@
+<div class="legal-page">
+  <div class="legal-card card">
+    <button type="button" class="back-link" (click)="goBack()">
+      <span class="material-icons">arrow_back</span> Voltar
+    </button>
+
+    <h1>Termos de Uso</h1>
+    <p class="doc-meta">Versão {{ version }} · Atualizado em {{ updatedAt }}</p>
+
+    <div class="legal-body">
+      <p class="intro">
+        Bem-vindo à <b>Sapiamente</b>! Estes Termos de Uso explicam as regras para usar a nossa
+        plataforma de simulados, trilhas de estudo e desafios, no site e no aplicativo. Escrevemos
+        este texto da forma mais clara possível, mas ele é um contrato: leia com atenção. Se você tem
+        menos de 18 anos, leia junto com seu pai, sua mãe ou seu responsável.
+      </p>
+
+      <div class="summary-box">
+        <h3>Resumo rápido (não substitui o texto completo)</h3>
+        <ul>
+          <li>A conta é sua e só sua: uma pessoa, uma conta. Cuide da sua senha.</li>
+          <li>Menores de 18 anos precisam da autorização e do acompanhamento do responsável.</li>
+          <li>A nota estimada no estilo ENEM/TRI é uma <b>estimativa</b>, não a nota oficial do INEP. Não garantimos aprovação.</li>
+          <li>Moedas, corações, power-ups, avatares e prêmios são itens do jogo: não valem dinheiro e não podem ser trocados por dinheiro.</li>
+          <li>O Premium é uma assinatura que renova sozinha; você pode cancelar quando quiser e tem <b>7 dias</b> para se arrepender de uma compra online.</li>
+          <li>Jogue limpo: robôs, contas múltiplas e cópia do banco de questões são proibidos.</li>
+          <li>Seus dados são tratados conforme a <a routerLink="/privacidade">Política de Privacidade</a> (LGPD).</li>
+        </ul>
+      </div>
+
+      <nav class="toc" aria-label="Sumário">
+        <p class="toc-title">Sumário</p>
+        <ol>
+          <li><button type="button" (click)="scrollTo('t-quem-somos')">Quem somos</button></li>
+          <li><button type="button" (click)="scrollTo('t-aceite')">Aceite e alterações dos termos</button></li>
+          <li><button type="button" (click)="scrollTo('t-definicoes')">Definições</button></li>
+          <li><button type="button" (click)="scrollTo('t-menores')">Quem pode usar e menores de idade</button></li>
+          <li><button type="button" (click)="scrollTo('t-conta')">Conta e segurança</button></li>
+          <li><button type="button" (click)="scrollTo('t-planos')">Planos, assinaturas e pagamentos</button></li>
+          <li><button type="button" (click)="scrollTo('t-arrependimento')">Cancelamento, arrependimento e reembolso</button></li>
+          <li><button type="button" (click)="scrollTo('t-itens')">Moedas, corações e outros itens virtuais</button></li>
+          <li><button type="button" (click)="scrollTo('t-jogo-limpo')">Rankings, ligas, desafios e jogo limpo</button></li>
+          <li><button type="button" (click)="scrollTo('t-conteudo')">Conteúdo, questões e nota estimada</button></li>
+          <li><button type="button" (click)="scrollTo('t-uso')">Uso aceitável</button></li>
+          <li><button type="button" (click)="scrollTo('t-pi')">Propriedade intelectual</button></li>
+          <li><button type="button" (click)="scrollTo('t-usuario')">Conteúdo enviado por você</button></li>
+          <li><button type="button" (click)="scrollTo('t-anuncios')">Anúncios</button></li>
+          <li><button type="button" (click)="scrollTo('t-comunicacoes')">Comunicações e notificações</button></li>
+          <li><button type="button" (click)="scrollTo('t-privacidade')">Privacidade e cookies</button></li>
+          <li><button type="button" (click)="scrollTo('t-disponibilidade')">Disponibilidade do serviço</button></li>
+          <li><button type="button" (click)="scrollTo('t-responsabilidade')">Limitação de responsabilidade</button></li>
+          <li><button type="button" (click)="scrollTo('t-encerramento')">Suspensão, encerramento e exclusão da conta</button></li>
+          <li><button type="button" (click)="scrollTo('t-gerais')">Disposições gerais, lei aplicável e foro</button></li>
+          <li><button type="button" (click)="scrollTo('t-contato')">Contato</button></li>
+        </ol>
+      </nav>
+
+      <!-- 1 -->
+      <h2 id="t-quem-somos">1. Quem somos</h2>
+      <p>
+        A Sapiamente é uma marca da <b>PrimalDevs</b>, de Florianópolis/SC (“Sapiamente” ou “nós”).
+        Neste documento, “você” é a pessoa que usa a plataforma.
+      </p>
+      <p>
+        A Sapiamente é uma iniciativa independente e <b>não tem vínculo</b> com o INEP, o MEC, as
+        universidades, as bancas organizadoras de vestibulares e concursos ou qualquer órgão público.
+      </p>
+
+      <!-- 2 -->
+      <h2 id="t-aceite">2. Aceite e alterações dos termos</h2>
+      <ul>
+        <li>
+          Ao criar uma conta, marcar a caixa de aceite ou usar a plataforma, você declara que leu e
+          concorda com estes Termos e que está ciente da
+          <a routerLink="/privacidade">Política de Privacidade</a>. Se não concordar, não use a Sapiamente.
+        </li>
+        <li>
+          Podemos atualizar estes Termos para refletir mudanças no produto, na lei ou na forma como
+          trabalhamos. A versão e a data no topo desta página sempre indicam o texto vigente.
+        </li>
+        <li>
+          Quando a mudança for relevante, avisaremos com antecedência razoável (na própria plataforma
+          e/ou por e-mail) e poderemos pedir um novo aceite para você continuar usando o serviço. Se não
+          concordar com a nova versão, você pode cancelar a assinatura e excluir sua conta a qualquer momento.
+        </li>
+        <li>
+          Mudanças de preço ou de condições de uma assinatura já contratada só valem a partir do ciclo
+          seguinte e serão comunicadas antes da renovação.
+        </li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="t-definicoes">3. Definições</h2>
+      <ul>
+        <li><b>Plataforma:</b> o site, o aplicativo e todos os serviços da Sapiamente.</li>
+        <li><b>Conta:</b> o seu cadastro pessoal, criado com e-mail e senha ou com login Google.</li>
+        <li><b>Responsável legal:</b> pai, mãe, tutor ou quem tenha a guarda legal de um usuário menor de 18 anos.</li>
+        <li><b>Conteúdo:</b> questões, simulados, trilhas, comentários e explicações das alternativas, textos, imagens e demais materiais disponíveis na plataforma.</li>
+        <li><b>Plano Gratuito:</b> acesso sem custo, com anúncios e limites de uso.</li>
+        <li><b>Premium:</b> assinatura paga (por exemplo, mensal ou anual) com benefícios adicionais.</li>
+        <li><b>Itens virtuais:</b> moedas, corações (vidas), power-ups, avatares e ícones, conquistas e medalhas, XP, níveis, ofensiva (streak), prêmios diários, vouchers de simulado e demais elementos do jogo.</li>
+      </ul>
+
+      <!-- 4 -->
+      <h2 id="t-menores">4. Quem pode usar e menores de idade</h2>
+      <p>
+        A Sapiamente é voltada a estudantes que se preparam para o ENEM, vestibulares, concursos e
+        outras provas, e <b>não é direcionada a crianças menores de 12 anos</b>.
+      </p>
+      <ul>
+        <li>
+          <b>Menores de 18 anos</b> só podem usar a plataforma com a <b>autorização e o acompanhamento
+          do responsável legal</b>, em respeito ao Estatuto da Criança e do Adolescente (Lei nº
+          8.069/1990), à LGPD (Lei nº 13.709/2018) e à Lei nº 15.211/2025 (ECA Digital). Ao permitir o
+          uso, o responsável concorda com estes Termos em nome do menor e acompanha a forma como a
+          conta é usada.
+        </li>
+        <li>
+          <b>Compras e assinaturas</b> para menores de 18 anos devem ser feitas ou autorizadas pelo
+          responsável legal, titular do meio de pagamento utilizado.
+        </li>
+        <li>
+          Hoje <b>não fazemos verificação automática de idade</b>: a data de nascimento do cadastro é
+          opcional e informada pelo próprio usuário. Se identificarmos que uma conta é usada por um
+          menor sem autorização do responsável, poderemos pedir essa confirmação ou suspender a conta.
+        </li>
+        <li>
+          O responsável legal pode, a qualquer momento, pedir informações sobre a conta do menor, sua
+          correção ou sua exclusão pelo <a routerLink="/fale-conosco">Fale Conosco</a>.
+        </li>
+        <li>
+          Pensando nos usuários mais jovens, não exibimos anúncios durante a resolução das questões e não
+          usamos o histórico de estudo para publicidade (veja a seção 14 e a Política de Privacidade).
+        </li>
+      </ul>
+
+      <!-- 5 -->
+      <h2 id="t-conta">5. Conta e segurança</h2>
+      <ul>
+        <li>Informe dados verdadeiros e mantenha seu e-mail atualizado: ele é usado para confirmar a conta, recuperar a senha e enviar avisos importantes.</li>
+        <li><b>Uma pessoa, uma conta.</b> A conta é pessoal e intransferível: não é permitido compartilhar, emprestar, vender ou ceder a conta (nem a assinatura Premium) a outras pessoas.</li>
+        <li>Mantenha sua senha em sigilo, use uma senha forte e não a reutilize em outros serviços. Nunca pediremos sua senha por e-mail, mensagem ou telefone.</li>
+        <li>Você é responsável pelas atividades feitas na sua conta. Se suspeitar de acesso indevido, troque a senha imediatamente e avise a gente pelo <a routerLink="/fale-conosco">Fale Conosco</a>.</li>
+        <li>Seu nome de exibição deve ser adequado: nomes ofensivos, discriminatórios, que se passem por outra pessoa ou que façam propaganda podem ser alterados ou bloqueados.</li>
+      </ul>
+
+      <!-- 6 -->
+      <h2 id="t-planos">6. Planos, assinaturas e pagamentos</h2>
+      <h3>6.1 Plano Gratuito</h3>
+      <p>
+        O Plano Gratuito exibe anúncios e tem limites de uso — por exemplo, quantidade de corações
+        (vidas) na Trilha, custo em moedas para iniciar simulados e recursos reservados ao Premium. Os
+        limites vigentes são informados na própria plataforma e na página de
+        <a routerLink="/planos">Planos</a>, e podem ser ajustados ao longo do tempo.
+      </p>
+      <h3>6.2 Premium</h3>
+      <ul>
+        <li>O Premium é uma <b>assinatura com renovação automática</b> no ciclo escolhido (por exemplo, mensal ou anual), até que você a cancele. Preço, ciclo e benefícios são mostrados antes da contratação.</li>
+        <li>
+          <b>No site</b>, os pagamentos são processados pelo nosso parceiro de pagamentos (atualmente,
+          o Asaas), pelos meios que ele oferecer (como Pix, boleto ou cartão). <b>No aplicativo
+          Android</b>, quando a compra estiver disponível, ela é feita pelo <b>Google Play</b> e também
+          segue as regras e políticas do Google Play.
+        </li>
+        <li>Não armazenamos os dados completos do seu cartão; eles são tratados diretamente pelo parceiro de pagamento.</li>
+        <li>Se um pagamento não for confirmado (por exemplo, cartão recusado ou boleto não pago), os benefícios Premium podem ser suspensos até a regularização.</li>
+        <li>Preços podem mudar. Avisaremos antes da renovação, e o novo valor só será cobrado a partir do ciclo seguinte; se não concordar, basta cancelar.</li>
+      </ul>
+      <h3>6.3 Pacotes de moedas</h3>
+      <p>
+        Quando disponível, você pode comprar pacotes de moedas. As moedas compradas seguem as regras de
+        itens virtuais da seção 8 e o direito de arrependimento da seção 7.
+      </p>
+      <h3>6.4 Cupons e promoções</h3>
+      <ul>
+        <li>Cupons de desconto têm validade, limite de usos e condições próprias, informadas na divulgação.</li>
+        <li>Salvo indicação em contrário, cada cupom pode ser usado <b>uma vez por usuário</b>, não é cumulativo com outras promoções e não pode ser trocado por dinheiro.</li>
+        <li>Cupons obtidos de forma fraudulenta ou usados em desacordo com as condições podem ser cancelados.</li>
+      </ul>
+
+      <!-- 7 -->
+      <h2 id="t-arrependimento">7. Cancelamento, arrependimento e reembolso</h2>
+      <ul>
+        <li>
+          <b>Cancelamento:</b> você pode cancelar a assinatura a qualquer momento — no site, na página
+          de <a routerLink="/planos">Planos</a>; no aplicativo, nas assinaturas da sua conta Google Play.
+          O cancelamento impede as próximas cobranças, e o acesso Premium continua até o fim do período
+          já pago.
+        </li>
+        <li>
+          <b>Direito de arrependimento (7 dias):</b> como as compras são feitas pela internet, você pode
+          desistir da contratação do Premium ou da compra de moedas em até <b>7 (sete) dias</b> a partir
+          da contratação, conforme o art. 49 do Código de Defesa do Consumidor, e receber de volta o
+          valor pago. Nesse caso, os benefícios e as moedas correspondentes àquela compra são removidos
+          da conta.
+        </li>
+        <li>
+          <b>Como pedir:</b> para compras feitas no site, solicite pelo
+          <a routerLink="/fale-conosco">Fale Conosco</a> informando o e-mail da conta. Para compras feitas
+          pelo Google Play, você também pode pedir o reembolso diretamente ao Google Play, conforme as
+          políticas dele. O estorno é feito pelo mesmo meio de pagamento, nos prazos do parceiro de
+          pagamento ou da operadora do cartão.
+        </li>
+        <li>
+          <b>Depois dos 7 dias:</b> não há reembolso proporcional de períodos já iniciados, salvo quando a
+          lei exigir ou em caso de falha nossa que impeça o uso do serviço contratado.
+        </li>
+        <li>Cobranças indevidas ou em duplicidade são devolvidas após a verificação.</li>
+      </ul>
+
+      <!-- 8 -->
+      <h2 id="t-itens">8. Moedas, corações e outros itens virtuais</h2>
+      <p>
+        Moedas, corações (vidas), power-ups, avatares e ícones, conquistas e medalhas, XP, níveis,
+        ofensiva (streak), prêmios do calendário diário, vouchers de simulado e demais itens virtuais
+        fazem parte da experiência de jogo da Sapiamente. Por isso:
+      </p>
+      <ul>
+        <li>Eles <b>não têm valor monetário</b>, não são moeda real nem crédito e <b>não podem ser convertidos em dinheiro</b>, sacados ou trocados por bens fora da plataforma.</li>
+        <li>Você recebe uma <b>licença de uso pessoal, limitada e revogável</b> desses itens, e não a propriedade deles. Eles são <b>intransferíveis</b>: não podem ser vendidos, trocados ou passados para outra conta.</li>
+        <li>Fora o direito de arrependimento da seção 7 e outros casos previstos em lei, itens virtuais <b>não são reembolsáveis</b>.</li>
+        <li>Para manter o jogo equilibrado e justo, podemos ajustar preços em moedas, quantidades, recompensas, regras de recarga de corações, chances de sorteio de power-ups e outras mecânicas, comunicando mudanças relevantes. Itens obtidos por erro do sistema, falha técnica ou fraude podem ser corrigidos ou removidos.</li>
+        <li>Prêmios diários e de calendário dependem do acesso no período indicado; dias não coletados podem ser perdidos e o ciclo pode recomeçar, conforme as regras exibidas na plataforma.</li>
+        <li>Ao excluir a conta, todos os itens virtuais são perdidos definitivamente.</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="t-jogo-limpo">9. Rankings, ligas, desafios e jogo limpo</h2>
+      <ul>
+        <li>Ao participar de rankings, ligas semanais e desafios (como Desafio do Dia, Morte Súbita e Maratona), seu <b>nome de exibição, avatar, nível, pontuação e conquistas</b> podem ficar visíveis para outros usuários.</li>
+        <li>As regras de cada dinâmica (pontuação, desempate, ciclos, promoção e rebaixamento de divisão) são as exibidas na plataforma e podem ser ajustadas para manter a disputa justa.</li>
+        <li>
+          É proibido usar <b>robôs, scripts, automação</b> ou ferramentas que respondam por você; manter
+          <b>mais de uma conta</b> para ganhar vantagem; combinar resultados com outras pessoas; explorar
+          falhas (bugs) do sistema; ou manipular pontuações de qualquer forma.
+        </li>
+        <li>
+          Em caso de fraude ou de suspeita fundamentada, podemos <b>anular pontuações, retirar a conta de
+          rankings e ligas, remover itens virtuais e recompensas obtidos indevidamente</b> e suspender ou
+          encerrar a conta, conforme a seção 19.
+        </li>
+        <li>Rankings, ligas e desafios são atividades de estudo e entretenimento; não são concurso, sorteio ou promoção comercial e não dão direito a prêmios em dinheiro, salvo regulamento específico divulgado à parte.</li>
+      </ul>
+
+      <!-- 10 -->
+      <h2 id="t-conteudo">10. Conteúdo, questões e nota estimada</h2>
+      <ul>
+        <li>
+          <b>Questões de provas públicas:</b> muitas questões são reproduzidas de provas oficiais já
+          divulgadas publicamente (como o ENEM, aplicado pelo INEP, e vestibulares), para fins
+          educacionais, com indicação da origem sempre que possível. Os direitos sobre os textos e as
+          imagens originais pertencem aos respectivos autores e instituições.
+        </li>
+        <li>
+          <b>Comentários e explicações:</b> os comentários das alternativas e os demais materiais de apoio
+          são elaborados pela Sapiamente e podem contar com o apoio de ferramentas automatizadas,
+          inclusive de inteligência artificial. Trabalhamos para que estejam corretos, mas podem conter
+          erros. Se encontrar um problema, use o botão <b>Reportar</b> da questão.
+        </li>
+        <li>
+          <b>A nota estimada não é oficial:</b> notas, faixas e estimativas no estilo ENEM/TRI (Teoria de
+          Resposta ao Item) são <b>aproximações</b> calculadas pela Sapiamente para você acompanhar seu
+          desempenho. A nota oficial do ENEM é calculada exclusivamente pelo <b>INEP</b>, com parâmetros
+          próprios; a de cada vestibular ou concurso, pela respectiva banca. Não use nossas estimativas
+          como garantia de resultado ou de classificação.
+        </li>
+        <li>
+          <b>Sem garantia de aprovação:</b> a Sapiamente é uma ferramenta de apoio ao estudo. Não
+          garantimos aprovação, nota mínima ou qualquer resultado em exames, concursos ou processos seletivos.
+        </li>
+        <li>
+          Podemos incluir, alterar, corrigir ou remover questões, provas, trilhas e materiais a qualquer
+          momento — por exemplo, para corrigir erros ou atender a pedidos de titulares de direitos.
+        </li>
+      </ul>
+
+      <!-- 11 -->
+      <h2 id="t-uso">11. Uso aceitável</h2>
+      <p>Ao usar a Sapiamente, você concorda em <b>não</b>:</p>
+      <ul>
+        <li><b>copiar, extrair, baixar em massa ou republicar o banco de questões</b>, os comentários, as trilhas ou outros conteúdos da plataforma, inclusive para criar produtos ou serviços concorrentes;</li>
+        <li>usar <b>robôs, scrapers, crawlers</b> ou qualquer automação para acessar, coletar ou interagir com a plataforma, ou para sobrecarregá-la;</li>
+        <li>fazer <b>engenharia reversa</b>, descompilar ou tentar obter o código-fonte, ou contornar mecanismos técnicos de proteção (como a proteção do conteúdo das questões);</li>
+        <li>tentar burlar mecanismos de segurança, autenticação, cobrança, limites de plano, cronômetros ou anúncios;</li>
+        <li>acessar contas, dados ou áreas que não sejam suas, ou testar vulnerabilidades sem autorização;</li>
+        <li>enviar vírus, códigos maliciosos ou conteúdo ilícito, ofensivo, discriminatório ou que viole direitos de terceiros;</li>
+        <li>assediar, ameaçar ou se passar por outra pessoa, inclusive por alguém da nossa equipe;</li>
+        <li>usar a plataforma para fins comerciais (como revender acesso) sem nossa autorização por escrito.</li>
+      </ul>
+      <p>
+        Encontrou uma falha de segurança? Conte para a gente pelo
+        <a routerLink="/fale-conosco">Fale Conosco</a> em vez de explorá-la — agradecemos o aviso responsável.
+      </p>
+
+      <!-- 12 -->
+      <h2 id="t-pi">12. Propriedade intelectual</h2>
+      <p>
+        A marca Sapiamente, o logotipo, o mascote, o design, o software, a organização e a seleção do
+        conteúdo, os comentários e explicações próprios, as trilhas e os demais materiais criados por
+        nós pertencem à Sapiamente ou a seus licenciadores e são protegidos pelas leis de direitos
+        autorais, de software e de propriedade industrial.
+      </p>
+      <p>
+        Concedemos a você uma licença <b>pessoal, não exclusiva, intransferível e revogável</b> para usar
+        a plataforma no seu próprio estudo, nos termos deste documento. Nenhum outro direito é
+        transferido a você.
+      </p>
+
+      <!-- 13 -->
+      <h2 id="t-usuario">13. Conteúdo enviado por você</h2>
+      <ul>
+        <li>Quando você envia uma denúncia de questão, uma mensagem pelo Fale Conosco ou outro conteúdo, garante que ele é verdadeiro, não viola direitos de terceiros e não tem conteúdo ilícito ou ofensivo.</li>
+        <li>Você nos autoriza, de forma gratuita, a usar esse conteúdo para responder ao seu pedido, corrigir e melhorar questões e materiais e aprimorar a plataforma.</li>
+        <li>Podemos não publicar, remover ou deixar de responder conteúdos que violem estes Termos.</li>
+        <li>Não envie dados pessoais sensíveis nem dados de outras pessoas nas mensagens.</li>
+      </ul>
+
+      <!-- 14 -->
+      <h2 id="t-anuncios">14. Anúncios</h2>
+      <p>
+        O Plano Gratuito é mantido em parte por anúncios, exibidos em áreas que não atrapalham o estudo
+        — <b>nunca</b> dentro do enunciado, entre as alternativas ou durante o cronômetro do simulado.
+        Assinantes Premium não veem anúncios. Não nos responsabilizamos pelo conteúdo, pelas ofertas ou
+        pelos sites dos anunciantes; ao clicar em um anúncio, você passa a seguir as regras do
+        anunciante. O uso de cookies e dados para anúncios segue a
+        <a routerLink="/privacidade">Política de Privacidade</a> e as suas escolhas de consentimento.
+      </p>
+
+      <!-- 15 -->
+      <h2 id="t-comunicacoes">15. Comunicações e notificações</h2>
+      <ul>
+        <li><b>E-mails essenciais</b> (confirmação de conta, recuperação de senha, segurança, pagamentos e mudanças nestes Termos) são necessários para o serviço e não podem ser desativados enquanto a conta existir.</li>
+        <li><b>E-mails de acompanhamento</b> (como o resumo da sua evolução) e avisos sobre simulados, ofensiva e conquistas podem ser ajustados ou desligados em <b>Perfil → Configurações → Notificações</b>.</li>
+        <li><b>Notificações push</b> do aplicativo (por exemplo, lembretes de ofensiva e de desafios) só são enviadas com a sua permissão e podem ser desativadas a qualquer momento nas configurações do aplicativo ou do celular.</li>
+      </ul>
+
+      <!-- 16 -->
+      <h2 id="t-privacidade">16. Privacidade e cookies</h2>
+      <p>
+        Tratamos seus dados pessoais conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº
+        13.709/2018). Quais dados coletamos, para quê, com quem compartilhamos, por quanto tempo
+        guardamos e como exercer seus direitos (acesso, correção, exclusão, portabilidade e outros)
+        estão explicados na nossa <a routerLink="/privacidade">Política de Privacidade</a>, que
+        complementa estes Termos.
+      </p>
+      <p>
+        Usamos cookies e tecnologias semelhantes <b>essenciais</b> (sessão, segurança e preferências) e,
+        somente com o seu consentimento, <b>não essenciais</b> (medição de uso e anúncios). Você pode
+        recusar os não essenciais no aviso de cookies sem perder nenhuma função da plataforma.
+      </p>
+
+      <!-- 17 -->
+      <h2 id="t-disponibilidade">17. Disponibilidade do serviço</h2>
+      <ul>
+        <li>Trabalhamos para manter a plataforma no ar e funcionando bem, mas ela pode ficar temporariamente indisponível por manutenção, atualizações, falhas de fornecedores (como hospedagem e internet) ou motivos fora do nosso controle.</li>
+        <li>Sempre que possível, avisaremos com antecedência sobre manutenções programadas.</li>
+        <li>Podemos criar, modificar ou encerrar funcionalidades. Se descontinuarmos o Premium ou um benefício essencial dele durante um período já pago, ofereceremos uma solução proporcional, como o reembolso do período não usufruído.</li>
+        <li>Mantenha o aplicativo e o navegador atualizados; versões antigas podem deixar de funcionar.</li>
+      </ul>
+
+      <!-- 18 -->
+      <h2 id="t-responsabilidade">18. Limitação de responsabilidade</h2>
+      <p>
+        Nada nestes Termos afasta os direitos que o <b>Código de Defesa do Consumidor</b> garante a você.
+        Respeitados esses direitos e na medida permitida pela lei, a Sapiamente não se responsabiliza por:
+      </p>
+      <ul>
+        <li>resultados em provas, exames, concursos ou processos seletivos, nem por decisões tomadas com base nas estimativas de nota;</li>
+        <li>indisponibilidades temporárias causadas por manutenção, falhas de terceiros, da conexão à internet ou do seu dispositivo;</li>
+        <li>danos causados pelo uso da conta por terceiros a quem você tenha fornecido sua senha, ou pelo descumprimento destes Termos;</li>
+        <li>conteúdo, produtos e serviços de terceiros, incluindo anunciantes e sites externos.</li>
+      </ul>
+
+      <!-- 19 -->
+      <h2 id="t-encerramento">19. Suspensão, encerramento e exclusão da conta</h2>
+      <ul>
+        <li>
+          <b>Por você:</b> você pode excluir sua conta a qualquer momento em <b>Perfil → Configurações →
+          Zona de perigo → Excluir conta</b>, ou pedir a exclusão sem acessar o aplicativo, como explicado
+          na página <a routerLink="/exclusao-conta">Exclusão de conta</a>. A exclusão é permanente: o
+          histórico de estudo, o progresso e todos os itens virtuais são apagados, salvo os registros que
+          a lei nos obriga a guardar.
+        </li>
+        <li>
+          Excluir a conta <b>não cancela automaticamente</b> uma assinatura feita pelo Google Play; nesse
+          caso, cancele também a assinatura na sua conta Google Play para evitar novas cobranças.
+        </li>
+        <li>
+          <b>Por nós:</b> podemos suspender ou encerrar contas que violem estes Termos ou a lei, que
+          apresentem indícios de fraude, que coloquem outros usuários ou a plataforma em risco, ou por
+          determinação legal ou judicial. Sempre que possível e cabível, informaremos o motivo e daremos
+          a você a oportunidade de se manifestar pelo Fale Conosco.
+        </li>
+        <li>
+          Se a conta for encerrada por violação grave destes Termos, os itens virtuais e os valores de
+          períodos já usados não serão reembolsados, ressalvados os direitos previstos em lei.
+        </li>
+      </ul>
+
+      <!-- 20 -->
+      <h2 id="t-gerais">20. Disposições gerais, lei aplicável e foro</h2>
+      <ul>
+        <li>Estes Termos e a Política de Privacidade formam o acordo completo entre você e a Sapiamente sobre o uso da plataforma.</li>
+        <li>Se alguma cláusula for considerada inválida, as demais continuam valendo normalmente.</li>
+        <li>Se deixarmos de exigir alguma regra em algum momento, isso não significa que abrimos mão dela.</li>
+        <li>Estes Termos são regidos pelas <b>leis da República Federativa do Brasil</b>.</li>
+        <li>
+          Quando você for consumidor, eventuais disputas podem ser resolvidas no <b>foro do seu
+          domicílio</b>, conforme o Código de Defesa do Consumidor. Nos demais casos, fica eleito o foro
+          da comarca de Florianópolis/SC.
+        </li>
+        <li>
+          Antes de qualquer medida judicial, convidamos você a falar com a gente — a maioria das questões
+          se resolve rapidamente pelo Fale Conosco. Você também pode recorrer à plataforma pública
+          consumidor.gov.br e aos órgãos de defesa do consumidor (Procon).
+        </li>
+      </ul>
+
+      <!-- 21 -->
+      <h2 id="t-contato">21. Contato</h2>
+      <p>
+        Dúvidas, sugestões, pedidos de reembolso ou de exclusão, denúncias e assuntos de privacidade: use
+        o <a routerLink="/fale-conosco">Fale Conosco</a>. Responderemos o mais rápido possível.
+      </p>
+      <p>
+        Responsável: <b>PrimalDevs</b> — Florianópolis/SC.
+      </p>
+
+      <p class="disclaimer">
+        A versão vigente destes Termos é a exibida nesta página. Documentos relacionados:
+        <a routerLink="/privacidade">Política de Privacidade</a> ·
+        <a routerLink="/exclusao-conta">Exclusão de conta</a>.
+      </p>
+    </div>
+
+    <button type="button" class="btn-primary done-btn" (click)="goBack()">Voltar</button>
+  </div>
+</div>

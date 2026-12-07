@@ -1,0 +1,202 @@
+// Todas as classes (.hdr, .logo, .hdr-nav, .stat-chip, .hdr-user, etc.)
+// são definidas globalmente em styles/_answer-theme.scss.
+// Aqui ficam apenas ajustes responsivos específicos deste componente.
+
+// Avatar vira botão que abre o menu do usuário (Perfil · Fale Conosco · Sair)
+.hdr-user-wrap { position: relative; flex-shrink: 0; }
+
+// Visitante (login tardio): botões Entrar / Criar conta no lugar do cluster do usuário.
+// margin-left:auto empurra para a direita (sem os chips de status à esquerda deles).
+.hdr-guest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+button.hdr-user {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+// Dropdown do avatar: ancorado à direita, sob o avatar. Especificidade dupla (.hdr-menu.hdr-user-menu)
+// para vencer o `left: 16px` do .hdr-menu base independente da ordem — senão, com left+right definidos,
+// o menu encolhe para a largura do avatar (~54px no mobile) e corta o texto dos itens.
+.hdr-menu.hdr-user-menu {
+  left: auto;
+  right: 0;
+  min-width: 210px;
+  max-width: calc(100vw - 24px);
+}
+
+// Itens com ícone (menu do avatar e menu mobile)
+.hdr-menu a,
+.hdr-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .material-icons { font-size: 19px; }
+}
+
+// Botão "Sair" dentro do menu: mesmo look dos links
+.hdr-menu button {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-mid);
+  text-align: left;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover { color: var(--text); background: var(--surface-2); }
+}
+
+.menu-danger {
+  color: var(--coral-deep) !important;
+  &:hover { background: var(--wrong-soft) !important; color: var(--coral-deep) !important; }
+}
+
+.hdr-menu-sep {
+  height: 1px;
+  margin: 6px;
+  background: var(--line-2);
+}
+
+// Botão hamburguer — escondido no desktop; aparece só quando a nav em pílula some (≤880px)
+.hdr-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  box-shadow: var(--sh-soft);
+  transition: box-shadow 0.15s, transform 0.1s;
+
+  &:hover { box-shadow: var(--sh-glow-teal); }
+  &:active { transform: scale(0.96); }
+}
+
+// Backdrop invisível que fecha o menu ao clicar fora
+.hdr-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: transparent;
+}
+
+// Painel dropdown do menu mobile — mesmos itens da nav em pílula
+.hdr-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 16px;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(6, 40, 35, 0.16);
+  animation: hdrMenuIn 0.16s ease;
+
+  a {
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: var(--text-mid);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s, background 0.15s;
+
+    &:hover { color: var(--text); background: var(--surface-2); }
+    &.active { color: #fff; background: var(--ink); }
+  }
+}
+@keyframes hdrMenuIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .hdr-menu { animation: none; } }
+
+// Handoff §2: texto da marca/usuário some <1080px; nav some <880px
+@media (max-width: 1080px) {
+  .logo-text { display: none; }
+  .u-info { display: none; }
+}
+
+// A pílula nunca encolhe/rola: quando os itens não cabem, ela é trocada pelo hamburguer
+// (mesma lista de itens). O ponto de troca depende do conteúdo do header: o visitante tem 6
+// itens; o logado tem 6 itens + chips de status + avatar, então troca mais cedo.
+.hdr-nav { flex-shrink: 0; overflow: visible; }
+
+@mixin nav-collapsed {
+  .hdr-nav { display: none; }
+  gap: 10px;
+  // A nav em pílula sumiu → mostra o hamburguer e joga os controles p/ a direita
+  .hdr-burger { display: inline-flex; }
+  .hdr-stats { margin-left: auto; }
+}
+
+@media (max-width: 1180px) {
+  .hdr.hdr--logged { @include nav-collapsed; }
+}
+
+@media (max-width: 1000px) {
+  .hdr { @include nav-collapsed; }
+}
+
+@media (max-width: 560px) {
+  .hdr { padding: 12px 14px 10px; gap: 8px; }
+  .hdr-stats { gap: 6px; }
+  .stat-chip { padding: 6px 10px; }
+}
+
+// Telas bem estreitas: compacta mais e esconde SÓ o chip de XP (visível no Início/Perfil),
+// mantendo Vidas (corações) / Moedas / Recompensa. O header não estoura, independente do
+// tamanho da fonte do aparelho.
+@media (max-width: 430px) {
+  .hdr { padding: 10px 12px 9px; gap: 6px; }
+  .logo-mark { width: 40px; height: 40px; }
+  .stat-chip { padding: 5px 9px; }
+  .stat-chip b { font-size: 13px; }
+  .hdr-stats > *:nth-child(2) { display: none; }         // XP (mantém Vidas/Moedas/Recompensa)
+}
+
+// Chip do presente (recompensa diária, PD-4) — sempre visível. O presente (Lottie) anima e
+// ganha o selo só quando há prêmio a coletar; parado, indica que não há nada pendente.
+.gift-chip {
+  position: relative;
+  padding: 5px 11px;
+  line-height: 0;
+}
+.gift-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--coral, #f87171);
+  box-shadow: 0 0 0 2px var(--surface);
+}

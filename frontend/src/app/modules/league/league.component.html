@@ -1,0 +1,63 @@
+@if (data(); as l) {
+  <div class="league-card">
+
+    <div class="lg-head">
+      <div class="lg-badge">
+        <app-lottie-icon class="lg-emoji" [src]="tierAsset(l.tierIndex)" [size]="56" />
+        <div class="lg-badge-txt">
+          <span class="lg-kicker">Liga da semana</span>
+          <strong class="lg-tier">Divisão {{ l.tierName }}</strong>
+        </div>
+      </div>
+      <div class="lg-tiers" aria-hidden="true">
+        @for (t of tiers(l.totalTiers); track t) {
+          <span class="lg-dot" [class.on]="t === l.tierIndex" [class.done]="t < l.tierIndex"></span>
+        }
+      </div>
+    </div>
+
+    @if (l.lastResult === 'PROMOTED') {
+      <div class="lg-banner up"><app-lottie-icon class="lottie-inline" src="assets/lottie/star.json" [size]="22" /> Você subiu de divisão na semana passada! Continue assim.</div>
+    } @else if (l.lastResult === 'RELEGATED') {
+      <div class="lg-banner down"><app-lottie-icon class="lottie-inline" src="assets/lottie/flame.json" [size]="22" /> Você caiu de divisão. Bora recuperar essa semana!</div>
+    }
+
+    <div class="lg-legend">
+      @if (l.promoteCount > 0) { <span class="lg-leg up">↑ Sobem {{ l.promoteCount }}</span> }
+      @if (l.relegateCount > 0) { <span class="lg-leg down">↓ Descem {{ l.relegateCount }}</span> }
+      <span class="lg-leg pos">Você: #{{ l.myRank }} na sua sala · {{ l.myXp }} XP</span>
+    </div>
+
+    <ul class="lg-list">
+      @for (e of l.entries; track e.userId; let i = $index) {
+        @if (startsTier(i, l.entries) && e.tierName) {
+          <li class="lg-group" [class.mine]="e.tierIndex === l.tierIndex">
+            <span class="lg-group-label"><app-lottie-icon [src]="tierAsset(e.tierIndex)" [size]="26" /> Divisão {{ e.tierName }}</span>
+          </li>
+        }
+        <li class="lg-row" [class.me]="e.isMe"
+            [class.z-up]="e.zone === 'PROMOTION'" [class.z-down]="e.zone === 'RELEGATION'">
+          <span class="lg-rank">{{ e.rank }}</span>
+          @if (e.hasAvatar) {
+            <img class="lg-av" [src]="avatarUrl(e.userId)" [alt]="e.name" />
+          } @else {
+            <span class="lg-av lg-av-fallback">{{ initial(e.name) }}</span>
+          }
+          <span class="lg-name">{{ e.name }}{{ e.isMe ? ' (você)' : '' }}</span>
+          @if (e.zone === 'PROMOTION') {
+            <span class="lg-zone up" title="Sobe de divisão se a semana fechar assim">↑</span>
+          } @else if (e.zone === 'RELEGATION') {
+            <span class="lg-zone down" title="Desce de divisão se a semana fechar assim">↓</span>
+          }
+          <span class="lg-xp">{{ e.xp }} XP</span>
+        </li>
+      }
+      @if (!l.entries.length) {
+        <li class="lg-empty">Ninguém pontuou ainda esta semana. Ganhe XP e seja o primeiro! <app-lottie-icon class="lottie-inline" src="assets/lottie/bolt.json" [size]="20" /></li>
+      }
+    </ul>
+  </div>
+}
+@if (loading() && !data()) {
+  <div class="league-card lg-loading">Carregando sua liga…</div>
+}

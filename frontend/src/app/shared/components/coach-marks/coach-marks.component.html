@@ -1,0 +1,24 @@
+@if (step(); as s) {
+  <div class="cm-overlay" [class.no-target]="!rect()">
+    <!-- Spotlight recortando o alvo (box-shadow gigante escurece o resto) -->
+    <div class="cm-spotlight" [ngStyle]="spotlightStyle()"></div>
+
+    <!-- Balão -->
+    <div class="cm-balloon" [ngStyle]="balloonStyle()">
+      <div class="cm-step">{{ index() + 1 }} de {{ steps.length }}</div>
+      <h3>{{ s.title }}</h3>
+      <p>{{ s.text }}</p>
+      <div class="cm-actions">
+        <button type="button" class="cm-skip" (click)="finish()">Pular</button>
+        <div class="cm-nav">
+          @if (index() > 0) {
+            <button type="button" class="cm-btn ghost" (click)="prev()">Anterior</button>
+          }
+          <button type="button" class="cm-btn" (click)="next()">
+            {{ isLast() ? 'Concluir' : 'Próximo' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

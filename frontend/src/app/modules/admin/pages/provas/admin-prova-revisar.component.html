@@ -1,0 +1,327 @@
+<!-- ── Cabeçalho ── -->
+<div class="adm-card" style="display: flex; align-items: center; gap: 14px;">
+  <button class="adm-btn ghost" (click)="back()">
+    <span class="material-icons">arrow_back</span> Voltar
+  </button>
+  @if (detail(); as d) {
+    <div style="flex: 1; min-width: 0;">
+      <h3 class="adm-card-title" style="margin: 0;">
+        <span class="material-icons">rate_review</span>{{ d.name }}
+      </h3>
+      <p class="adm-card-sub" style="margin: 2px 0 0;">
+        {{ d.examType }} · {{ d.year }} · {{ questions.length }} questões ·
+        <span class="adm-tag"
+              [class.ativo]="d.status === 'PUBLISHED'"
+              [class.pendente]="d.status !== 'PUBLISHED'">{{ d.status }}</span>
+      </p>
+    </div>
+    <button class="adm-btn ghost danger" [disabled]="deletingProva()" (click)="deleteProva()">
+      <span class="material-icons">delete</span>
+      {{ deletingProva() ? 'Excluindo…' : 'Excluir prova' }}
+    </button>
+    <button class="adm-btn teal" [disabled]="publishing() || d.status === 'PUBLISHED'" (click)="publish()">
+      <span class="material-icons">publish</span>
+      {{ d.status === 'PUBLISHED' ? 'Publicada' : (publishing() ? 'Publicando…' : 'Publicar prova') }}
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  <app-admin-spinner label="Aguarde" />
+} @else {
+  <!-- ── Metadados da prova ── -->
+  <div class="adm-card">
+    <h4 class="adm-card-title" style="margin: 0 0 12px;">
+      <span class="material-icons">tune</span>Dados da prova
+    </h4>
+    <div class="adm-form-grid">
+      <div class="adm-field span-2">
+        <label>Nome</label>
+        <input class="adm-input" [(ngModel)]="meta.name" />
+      </div>
+      <div class="adm-field">
+        <label>Banca / Tipo</label>
+        <input class="adm-input" [(ngModel)]="meta.examType" />
+      </div>
+      <div class="adm-field">
+        <label>Ano</label>
+        <input class="adm-input" type="number" [(ngModel)]="meta.year" />
+      </div>
+      <div class="adm-field">
+        <label>Dia</label>
+        <input class="adm-input" type="number" [(ngModel)]="meta.examDay" />
+      </div>
+      <div class="adm-field">
+        <label>Duração (min)</label>
+        <input class="adm-input" type="number" [(ngModel)]="meta.durationMinutes" />
+      </div>
+      <div class="adm-field span-2">
+        <label>Tags (separadas por vírgula)</label>
+        <input class="adm-input" [(ngModel)]="meta.tags" />
+      </div>
+      <div class="adm-field span-2">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" [(ngModel)]="meta.hasLanguageSelection" />
+          Seleção de língua estrangeira (aluno escolhe inglês ou espanhol)
+        </label>
+        <small style="color: var(--a-muted);">
+          Quando ativo, o aluno escolhe o idioma ao iniciar e só vê as questões dessa língua
+          (as demais línguas ficam ocultas na prova e na correção).
+        </small>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+      <button class="adm-btn sm primary" [disabled]="savingMeta()" (click)="saveMetadata()">
+        <span class="material-icons">save</span>
+        {{ savingMeta() ? 'Salvando…' : 'Salvar dados' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Equalização TRI (coeficientes por área) ── -->
+  <div class="adm-card">
+    <h4 class="adm-card-title" style="margin: 0 0 6px;">
+      <span class="material-icons">straighten</span>Equalização TRI (escala oficial)
+    </h4>
+    <p class="adm-card-sub" style="margin: 0 0 12px;">
+      Sem estes coeficientes, a nota TRI fica na métrica interna (500 + 100·θ) e é rotulada como
+      estimativa. Gere o CSV offline com
+      <code>scripts/tri/gerar_equacao_enem.mjs</code> (colunas <code>area;slope;intercept;r;rmse;n</code>)
+      e envie aqui para linkar à escala do INEP.
+    </p>
+    <label class="adm-btn sm" [class.disabled]="equatingUploading()">
+      <span class="material-icons">upload_file</span>
+      {{ equatingUploading() ? 'Enviando…' : 'Enviar CSV de equalização' }}
+      <input type="file" accept=".csv,text/csv" hidden
+             [disabled]="equatingUploading()" (change)="onEquatingFile($event)" />
+    </label>
+    @if (equatingResult(); as eq) {
+      <div class="adm-meta-box" style="margin-top: 12px;">
+        <div><b>{{ eq.imported }}</b> área(s) importada(s).</div>
+        @for (a of eq.areas; track a.area) {
+          <div style="font-size: 13px;">
+            {{ a.area }}: slope {{ a.slope | number:'1.4-4' }} · intercept {{ a.intercept | number:'1.2-2' }}
+            @if (a.r != null) { · r {{ a.r | number:'1.3-3' }} }
+            @if (a.rmse != null) { · rmse {{ a.rmse | number:'1.1-1' }} }
+          </div>
+        }
+        @for (w of eq.warnings; track w) {
+          <div style="font-size: 12px; color: var(--a-warn);">⚠ {{ w }}</div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ── Questões editáveis ── -->
+  @for (q of questions; track q.id; let i = $index) {
+    <div class="adm-card" [id]="'q-' + q.id" [class.q-highlight]="highlightId() === q.id">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+        <div class="adm-q-num">{{ i + 1 }}</div>
+        <button type="button" class="adm-qcode" (click)="copyCode(q.code)"
+                title="Clique para copiar o código da questão">
+          <span class="adm-qcode-label">Código:</span>
+          <span class="adm-qcode-val">{{ q.code }}</span>
+          <span class="material-icons adm-qcode-ico">content_copy</span>
+        </button>
+        @if (q.sourceQuestionCode) {
+          <button type="button" class="adm-qcode" (click)="copyCode(q.sourceQuestionCode!)"
+                  title="questionCode original do JSON de import — clique para copiar">
+            <span class="adm-qcode-label">questionCode:</span>
+            <span class="adm-qcode-val">{{ q.sourceQuestionCode }}</span>
+            <span class="material-icons adm-qcode-ico">content_copy</span>
+          </button>
+        }
+        @if (q.coItem) {
+          <button type="button" class="adm-qcode" (click)="copyCode(q.coItem!)"
+                  title="CO_ITEM do INEP (chave da calibração TRI) — clique para copiar">
+            <span class="adm-qcode-label">CO_ITEM:</span>
+            <span class="adm-qcode-val">{{ q.coItem }}</span>
+            <span class="material-icons adm-qcode-ico">content_copy</span>
+          </button>
+        }
+        <span class="adm-tag pro">{{ q.language }}</span>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="adm-btn sm ghost" (click)="openPreview(q)">
+            <span class="material-icons">visibility</span> Pré-visualizar
+          </button>
+          <button class="adm-btn sm ghost danger" (click)="deleteQuestion(q)">
+            <span class="material-icons">delete</span>
+          </button>
+          <button class="adm-btn sm primary" [disabled]="savingId() === q.id" (click)="saveQuestion(q)">
+            <span class="material-icons">save</span>
+            {{ savingId() === q.id ? 'Salvando…' : 'Salvar questão' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="adm-form-grid" style="margin-bottom: 12px;">
+        <div class="adm-field">
+          <label>Disciplina</label>
+          <input class="adm-input" [(ngModel)]="q.subject" />
+        </div>
+        <div class="adm-field">
+          <label>Dificuldade</label>
+          <div class="adm-pills">
+            @for (d of diffs; track d.id) {
+              <button type="button" class="adm-pill" [class.active]="q.difficulty === d.id"
+                      (click)="setDifficulty(q, d.id)">{{ d.label }}</button>
+            }
+          </div>
+        </div>
+        <div class="adm-field">
+          <label>Tipo</label>
+          <div class="adm-pills">
+            <button type="button" class="adm-pill" [class.active]="!isMultiple(q)"
+                    (click)="setType(q, 'single')">Única</button>
+            <button type="button" class="adm-pill" [class.active]="isMultiple(q)"
+                    (click)="setType(q, 'multiple')">Múltipla</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="adm-field" style="margin-bottom: 14px;">
+        <label>Enunciado</label>
+        <textarea class="adm-textarea" rows="4" [(ngModel)]="q.statement"></textarea>
+      </div>
+
+      <label class="adm-alt-head">
+        Alternativas ({{ isMultiple(q) ? 'marque todas as corretas' : 'marque a correta' }})
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+        @for (a of q.answers; track a.id; let ai = $index) {
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;">
+                <input [type]="isMultiple(q) ? 'checkbox' : 'radio'" [name]="'correct-' + q.id"
+                       [checked]="a.correct" (change)="toggleCorrect(q, ai)" />
+                <b style="width: 18px; text-align: center;">{{ a.label }}</b>
+              </label>
+              <input class="adm-input" [(ngModel)]="a.text"
+                     [style.border-color]="a.correct ? 'var(--teal)' : null" />
+              <button class="adm-icon-btn" title="Remover alternativa" (click)="removeAlternative(q, ai)">
+                <span class="material-icons">close</span>
+              </button>
+            </div>
+            <input class="adm-input" [(ngModel)]="a.comment"
+                   placeholder="Comentário didático desta alternativa (exibido ao aluno na revisão)"
+                   style="margin-left: 32px; font-size: 12.5px; color: var(--text-mid);" />
+          </div>
+        }
+      </div>
+      <button class="adm-btn sm ghost" style="margin-top: 10px;" (click)="addAlternative(q)">
+        <span class="material-icons">add</span> Adicionar alternativa
+      </button>
+
+      <!-- ── Metadados (admin-only; não visível ao aluno) ── -->
+      <div class="adm-meta-box">
+        <label class="adm-alt-head" style="display:flex; align-items:center; gap:6px;">
+          <span class="material-icons" style="font-size:16px;">lock</span>
+          Metadados internos — não visíveis ao aluno
+        </label>
+
+        <div class="adm-form-grid" style="margin-top: 10px;">
+          <div class="adm-field">
+            <label>Origem / Fonte</label>
+            <input class="adm-input" [value]="q.origin || (q.examType + ' ' + (q.examYear ?? ''))" disabled />
+          </div>
+          <div class="adm-field span-2">
+            <label>Tags (separadas por vírgula)</label>
+            <input class="adm-input" [(ngModel)]="q.tagsText" placeholder="ex.: mecânica, cinemática" />
+          </div>
+        </div>
+
+        <div class="adm-field" style="margin-top: 10px;">
+          <label>Observação interna</label>
+          <textarea class="adm-textarea" rows="2" [(ngModel)]="q.internalNote"
+                    placeholder="Observação interna (não visível ao aluno)"></textarea>
+        </div>
+
+        <label class="adm-alt-head" style="margin-top: 10px; display:block;">Metadados (chave-valor)</label>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+          @for (m of q.metadata; track $index; let mi = $index) {
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input class="adm-input" [(ngModel)]="m.key" placeholder="chave (ex.: competencia)"
+                     style="max-width: 220px;" />
+              <input class="adm-input" [(ngModel)]="m.value" placeholder="valor (ex.: C5)" />
+              <button class="adm-icon-btn" title="Remover metadado" (click)="removeMeta(q, mi)">
+                <span class="material-icons">close</span>
+              </button>
+            </div>
+          }
+        </div>
+        <button class="adm-btn sm ghost" style="margin-top: 10px;" (click)="addMeta(q)">
+          <span class="material-icons">add</span> Adicionar metadado
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Adicionar questão -->
+  <button class="adm-btn ghost block-add" [disabled]="addingQuestion()" (click)="addQuestion()">
+    <span class="material-icons">add_circle</span>
+    {{ addingQuestion() ? 'Adicionando…' : 'Adicionar questão' }}
+  </button>
+
+  <!-- Rodapé: publicar de novo, conveniente após editar tudo -->
+  @if (detail(); as d) {
+    <div style="display: flex; justify-content: flex-end;">
+      <button class="adm-btn teal" [disabled]="publishing() || d.status === 'PUBLISHED'" (click)="publish()">
+        <span class="material-icons">publish</span>
+        {{ d.status === 'PUBLISHED' ? 'Publicada' : (publishing() ? 'Publicando…' : 'Publicar prova') }}
+      </button>
+    </div>
+  }
+}
+
+<!-- ── Modal de pré-visualização (visão do aluno) ── -->
+@if (preview(); as q) {
+  <div class="adm-modal-backdrop" (click)="closePreview()">
+    <div class="pv-modal" (click)="$event.stopPropagation()">
+      <div class="pv-head">
+        <span class="pv-kicker">Pré-visualização · como o aluno vê</span>
+        <button class="adm-icon-btn" (click)="closePreview()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="pv-body">
+        <div class="pvq-head">
+          @if (q.code) {
+            <button type="button" class="adm-qcode" (click)="copyCode(q.code)"
+                    title="Clique para copiar o código da questão">
+              <span class="adm-qcode-label">Código:</span>
+              <span class="adm-qcode-val">{{ q.code }}</span>
+              <span class="material-icons adm-qcode-ico">content_copy</span>
+            </button>
+          }
+          <span class="pvq-subject">{{ q.subject || 'Geral' }}</span>
+          <span class="pvq-type">{{ isMultiple(q) ? 'Múltipla escolha' : 'Escolha única' }}</span>
+        </div>
+
+        <div class="pvq-stem fmt-body" [innerHTML]="q.statement | formatText:imgBust()"></div>
+
+        <div class="pvq-opts">
+          @for (opt of q.answers; track opt.id) {
+            <div class="pv-opt" [class.correct]="opt.correct">
+              <div class="pvo-row">
+                <span class="pvo-key">{{ opt.label }}</span>
+                <span class="pvo-text" [innerHTML]="opt.text | formatText:imgBust()"></span>
+                @if (opt.correct) {
+                  <span class="pvo-badge">Gabarito</span>
+                }
+              </div>
+              @if (opt.comment && opt.comment.trim()) {
+                <div class="pvo-comment fmt-body">
+                  <span class="pvo-comment-label">Comentário</span>
+                  <div class="pvo-comment-text" [innerHTML]="opt.comment | formatText:imgBust()"></div>
+                </div>
+              } @else {
+                <div class="pvo-comment empty">Sem comentário cadastrado</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell(Get-Item *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "PowerShell(Select-String *)",
+      "PowerShell(Test-Path *)",
+      "Bash(mvn -f * test)",
+      "Bash(npm run build *)",
+      "Bash(npm test *)"
+    ]
+  }
+}

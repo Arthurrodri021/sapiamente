@@ -1,0 +1,19 @@
+# Headers de segurança do SPA (Cloudflare Workers/Pages honram este arquivo na raiz dos assets).
+# Perdidos na migração Pages -> Workers; recolocados aqui para o frontend (superfície real de XSS).
+#
+# CSP em duas camadas:
+#  - Content-Security-Policy (APLICADA): só frame-ancestors (anti-clickjacking).
+#  - Content-Security-Policy-Report-Only (NÃO bloqueia): a política completa candidata. As violações
+#    vão para o Sentry (projeto frontend, aba "Security"). Depois de ~2 semanas sem violações
+#    legítimas, promover a linha Report-Only para Content-Security-Policy (auditoria 2026-11-02, A4).
+# Origens: MathJax (jsDelivr, versão fixa + SRI), Turnstile, AdSense (*.googlesyndication/
+# doubleclick/google), Sentry, API e CDN próprias, Google Fonts. Login Google é redirect (sem script).
+# O hash 'sha256-MhtP…' é do onload="this.media='all'" que o Angular gera ao inlinar o CSS crítico.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.gstatic.com 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://cdn.sapiamente.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.gstatic.com https://*.googleusercontent.com; connect-src 'self' https://api.sapiamente.com https://cdn.sapiamente.com https://cdn.jsdelivr.net https://*.ingest.us.sentry.io https://*.ingest.sentry.io https://challenges.cloudflare.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net; frame-src https://challenges.cloudflare.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri https://o4511772994633729.ingest.us.sentry.io/api/4511773028384768/security/?sentry_key=4ea4f32c3c33ff8dbdcbb5e1500af918

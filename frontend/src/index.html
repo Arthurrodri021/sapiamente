@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sapiamente — Domine o ENEM, vestibulares e concursos</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- SEO base (o SeoTitleStrategy atualiza por rota em runtime) -->
+    <meta
+      name="description"
+      content="Sapiamente é a plataforma de simulados gamificada para ENEM, vestibulares e concursos: nota TRI na hora, trilhas de estudo, desafios e acompanhamento da sua evolução. Comece grátis."
+    />
+    <meta
+      name="keywords"
+      content="simulados, ENEM, vestibular, concursos, nota TRI, questões, plano de estudos, gamificação, Sapiamente"
+    />
+    <meta name="author" content="Sapiamente" />
+    <meta name="robots" content="index, follow" />
+    <!-- Cor da barra do navegador mobile (Chrome/Android). #0FB7A6 = --teal, cor de marca
+         do design system atual (Energetic Premium); antes ficou herdado o azul --primary
+         do design system antigo, nunca atualizado. -->
+    <meta name="theme-color" content="#0FB7A6" />
+    <link rel="canonical" href="https://sapiamente.com/" />
+
+    <!-- Google AdSense — verificação de propriedade da conta (método oficial por meta tag).
+         Não carrega script; o adsbygoogle.js é injetado em runtime só em produção (AdsService). -->
+    <meta name="google-adsense-account" content="ca-pub-5142653450969334" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sapiamente" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Sapiamente — Domine o ENEM, vestibulares e concursos" />
+    <meta
+      property="og:description"
+      content="Simulados gamificados com nota TRI na hora, trilhas de estudo e desafios. Estude para ENEM, vestibulares e concursos e veja sua evolução de verdade."
+    />
+    <meta property="og:url" content="https://sapiamente.com/" />
+    <meta property="og:image" content="https://sapiamente.com/assets/mascote/preview-sapo-login-bg-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Sapiamente — mascote sapo" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sapiamente — Domine o ENEM, vestibulares e concursos" />
+    <meta
+      name="twitter:description"
+      content="Simulados gamificados com nota TRI na hora, trilhas de estudo e desafios para ENEM, vestibulares e concursos."
+    />
+    <meta name="twitter:image" content="https://sapiamente.com/assets/mascote/preview-sapo-login-bg-512.png" />
+
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.sapiamente.com" />
+    <link rel="preconnect" href="https://cdn.sapiamente.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+
+    <!-- Dados estruturados (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://sapiamente.com/#organization",
+            "name": "Sapiamente",
+            "url": "https://sapiamente.com/",
+            "logo": "https://sapiamente.com/assets/mascote/preview-sapo-login-bg-512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sapiamente.com/#website",
+            "url": "https://sapiamente.com/",
+            "name": "Sapiamente",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://sapiamente.com/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Sapiamente",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web, Android",
+            "inLanguage": "pt-BR",
+            "url": "https://sapiamente.com/",
+            "description": "Plataforma de simulados gamificada para ENEM, vestibulares e concursos, com nota TRI estimada na hora, trilhas de estudo, desafios e acompanhamento de desempenho.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+    <!-- MathJax 3 — typeset manual via MathJax.typesetPromise(). Config em arquivo próprio (CSP sem
+         script inline). Versão FIXADA + SRI: antes era "mathjax@3" (tag móvel) sem integridade —
+         um pacote/CDN comprometido rodaria JS arbitrário em todas as páginas, inclusive /admin.
+         Ao atualizar: trocar a versão e recalcular o integrity (sha384 do arquivo). -->
+    <script src="mathjax-config.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
+            integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"
+            crossorigin="anonymous"></script>
+  </body>
+</html>

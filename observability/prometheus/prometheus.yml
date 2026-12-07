@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Regras de alerta avaliadas pelo Prometheus.
+rule_files:
+  - /etc/prometheus/alerts.rules.yml
+
+# Roteia os alertas disparados para o Alertmanager.
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # Backend Spring Boot rodando no HOST (mvn spring-boot:run) — expõe /actuator/prometheus.
+  - job_name: platform-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+        labels:
+          application: platform-backend
+
+  # O próprio Prometheus (sanity check).
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Healthcheck externo (black-box) via Blackbox Exporter: sonda o HTTP do app.
+  # Em produção, troque os targets pela(s) URL(s) pública(s) (https://app.DOMINIO/...).
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://host.docker.internal:8080/actuator/health   # backend (liveness)
+          - http://host.docker.internal:4200                    # frontend
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115   # o scrape vai ao exporter, que sonda o target

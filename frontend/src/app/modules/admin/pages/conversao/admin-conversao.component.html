@@ -1,0 +1,258 @@
+<!-- ── Período ── -->
+<div class="adm-card">
+  <div class="adm-filters">
+    <div class="adm-field">
+      <label>Alunos cadastrados em</label>
+      <div class="adm-pills">
+        @for (p of periods; track p.days) {
+          <button type="button" class="adm-pill" [class.active]="days() === p.days" (click)="setDays(p.days)">{{ p.label }}</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loading()) {
+  <app-admin-spinner label="Aguarde" />
+} @else if (data(); as d) {
+
+  <!-- ── Leitura guiada ── -->
+  <div class="adm-callout info" style="margin-bottom: 16px;">
+    <span class="material-icons">lightbulb</span>
+    <div>
+      <b style="font-weight: 600;">Leitura guiada</b>
+      <ul>
+        @for (f of d.findings; track $index) { <li>{{ f }}</li> }
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── Números gerais ── -->
+  <div class="adm-kpi-grid" style="margin-bottom: 16px;">
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">person_add</span>Alunos no recorte</span>
+      <b>{{ d.summary.users | number:'1.0-0' }}</b>
+      <small class="adm-kpi-foot">contas de admin ficam de fora</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">workspace_premium</span>Viraram Premium</span>
+      <b>{{ pct(d.summary.conversionPct) }}</b>
+      <small class="adm-kpi-foot">{{ d.summary.payers }} {{ d.summary.payers === 1 ? 'pagou' : 'pagaram' }} · {{ d.summary.payingNow }} pagando hoje</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">schedule</span>Tempo até pagar</span>
+      <b>{{ d.summary.medianDaysToConvert != null ? num(d.summary.medianDaysToConvert) + ' dias' : '—' }}</b>
+      <small class="adm-kpi-foot">mediana, do cadastro ao 1º pagamento</small>
+    </div>
+    <div class="adm-kpi">
+      <span class="adm-kpi-label"><span class="material-icons">logout</span>Pararam de pagar</span>
+      <b>{{ d.summary.churned | number:'1.0-0' }}</b>
+      <small class="adm-kpi-foot">{{ d.summary.courtesy }} com Premium de cortesia (fora da conta)</small>
+    </div>
+  </div>
+
+  <!-- ── Jornada ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">route</span>Jornada do aluno até o Premium</h3>
+    <p class="adm-card-sub">
+      Quantos alunos do recorte chegaram a cada etapa. As etapas são contadas de forma independente;
+      a "perda" compara com a etapa de cima e mostra onde os alunos param.
+    </p>
+    <div style="display: grid; gap: 10px;">
+      @for (s of d.funnel; track s.key) {
+        <div style="display: grid; grid-template-columns: minmax(150px, 230px) 1fr 150px; gap: 12px; align-items: center;">
+          <span style="font-size: 13.5px;" [style.font-weight]="s.key === 'paid' ? 600 : null">{{ s.label }}</span>
+          <div class="adm-bar" style="height: 12px;"><i [style.width.%]="s.pctOfUsers ?? 0"
+               [style.background]="s.key === 'paid' ? 'var(--a-ok)' : null"></i></div>
+          <span style="font-size: 12.5px; white-space: nowrap;">
+            <b>{{ s.users | number:'1.0-0' }}</b> · {{ pct(s.pctOfUsers) }}
+            @if (s.dropFromPrevious) { <span class="adm-warn-text"> · −{{ pct(s.dropFromPrevious) }}</span> }
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="adm-grid-2">
+    <!-- ── Quem paga × quem não paga ── -->
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">compare_arrows</span>Quem paga × quem não paga</h3>
+      <p class="adm-card-sub">
+        Os indicadores da 1ª semana são a comparação justa: o "total" de quem paga inclui o uso depois de pagar.
+      </p>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>Indicador</th><th>Pagaram</th><th>Não pagaram</th></tr></thead>
+          <tbody>
+            @for (c of d.comparison; track c.label) {
+              <tr>
+                <td>{{ c.label }}</td>
+                <td><b [style.color]="payersAhead(c.payers, c.nonPayers) ? 'var(--a-ok)' : null">{{ num(c.payers, c.unit) }}</b></td>
+                <td>{{ num(c.nonPayers, c.unit) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Limites do Free ── -->
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">lock_clock</span>Limites do Free</h3>
+      <p class="adm-card-sub">
+        Quantos alunos bateram em cada limite e quanto cada grupo converte. Limite que muita gente sente e
+        pouca gente paga para tirar indica que a oferta não está aparecendo na hora certa.
+      </p>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>Sinal</th><th>Alunos</th><th>Viraram Premium</th></tr></thead>
+          <tbody>
+            @for (f of d.friction; track f.key) {
+              <tr [style.opacity]="f.key === 'none' ? 0.8 : null">
+                <td [style.font-style]="f.key === 'none' ? 'italic' : null">{{ f.label }}</td>
+                <td>{{ f.users | number:'1.0-0' }} <span class="adm-muted">· {{ pct(f.pctOfUsers) }}</span></td>
+                <td><b>{{ pct(f.conversionPct) }}</b></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Segmentos ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">pie_chart</span>Conversão por segmento</h3>
+    <p class="adm-card-sub">Um aluno que usa app e site conta nas duas plataformas.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+      @for (g of segmentGroups(d); track g.title) {
+        <div>
+          <b style="display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 8px;">
+            <span class="material-icons" style="font-size: 17px; color: var(--a-teal);">{{ g.icon }}</span>{{ g.title }}
+          </b>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th></th><th>Alunos</th><th>Conversão</th></tr></thead>
+              <tbody>
+                @for (r of g.rows; track r.label) {
+                  <tr><td>{{ r.label }}</td><td>{{ r.users }}</td><td><b>{{ pct(r.conversionPct) }}</b><span class="adm-muted" style="margin-left: 4px;">({{ r.payers }})</span></td></tr>
+                }
+                @if (g.rows.length === 0) { <tr><td colspan="3" class="adm-muted">Sem dados</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── Free mais ativos ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">local_fire_department</span>Alunos Free mais ativos (30 dias)</h3>
+    <p class="adm-card-sub">Quem mais estuda sem pagar: o público mais provável para uma oferta, cupom ou contato.</p>
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead><tr><th>Aluno</th><th>Questões</th><th>Dias ativos</th><th>Último acesso</th><th>Origem</th><th>Plataforma</th></tr></thead>
+        <tbody>
+          @for (u of d.engagedFree; track u.userId) {
+            <tr>
+              <td><b>{{ u.name }}</b><br><span class="adm-muted" style="font-size: 11.5px;">{{ u.email }}</span></td>
+              <td>{{ u.answers30d | number:'1.0-0' }}</td>
+              <td>{{ u.activeDays30d }}</td>
+              <td>{{ u.lastSeenAt ? (u.lastSeenAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+              <td>{{ u.origin }}</td>
+              <td>{{ u.platform }}</td>
+            </tr>
+          }
+          @if (d.engagedFree.length === 0) {
+            <tr><td colspan="6"><div class="adm-empty"><span class="material-icons">inbox</span><b>Nenhum aluno Free ativo nos últimos 30 dias</b></div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Medição de navegação (eventos) ── -->
+  <div class="adm-card">
+    <h3 class="adm-card-title"><span class="material-icons">ads_click</span>Medição de navegação: do limite ao pagamento</h3>
+    <p class="adm-card-sub">
+      @if (d.events.collectingSince) {
+        Eventos desde {{ d.events.collectingSince | date:'dd/MM/yyyy' }} ·
+        {{ d.events.trackedUsers }} {{ d.events.trackedUsers === 1 ? 'aluno' : 'alunos' }} e
+        {{ d.events.trackedVisitors }} {{ d.events.trackedVisitors === 1 ? 'visitante' : 'visitantes' }} sem conta no período. Só conta quem aceitou os cookies de medição.
+      } @else {
+        A coleta começou agora e ainda não há eventos. Os dados aparecem conforme os alunos que aceitaram os cookies usam o site.
+      }
+    </p>
+    @if (d.events.collectingSince) {
+      <div style="display: grid; gap: 10px; margin-bottom: 18px;">
+        @for (s of d.events.purchaseFunnel; track s.key) {
+          <div style="display: grid; grid-template-columns: minmax(150px, 260px) 1fr 150px; gap: 12px; align-items: center;">
+            <span style="font-size: 13.5px;" [style.font-weight]="s.key === 'paid' ? 600 : null">{{ s.label }}</span>
+            <div class="adm-bar" style="height: 12px;"><i [style.width.%]="barPct(s.users, d.events.purchaseFunnel)"
+                 [style.background]="s.key === 'paid' ? 'var(--a-ok)' : null"></i></div>
+            <span style="font-size: 12.5px; white-space: nowrap;">
+              <b>{{ s.users | number:'1.0-0' }}</b>
+              @if (s.dropFromPrevious) { <span class="adm-warn-text"> · −{{ pct(s.dropFromPrevious) }}</span> }
+            </span>
+          </div>
+        }
+        <small class="adm-muted">Compra de moedas: {{ d.events.coinCheckouts }} {{ d.events.coinCheckouts === 1 ? 'pessoa foi' : 'pessoas foram' }} ao pagamento no período.</small>
+      </div>
+
+      <div class="adm-grid-2">
+        <div>
+          <b style="display: block; font-size: 13px; margin-bottom: 8px;">De onde vêm as visitas aos planos</b>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Origem</th><th>Visitas</th><th>Foram pagar</th><th>Assinaram</th></tr></thead>
+              <tbody>
+                @for (r of d.events.planSources; track r.source) {
+                  <tr>
+                    <td>{{ r.label }}</td>
+                    <td>{{ r.viewers }}</td>
+                    <td><b>{{ pct(r.checkoutPct) }}</b><span class="adm-muted" style="margin-left: 4px;">({{ r.checkouts }})</span></td>
+                    <td>{{ pct(r.paidPct) }}<span class="adm-muted" style="margin-left: 4px;">({{ r.paid }})</span></td>
+                  </tr>
+                }
+                @if (d.events.planSources.length === 0) { <tr><td colspan="4" class="adm-muted">Sem visitas no período</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <b style="display: block; font-size: 13px; margin-bottom: 8px;">O que acontece depois de cada limite</b>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Limite</th><th>Viram</th><th>Abriram planos</th><th>Foram pagar</th></tr></thead>
+              <tbody>
+                @for (r of d.events.paywalls; track r.reason) {
+                  <tr>
+                    <td>{{ r.label }}</td>
+                    <td>{{ r.shown }}</td>
+                    <td><b>{{ pct(r.openedPct) }}</b></td>
+                    <td>{{ pct(r.checkoutPct) }}</td>
+                  </tr>
+                }
+                @if (d.events.paywalls.length === 0) { <tr><td colspan="4" class="adm-muted">Nenhum limite registrado no período</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ── Limites da medição ── -->
+  <div class="adm-callout">
+    <span class="material-icons">visibility_off</span>
+    <div>
+      <b style="font-weight: 600;">Limites desta análise</b>
+      <ul>
+        <li>A medição de navegação só inclui quem aceitou a medição (banner de cookies no site, aviso na tela inicial do app). Quem recusou aparece nos números do banco (acima), não nos eventos.</li>
+        <li>O app envia eventos a partir da versão 1.0.11 (abertura, abas e telas, limites do Free e saídas do simulado); a Loja do app ainda não é medida.</li>
+        <li>"Foram pagar" = chegaram ao gateway de pagamento; desistências dentro do gateway não aparecem.</li>
+      </ul>
+    </div>
+  </div>
+}

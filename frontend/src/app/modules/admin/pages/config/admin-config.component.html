@@ -1,0 +1,56 @@
+<!-- ── Parâmetros do sistema (app_settings reais), em seções ── -->
+@if (settings().length === 0) {
+  <div class="adm-card"><app-admin-spinner label="Aguarde" /></div>
+} @else {
+  <div class="adm-toolbar">
+    <span class="adm-muted" style="font-size: 13px;">
+      Economia, vidas, ranking e desafios — valem imediatamente para novas ações.
+    </span>
+    <div class="adm-toolbar-end">
+      @if (dirty()) { <span class="adm-tag warn">Alterações não salvas</span> }
+      <button class="adm-btn primary" [disabled]="saving() || !dirty()" (click)="saveSettings()">
+        <span class="material-icons">save</span> {{ saving() ? 'Salvando…' : 'Salvar alterações' }}
+      </button>
+    </div>
+  </div>
+
+  @for (sec of sections(); track sec.prefix) {
+    <div class="adm-card">
+      <h3 class="adm-card-title"><span class="material-icons">{{ sec.icon }}</span>{{ sec.title }}</h3>
+      <p class="adm-card-sub" style="margin-bottom: 4px;">{{ sec.items.length }} parâmetro(s)</p>
+
+      @for (s of sec.items; track s.key) {
+        <div class="adm-set-row">
+          <div>
+            <b>{{ label(s) }}</b>
+            <p class="adm-mono" style="font-size: 11.5px;">{{ s.key }}</p>
+          </div>
+          <div class="adm-set-ctrl">
+            @if (s.valueType === 'BOOL') {
+              <label class="adm-switch" [title]="isTrue(s.key) ? 'Ligado' : 'Desligado'">
+                <input type="checkbox" [checked]="isTrue(s.key)" [attr.aria-label]="label(s)"
+                       (change)="setBool(s.key, $any($event.target).checked)" />
+                <span class="adm-switch-track"></span>
+              </label>
+            } @else if (s.valueType === 'INT') {
+              <span class="adm-set-num">
+                <input class="adm-input" type="number" [attr.aria-label]="label(s)"
+                       [ngModel]="draft()[s.key]" (ngModelChange)="setValue(s.key, $event)" />
+                @if (unitOf(s.key)) { <span>{{ unitOf(s.key) }}</span> }
+              </span>
+            } @else {
+              <input class="adm-input" type="text" style="width: 240px;" [attr.aria-label]="label(s)"
+                     [ngModel]="draft()[s.key]" (ngModelChange)="setValue(s.key, $event)" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div style="display: flex; justify-content: flex-end;">
+    <button class="adm-btn primary" [disabled]="saving() || !dirty()" (click)="saveSettings()">
+      <span class="material-icons">save</span> {{ saving() ? 'Salvando…' : 'Salvar alterações' }}
+    </button>
+  </div>
+}

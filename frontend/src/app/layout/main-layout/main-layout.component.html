@@ -1,0 +1,20 @@
+<div class="app-bg-blur"></div>
+<app-topbar />
+
+<main class="main-content">
+  <div class="page-content">
+    <router-outlet />
+  </div>
+</main>
+
+<!-- Coleta de perfil pós-cadastro (aparece 1x quando o onboarding não foi concluído) -->
+<app-onboarding />
+
+<!-- Recompensa diária (PD-4): abre no 1º acesso do dia quando há prêmio a coletar -->
+<app-reward-calendar />
+
+<!-- Datas das provas: contagem regressiva 1x por dia (ou escolher as provas); espera o presente fechar -->
+<app-exam-countdown />
+
+<!-- Aceite dos Termos de Uso: modal bloqueante p/ quem ainda não aceitou (usuários antigos / Google) -->
+<app-terms-consent />

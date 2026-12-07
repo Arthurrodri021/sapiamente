@@ -1,0 +1,128 @@
+<!-- ── Filtros + busca + ação principal ── -->
+<div class="adm-toolbar">
+  <div class="adm-pills">
+    @for (c of statusChips; track c.id) {
+      <button type="button" class="adm-pill" [class.active]="statusFilter() === c.id" (click)="statusFilter.set(c.id)">
+        {{ c.label }} <span class="adm-chip-count">{{ chipCount(c.id) }}</span>
+      </button>
+    }
+  </div>
+  <label class="adm-toolbar-search">
+    <span class="material-icons">search</span>
+    <input placeholder="Buscar código…" aria-label="Buscar cupom"
+           [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </label>
+  <div class="adm-toolbar-end">
+    <button type="button" class="adm-btn primary"
+            (click)="createCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); codeInput.focus()">
+      <span class="material-icons">add</span> Novo cupom
+    </button>
+  </div>
+</div>
+
+<!-- ── Criar cupom ── -->
+<div class="adm-card" #createCard>
+  <h3 class="adm-card-title"><span class="material-icons">confirmation_number</span>Criar cupom</h3>
+  <p class="adm-card-sub">O código é normalizado para maiúsculas. Cada cupom concede um benefício; o aluno o resgata na Loja.</p>
+
+  <div class="adm-filters">
+    <div class="adm-field grow">
+      <label>Código</label>
+      <input #codeInput class="adm-input adm-mono" placeholder="BEMVINDO10" style="text-transform: uppercase;"
+             [ngModel]="form().code" (ngModelChange)="updateForm('code', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Benefício</label>
+      <select class="adm-input" [ngModel]="form().type" (ngModelChange)="updateForm('type', $event)">
+        @for (t of tipos; track t.id) {
+          <option [value]="t.id">{{ t.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>Valor ({{ tipoInfo(form().type).unit }})</label>
+      <input class="adm-input" type="number" min="1" [attr.max]="form().type === 'DISCOUNT' ? 100 : null" placeholder="10"
+             [ngModel]="form().value" (ngModelChange)="updateForm('value', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Limite de usos</label>
+      <input class="adm-input" type="number" min="1" placeholder="100"
+             [ngModel]="form().maxUses" (ngModelChange)="updateForm('maxUses', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Validade</label>
+      <input class="adm-input" type="date"
+             [ngModel]="form().validUntil" (ngModelChange)="updateForm('validUntil', $event)" />
+    </div>
+    <button class="adm-btn teal" [disabled]="!canCreate()" (click)="create()">
+      <span class="material-icons">add</span> {{ saving() ? 'Criando…' : 'Criar' }}
+    </button>
+  </div>
+  <p class="adm-card-sub" style="margin-top: 8px;">{{ tipoInfo(form().type).hint }}</p>
+</div>
+
+<!-- ── Lista ── -->
+<div class="adm-card flush">
+  <div class="adm-card-head">
+    <div>
+      <h3 class="adm-card-title"><span class="material-icons">sell</span>Cupons cadastrados</h3>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar os cupons</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (cupons().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Código</th><th>Benefício</th><th>Usos</th><th>Validade</th><th>Status</th>
+            <th style="width: 70px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cupom of visibleCupons(); track cupom.code) {
+            <tr>
+              <td><b class="adm-mono" style="font-weight: 600; letter-spacing: 0.04em;">{{ cupom.code }}</b></td>
+              <td>{{ tipoInfo(cupom.type).label }} — {{ benefitLabel(cupom) }}</td>
+              <td class="adm-mono">{{ cupom.used }} / {{ cupom.maxUses }}</td>
+              <td>{{ cupom.validUntil }}</td>
+              <td>
+                @if (statusOf(cupom); as st) {
+                  <span class="adm-tag" [class]="st.cls">{{ st.label }}</span>
+                }
+              </td>
+              <td style="text-align: right;">
+                <button class="adm-icon-btn danger" title="Remover" aria-label="Remover cupom" (click)="remove(cupom)">
+                  <span class="material-icons">delete</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6">
+              <div class="adm-empty">
+                <span class="material-icons">search_off</span>
+                <b>Nenhum cupom neste filtro</b>
+                <span>Ajuste a busca ou o status.</span>
+              </div>
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">sell</span>
+      <b>Nenhum cupom cadastrado</b>
+      <span>Crie o primeiro cupom no formulário acima.</span>
+    </div>
+  }
+</div>

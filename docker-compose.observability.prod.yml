@@ -1,0 +1,88 @@
+# Stack de observabilidade de PRODUÇÃO (VPS) — Prometheus + Alertmanager + Blackbox + Loki + Grafana.
+#
+# Projeto Compose SEPARADO do docker-compose.yml principal: subir/derrubar esta stack nunca
+# recria o backend, o banco nem o túnel. Entra na rede `answer_edge` (criada pelo compose
+# principal) só para alcançar o backend (scrape) e para o backend alcançar Loki/Prometheus.
+#
+# Nada é exposto à internet: nenhuma rota do túnel aponta para estes serviços e o Grafana
+# escuta só em 127.0.0.1 da VPS (acesso via túnel SSH — ver docs/OBSERVABILIDADE.md §8).
+#
+# Uso na VPS (/root/answer):
+#   docker compose -p answer-obs -f docker-compose.observability.prod.yml up -d
+# O deploy.yml NÃO sincroniza este arquivo nem observability/ — copie manualmente (scp).
+
+name: answer-obs
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./observability/prod/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.rules.yml:/etc/prometheus/alerts.rules.yml:ro
+      - prometheus-data:/prometheus
+    networks: [edge]
+    mem_limit: 768m
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    volumes:
+      - ./observability/prod/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./observability/alertmanager/smtp_password:/etc/alertmanager/smtp_password:ro
+      - alertmanager-data:/alertmanager
+    networks: [edge]
+    mem_limit: 128m
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.27.0
+    restart: unless-stopped
+    volumes:
+      - ./observability/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks: [edge]
+    mem_limit: 64m
+
+  loki:
+    image: grafana/loki:3.2.1
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./observability/prod/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    networks: [edge]
+    mem_limit: 512m
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD no .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"   # só localhost da VPS — acesso via túnel SSH
+    networks: [edge]
+    mem_limit: 256m
+    depends_on: [prometheus, loki]
+
+networks:
+  edge:
+    external: true
+    name: answer_edge
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  loki-data:
+  grafana-data:

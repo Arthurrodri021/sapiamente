@@ -1,0 +1,552 @@
+<!-- ══════════════════ SELECT ══════════════════ -->
+@if (screen() === 'select') {
+
+  <div class="roleta-intro">
+    <!-- Hero: saudação + ofensiva (mesma anatomia do Início) -->
+    <div class="rl-hero">
+      <div class="rl-greet">
+        <span class="kicker">Prática gamificada</span>
+        <h1>Trilha de Questões</h1>
+        <p class="intro-sub">{{ introSub() }}</p>
+      </div>
+
+      <div class="daily">
+        <app-lottie-icon src="assets/lottie/flame.json" [size]="40"
+                         [playing]="streakDays > 0" [grayscale]="streakDays === 0" />
+        <div class="daily-info">
+          <span class="dt">Ofensiva diária</span>
+          <span class="dv display-num">{{ streakDays }} dia{{ streakDays === 1 ? '' : 's' }}</span>
+          <span class="ds">Pratique hoje para manter a chama acesa</span>
+          @if (heartsResetSeconds() > 0) {
+            <span class="ds hearts-refill"><app-animated-emoji code="2764_fe0f" size="1.15em" /> Recarga dos corações em <b class="display-num">{{ heartsCountdown }}</b></span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Área (foco do perfil) — disponível a todos; pré-selecionada pela preferência -->
+    @if (areasDisponiveis().length > 1) {
+      <div class="roleta-areas" data-tut="areas">
+        <button type="button" class="area-pill" [class.sel]="areaFilter() === 'todas'"
+                (click)="areaFilter.set('todas')">Todas</button>
+        @for (a of areasDisponiveis(); track a) {
+          <button type="button" class="area-pill" [class.sel]="areaFilter() === a"
+                  (click)="areaFilter.set(a)">{{ areaLabels[a] }}</button>
+        }
+      </div>
+    }
+
+    <!-- Seção (PD-3) — só aparece quando há mais de uma seção nas trilhas -->
+    @if (secoesDisponiveis().length > 1) {
+      <div class="roleta-areas">
+        <button type="button" class="area-pill" [class.sel]="secaoFilter() === 'todas'"
+                (click)="secaoFilter.set('todas')">Todas</button>
+        @for (s of secoesDisponiveis(); track s) {
+          <button type="button" class="area-pill" [class.sel]="secaoFilter() === s"
+                  (click)="secaoFilter.set(s)">{{ secaoLabels[s] ?? s }}</button>
+        }
+      </div>
+    }
+
+    <!-- Filtros: Prova + Dificuldade (combos customizadas, filtro instantâneo) -->
+    @if (canUseFilters) {
+      <div class="roleta-filters">
+        <div class="rf-group">
+          <span class="rf-label">Prova</span>
+          <app-rf-combo ariaLabel="Filtrar por prova"
+                        [options]="provaOptions()" [value]="provaFilter()"
+                        (valueChange)="provaFilter.set($event)" />
+        </div>
+        <span class="rf-divider"></span>
+        <div class="rf-group">
+          <span class="rf-label">Dificuldade</span>
+          <app-rf-combo ariaLabel="Filtrar por dificuldade"
+                        [options]="diffOptions" [value]="diffFilter()"
+                        (valueChange)="diffFilter.set($any($event))" />
+        </div>
+        <span class="rf-count"><b>{{ trilhasVisiveis().length }}</b> trilha{{ trilhasVisiveis().length === 1 ? '' : 's' }} · {{ provaNome() }}</span>
+      </div>
+    } @else {
+      <!-- Free: filtros são recurso Premium -->
+      <a class="roleta-filters-locked" routerLink="/planos" [queryParams]="{ from: 'trilha_filters' }">
+        <span class="rfl-ico">🔒</span>
+        <span class="rfl-text">Filtrar por prova e dificuldade é um recurso <b>Premium</b>. Assine para desbloquear.</span>
+        <span class="rfl-cta">Ver planos →</span>
+      </a>
+    }
+
+    @if (trilhasVisiveis().length === 0) {
+      <div class="card bento" style="text-align:center; padding:36px; color:var(--text-dim); font-weight:700">
+        Nenhuma trilha corresponde a estes filtros.
+        <div style="font-weight:600; color:var(--text-dim); margin-top:6px; font-size:13px">
+          Tente outra prova ou nível de dificuldade.
+        </div>
+      </div>
+    }
+
+    <div class="trilha-grid" data-tut="trilhas">
+      @for (trilha of trilhasVisiveis(); track trilha.id; let i = $index) {
+        <div [class]="'trilha-card tone-' + trilhaTone(i) + (trilha.locked ? ' locked' : '') + (trilha.infinite ? ' infinite' : '')">
+          <div class="tc-top">
+            <span class="tc-icon">
+              @if (trilha.infinite) {
+                <span class="tc-infinity" aria-hidden="true">∞</span>
+              } @else if (trilhaAnim(trilha); as anim) {
+                <app-lottie-icon [src]="anim" [size]="48"
+                                 [playing]="!trilha.locked" [grayscale]="trilha.locked" />
+              } @else {
+                <span class="tc-emoji">{{ trilha.emoji }}</span>
+              }
+              @if (!trilha.locked) {
+                <span class="tc-spark">
+                  <app-lottie-icon src="assets/lottie/star.json" [size]="20" />
+                </span>
+              }
+            </span>
+            @if (trilha.hasActiveSession) {
+              <span class="tc-badge andamento">Em andamento</span>
+            } @else if (trilha.locked) {
+              <span class="tc-badge lock">🔒 {{ trilha.xpToUnlock }} XP</span>
+            }
+          </div>
+
+          <div class="tc-name">{{ trilha.name }}</div>
+          <div class="tc-desc">{{ trilha.description }}</div>
+
+          <div class="tc-meta">
+            <span><b>{{ visibleCount(trilha) }}</b> questões</span>
+            <span><b>{{ trilha.progressPercent | number:'1.0-0' }}%</b> concluído</span>
+          </div>
+
+          <div class="tc-bar-wrap">
+            <i class="tc-bar" [style.width.%]="trilha.progressPercent"></i>
+          </div>
+
+          @if (!trilha.locked) {
+            <div class="tc-actions">
+              <button class="btn-dark" (click)="startTrilha(trilha)" [disabled]="loading()">
+                {{ trilha.hasActiveSession || trilha.progressPercent > 0 ? 'Continuar' : 'Iniciar Trilha' }} <span aria-hidden="true">▸</span>
+              </button>
+              @if (trilha.hasActiveSession || trilha.progressPercent > 0) {
+                <button class="btn-soft" (click)="restartTrilha(trilha, $event)" [disabled]="loading()" title="Começar do zero">
+                  ↺ Recomeçar
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="tc-lockwrap">
+              <div class="tc-bar-wrap">
+                <i class="tc-bar" [style.width.%]="unlockPercent(trilha)"></i>
+              </div>
+              <div class="tc-lock">Faltam <b>{{ trilha.xpToUnlock }} XP</b> para desbloquear esta trilha</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+}
+
+<!-- ══════════════════ PLAY ══════════════════ -->
+@if (screen() === 'play') {
+
+  <div class="roleta-grid" [class.no-ad]="!showRailAd">
+
+    <!-- Main: palco escuro -->
+    <div class="rl-stage">
+
+      <!-- Topo: fechar + progresso + contador + ofensiva -->
+      <div class="rl-top">
+        <button class="rl-close" (click)="showExitDialog.set(true)" aria-label="Sair da trilha">✕</button>
+
+        <div class="rl-progress">
+          <div class="rl-progress-fill" [style.width.%]="(session()?.totalAnswered ?? 0) / (questions().length || 1) * 100"></div>
+        </div>
+
+        <span class="rl-count display-num">{{ (session()?.totalAnswered ?? 0) + 1 }}/{{ questions().length }}</span>
+
+        @if (streakVisible) {
+          <span class="rl-streak-chip">
+            <app-lottie-icon src="assets/lottie/flame.json" [size]="20" />
+            <b class="display-num">{{ session()?.consecutivos }}</b> seguidas
+          </span>
+        }
+      </div>
+
+      <!-- Corações da partida (Free): cheio = ❤️, perdido = 💔 partido. Parados (sem animar) para não
+           distrair durante a questão. -->
+      @if (isFreePlan && session(); as s) {
+        <div class="rl-lives" role="img" [attr.aria-label]="s.livesRemaining + ' de ' + s.maxLives + ' corações'">
+          @for (i of heartSlots(s.maxLives, s.livesRemaining); track i) {
+            <app-animated-emoji class="life" [class.lost]="i >= s.livesRemaining"
+                                [code]="i < s.livesRemaining ? '2764_fe0f' : '1f494'" [playing]="false" [size]="19" />
+          }
+        </div>
+      }
+
+      <!-- HUD: Nível da Trilha + barra de progresso -->
+      @if (trilhaProgress(); as tp) {
+        <div class="rl-level">
+          <span class="rl-level-badge">🏅 Nível {{ tp.level }}</span>
+          <div class="rl-level-bar">
+            <div class="rl-level-fill" [style.width.%]="trilhaProgressPercent()"></div>
+          </div>
+          <span class="rl-level-need display-num">{{ tp.correctInLevel }}/{{ tp.correctNeeded }}</span>
+        </div>
+      }
+
+      <!-- Modo treino: dificuldade fixa, sem escalonamento -->
+      @if (trainModeLabel; as label) {
+        <div class="rl-train-note">
+          <app-lottie-icon class="lottie-inline" src="assets/lottie/dart.json" [size]="20" [restFrame]="60" /> Modo treino: as questões virão sempre no nível <b>{{ label }}</b>.
+        </div>
+      }
+
+      <!-- Selos: disciplina + origem + dificuldade -->
+      <div class="rl-tags">
+        <span class="rl-disc">{{ currentQuestion()?.subject }}</span>
+        @if (currentQuestion()?.origin) {
+          <span class="rl-origin">📄 {{ currentQuestion()?.origin }}</span>
+        }
+        <span class="diff-pill" [class.easy]="currentQuestion()?.difficulty === 'EASY'"
+                                [class.med]="currentQuestion()?.difficulty === 'MEDIUM'"
+                                [class.hard]="currentQuestion()?.difficulty === 'HARD'">
+          {{ diffName(currentQuestion()?.difficulty) }}
+        </span>
+      </div>
+
+      <!-- Enunciado -->
+      <div class="rl-stem fmt-body" [innerHTML]="currentQuestion()?.statement | formatText"></div>
+
+      <!-- Alternativas (grid 2 colunas) -->
+      <div class="rl-opts">
+        @for (opt of currentQuestion()?.options ?? []; track opt.id) {
+          @if (!isOptionHidden(opt.id)) {
+            <button
+              class="rl-opt"
+              [class.sel]="optionClass(opt.id) === 'sel'"
+              [class.correct]="optionClass(opt.id) === 'correct'"
+              [class.wrong]="optionClass(opt.id) === 'wrong'"
+              (click)="selectOption(opt.id)"
+              [disabled]="confirmed() || !!powerUpReveal()"
+            >
+              <span class="opt-label display-num">{{ opt.label }}</span>
+              <span class="opt-text" [innerHTML]="opt.text | formatText"></span>
+            </button>
+          }
+        }
+      </div>
+
+      <!-- Power-ups disponíveis (antes de responder) -->
+      @if (canUsePowerUps && availablePowerUps().length) {
+        <div class="rl-powerups">
+          <span class="rl-pu-label">Power-ups</span>
+          @for (pu of availablePowerUps(); track pu.code) {
+            <button class="rl-pu" [disabled]="!!activatingPowerUp()"
+                    (click)="activatePowerUp(pu.code)" [title]="pu.description">
+              <span class="material-icons">{{ pu.icon }}</span>
+              <span class="rl-pu-name">{{ pu.name }}</span>
+              <span class="rl-pu-qty display-num">×{{ pu.quantity }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      <!-- "Responder a questão": correta revelada + comentário -->
+      @if (powerUpReveal(); as rv) {
+        <div class="rl-reveal">
+          <div class="rl-reveal-head">💡 Resposta revelada</div>
+          @if (rv.comment) {
+            <div class="rl-reveal-comment fmt-body" [innerHTML]="rv.comment | formatText"></div>
+          }
+        </div>
+      }
+
+      <!-- Feedback -->
+      @if (confirmed() && answerResult()) {
+        <div class="rl-fb" [class.ok]="answerResult()!.correct" [class.no]="!answerResult()!.correct">
+          @if (answerResult()!.correct) {
+            <span>✓ Correto! <b class="display-num">+{{ answerResult()!.xpEarned }} XP</b></span>
+          } @else {
+            <span>✗ Incorreto</span>
+          }
+        </div>
+      }
+
+      <!-- Ação -->
+      @if (powerUpReveal()) {
+        <button class="btn-lime lg block" (click)="continueAfterReveal()">
+          {{ noMoreQuestions ? 'Ver resumo ▸' : 'Próxima questão ▸' }}
+        </button>
+      } @else if (!confirmed()) {
+        <button
+          class="btn-lime lg block"
+          [disabled]="!selectedOptionId()"
+          (click)="confirm()"
+        >Confirmar resposta</button>
+      } @else {
+        <button class="btn-lime lg block" (click)="nextQuestion()">
+          {{ noMoreQuestions ? 'Ver resumo ▸' : 'Próxima questão ▸' }}
+        </button>
+      }
+
+    </div><!-- /rl-stage -->
+
+    <!-- Ad rail (free plan only + coluna lateral ligada no admin) -->
+    @if (showRailAd) {
+      <div class="ad-rail">
+        <app-ad-slot kind="sidebar" [slot]="adSlots.trilhaRail" [width]="300" [height]="600" [tall]="true" [upgradeLink]="true"></app-ad-slot>
+      </div>
+    }
+
+  </div><!-- /roleta-grid -->
+
+  <!-- Diff toast -->
+  @if (showDiffToast()) {
+    <div class="rl-toast">🔼 Dificuldade aumentou → {{ diffToastLabel() }}</div>
+  }
+
+  <!-- Splash de level-up + power-up -->
+  @if (levelUpGrant(); as g) {
+    <div class="rl-overlay">
+      <div class="rl-levelup" [attr.data-rarity]="g.rarity">
+        <div class="lu-confetti"><app-lottie-icon src="assets/lottie/confetti.json" [size]="240" /></div>
+        <div class="lu-title">Subiu de nível! 🎉</div>
+        @if (trilhaProgress(); as tp) { <div class="lu-sub">Nível {{ tp.level }} da trilha</div> }
+
+        <div class="lu-powerup">
+          <span class="material-icons lu-pu-icon">{{ g.icon }}</span>
+          <div class="lu-pu-info">
+            <div class="lu-pu-name">{{ g.name }} <span class="lu-pu-qty display-num">×{{ g.quantity }}</span></div>
+            <div class="lu-pu-desc">{{ g.description }}</div>
+            <span class="lu-rarity" [attr.data-rarity]="g.rarity">{{ g.rarity }}</span>
+          </div>
+        </div>
+
+        @if (g.premiumAutoDoubled) {
+          <div class="lu-doubled">✨ Premium: recompensa dobrada!</div>
+        }
+
+        <div class="lu-actions">
+          @if (g.canDoubleViaAd) {
+            <button class="btn-lime lg block" [disabled]="doublingAd()" (click)="watchAdAndDouble()">
+              {{ doublingAd() ? 'Carregando vídeo…' : '▶ Assistir vídeo e dobrar' }}
+            </button>
+          }
+          <button class="rd-btn-soft" (click)="closeLevelUp()">Continuar</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Exit dialog -->
+  @if (showExitDialog()) {
+    <div class="rl-overlay">
+      <div class="rl-dialog">
+        <div class="rd-title">Sair da trilha?</div>
+        <p class="rd-sub">Escolha como deseja sair.</p>
+        <div class="rd-actions rd-actions-col">
+          <button class="btn-lime sm" (click)="cancelExit()">Continuar jogando</button>
+          <button class="rd-btn-soft" (click)="pauseSession()">⏸ Pausar (retomar depois)</button>
+          <button class="rd-btn-coral" (click)="confirmExit()">Ver resumo e sair</button>
+        </div>
+      </div>
+    </div>
+  }
+
+}
+
+<!-- ══════════════════ SUMMARY ══════════════════ -->
+@if (screen() === 'summary') {
+
+  @if (summary(); as s) {
+    <div class="sum-wrap">
+
+      <!-- Hero escuro (palco) -->
+      <div class="summary-hero">
+        <span class="sh-confetti" aria-hidden="true">
+          <app-lottie-icon src="assets/lottie/confetti.json" [size]="220" [loop]="false" />
+        </span>
+
+        <div class="sh-trophy">
+          <app-lottie-icon [src]="summaryAnim()" [size]="84" />
+        </div>
+        <h2 class="sh-title">{{ s.abandoned ? 'Resumo parcial' : 'Trilha concluída!' }}</h2>
+
+        @if (levelUpRedirect()) {
+          <div class="sh-levelup">
+            ⬆ Você avançou na trilha de progresso! Voltando ao Início para ver sua conquista…
+          </div>
+        }
+
+        <!-- Anel de % de acerto -->
+        <div class="sh-ring">
+          <svg viewBox="0 0 120 120" width="148" height="148">
+            <circle class="ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="9" />
+            <circle class="ring-val" cx="60" cy="60" r="54" fill="none" stroke-width="9"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="ringCircumference"
+                    [attr.stroke-dashoffset]="ringOffset()"
+                    transform="rotate(-90 60 60)" />
+          </svg>
+          <div class="ring-center">
+            <b class="display-num">{{ s.accuracyPercent | number:'1.0-0' }}%</b>
+            <span>acertos</span>
+          </div>
+        </div>
+
+        <!-- Tiles XP / Moedas / Acertos -->
+        <div class="sh-stats">
+          <div class="sh-stat">
+            <app-lottie-icon src="assets/lottie/bolt.json" [size]="28" />
+            <div class="sh-val display-num">+{{ s.sessionXp }}</div>
+            <div class="sh-lbl">XP ganho</div>
+          </div>
+          <div class="sh-stat">
+            <app-lottie-icon src="assets/lottie/coin.json" [size]="28" />
+            <div class="sh-val display-num">+{{ s.sessionCoins }}</div>
+            <div class="sh-lbl">Moedas</div>
+          </div>
+          <div class="sh-stat">
+            <app-lottie-icon src="assets/lottie/target.json" [size]="28" />
+            <div class="sh-val display-num">{{ s.totalCorrect }}/{{ s.totalAnswered }}</div>
+            <div class="sh-lbl">Acertos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desempenho por dificuldade -->
+      @if (s.diffStats.length > 0) {
+        <div class="bento sum-diff">
+          <div class="sum-card-title">Desempenho por dificuldade</div>
+          @for (stat of s.diffStats; track stat.difficulty) {
+            <div class="sum-bar-row">
+              <span class="diff-pill sm"
+                [class.easy]="stat.difficulty === 'EASY'"
+                [class.med]="stat.difficulty === 'MEDIUM'"
+                [class.hard]="stat.difficulty === 'HARD'">
+                {{ diffName(stat.difficulty) }}
+              </span>
+              <div class="sum-bar-wrap">
+                <div class="sum-bar"
+                  [class.easy]="stat.difficulty === 'EASY'"
+                  [class.med]="stat.difficulty === 'MEDIUM'"
+                  [class.hard]="stat.difficulty === 'HARD'"
+                  [style.width.%]="stat.answered > 0 ? (stat.correct / stat.answered * 100) : 0">
+                </div>
+              </div>
+              <span class="sum-pct display-num">{{ stat.answered > 0 ? (stat.correct / stat.answered * 100 | number:'1.0-0') : 0 }}%</span>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Conquista dinâmica -->
+      @if (dynamicAchievement(); as ach) {
+        <div class="sum-ach bento">
+          <span class="sum-ach-icon medal-anim">
+            <app-lottie-icon src="assets/lottie/medal-ring.json" [size]="48" />
+            <span class="medal-emoji"><app-medal-icon [code]="ach.code" [icon]="ach.icon" [size]="28" /></span>
+          </span>
+          <div>
+            <div class="sum-ach-name">{{ ach.label }}</div>
+            <div class="sum-ach-desc">{{ ach.desc }}</div>
+          </div>
+        </div>
+      }
+
+      <!-- Compartilhar o resultado (#11) -->
+      <div class="sum-share">
+        <app-share-buttons [text]="roletaShareText(s)" label="Compartilhe seu resultado" />
+      </div>
+
+      <!-- Ações -->
+      <div class="sum-actions">
+        <button class="btn-lime" (click)="continueTrilha()">Continuar esta trilha ▸</button>
+        <button class="sum-btn-outline" (click)="chooseOtherTrilha()">Escolher outra trilha</button>
+      </div>
+
+    </div>
+  }
+
+}
+
+<!-- Animação de coração partido (centro da tela) ao perder uma vida -->
+@if (showHeartBreak()) {
+  <div class="heart-break-overlay" aria-hidden="true">
+    <!-- Toca uma vez: racha, parte e se despedaça (quadros 0–110), sem se recompor. -->
+    <app-animated-emoji code="1f494" [size]="200" [segment]="[0, 110]" />
+  </div>
+}
+
+<!-- Modal de compra de corações (Free, ao zerar as vidas) -->
+@if (showHeartsModal()) {
+  <div class="rl-overlay">
+    <div class="rl-dialog hearts-buy">
+      <span class="hb-anim" aria-hidden="true">
+        <!-- Toca uma vez e para com o coração em pedaços (quadros 0–60). -->
+        <app-animated-emoji code="1f494" [size]="76" [segment]="[0, 60]" />
+      </span>
+
+      <div class="rd-title">Seus corações acabaram</div>
+      <p class="rd-sub">Compre mais corações com suas moedas e continue praticando agora.</p>
+
+      <div class="hb-balance">
+        <app-lottie-icon src="assets/lottie/coin.json" [size]="20" />
+        <span>Você tem <b class="display-num">{{ coins }}</b> moedas</span>
+      </div>
+
+      @if (heartsResetSeconds() > 0) {
+        <p class="hb-refill">⏳ Recarga grátis em <b class="display-num">{{ heartsCountdown }}</b></p>
+      }
+
+      <div class="hb-offers">
+        <button class="hb-offer" [class.selected]="selectedHeartPack() === 'single'"
+                [disabled]="buyingHearts() || coins < heartSingleCost()" (click)="selectHeartPack('single')">
+          <span class="hbo-check" aria-hidden="true">✓</span>
+          <span class="hbo-hearts"><app-animated-emoji code="2764_fe0f" [size]="22" /></span>
+          <span class="hbo-qty">1 coração</span>
+          <span class="hbo-price">
+            <app-lottie-icon src="assets/lottie/coin.json" [size]="16" />
+            <b class="display-num">{{ heartSingleCost() }}</b>
+          </span>
+        </button>
+
+        <button class="hb-offer best" [class.selected]="selectedHeartPack() === 'pack'"
+                [disabled]="buyingHearts() || coins < heartPackCost()" (click)="selectHeartPack('pack')">
+          @if (heartPackDiscount() > 0) {
+            <span class="hbo-badge">−{{ heartPackDiscount() }}%</span>
+          }
+          <span class="hbo-check" aria-hidden="true">✓</span>
+          <span class="hbo-hearts"><app-animated-emoji code="2764_fe0f" [size]="22" /> ×{{ heartPackSize() }}</span>
+          <span class="hbo-qty">{{ heartPackSize() }} corações</span>
+          <span class="hbo-price">
+            <app-lottie-icon src="assets/lottie/coin.json" [size]="16" />
+            <b class="display-num">{{ heartPackCost() }}</b>
+          </span>
+        </button>
+      </div>
+
+      @if (heartsModalError()) {
+        <p class="hb-error">{{ heartsModalError() }}</p>
+      }
+
+      <button class="btn-lime lg block hb-confirm" [disabled]="!canBuySelected" (click)="confirmHeartsPurchase()">
+        @if (buyingHearts()) { Comprando… }
+        @else if (selectedHeartPack()) { Comprar corações · <b class="display-num">{{ selectedHeartCost }}</b> 🪙 }
+        @else { Selecione uma opção }
+      </button>
+
+      <div class="rd-actions rd-actions-col">
+        <button class="rd-btn-coral" [disabled]="buyingHearts()" (click)="goPremium()">⭐ Assinar Premium — corações ilimitados</button>
+        <button class="rd-btn-soft" [disabled]="buyingHearts()" (click)="declineHearts()">Agora não</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Tutorial guiado (coach-marks) — 1ª visita à roleta -->
+@if (showTutorial()) {
+  <app-coach-marks [steps]="tutorialSteps" (done)="finishTutorial()" />
+}

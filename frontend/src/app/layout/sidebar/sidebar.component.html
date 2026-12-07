@@ -1,0 +1,16 @@
+<aside class="sidebar">
+  <div class="logo">STUDY</div>
+
+  <nav class="menu">
+    @for (item of navItems; track item.route) {
+      <a
+        class="menu-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+      >
+        <span class="menu-icon">{{ item.icon }}</span>
+        <span class="menu-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</aside>

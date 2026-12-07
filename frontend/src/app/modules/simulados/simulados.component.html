@@ -1,0 +1,274 @@
+<div class="simx">
+
+  <!-- Cabeçalho -->
+  <header class="simx-head">
+    <div class="simx-kicker">Provas completas</div>
+    <h1 class="simx-title">Simulados</h1>
+    <p class="simx-sub">Pratique com provas reais, controle o tempo e reveja o gabarito questão a questão.</p>
+  </header>
+
+  @if (loading()) {
+    <app-mascot-loader label="Carregando simulados…" />
+  } @else {
+
+    <!-- Abas em pílula -->
+    <div class="simx-pills" role="tablist" aria-label="Filtrar simulados">
+      <button class="sp" role="tab"
+              [class.active]="listFilter() === 'simulados'"
+              [attr.aria-selected]="listFilter() === 'simulados'"
+              (click)="setListFilter('simulados')">Simulados</button>
+      <button class="sp" role="tab"
+              [class.active]="listFilter() === 'andamento'"
+              [attr.aria-selected]="listFilter() === 'andamento'"
+              (click)="setListFilter('andamento')">Em andamento</button>
+      <button class="sp" role="tab"
+              [class.active]="listFilter() === 'concluidos'"
+              [attr.aria-selected]="listFilter() === 'concluidos'"
+              (click)="setListFilter('concluidos')">Concluídos</button>
+    </div>
+
+    <!-- Em andamento: um palco por simulado iniciado -->
+    @if (listFilter() === 'andamento') {
+      @if (inProgressAttempts().length) {
+        <div class="stage-list">
+          @for (attempt of inProgressAttempts(); track attempt.id) {
+            <section class="stage">
+              <div class="stage-body">
+                <div class="stage-kicker">Em andamento</div>
+                <div class="stage-title">{{ attempt.examTitle }}</div>
+                <div class="stage-meta">
+                  <span class="display-num">{{ attempt.answeredQuestions }}/{{ attempt.totalQuestions }}</span>
+                  questões respondidas
+                </div>
+                <div class="stage-track">
+                  <i [style.width.%]="progressPercent(attempt)"></i>
+                </div>
+              </div>
+              <div class="stage-side">
+                <div class="stage-pct display-num">{{ progressPercent(attempt) }}<small>%</small></div>
+                <button class="btn-lime" (click)="continueAttempt(attempt)">Continuar ▸</button>
+              </div>
+            </section>
+          }
+        </div>
+      } @else {
+        <div class="simx-empty">
+          Nenhum simulado em andamento.<br>
+          <small>Comece um simulado para aparecer aqui.</small>
+        </div>
+      }
+    }
+
+    <!-- Simulados disponíveis para fazer -->
+    @if (listFilter() === 'simulados') {
+      <section class="simx-section">
+        <h2 class="simx-h2">Disponíveis</h2>
+
+        <!-- Busca inteligente -->
+        @if (exams().length > 0) {
+          <div class="simx-search" [class.open]="search()" (click)="simxInput.focus()">
+            <span class="material-icons simx-search-ico">search</span>
+            <input #simxInput class="simx-search-input" type="text" aria-label="Buscar prova"
+                   placeholder="Buscar prova por nome, tipo ou ano…"
+                   [ngModel]="search()" (ngModelChange)="search.set($event)" />
+            @if (search()) {
+              <button type="button" class="simx-search-clear" aria-label="Limpar busca"
+                      (click)="search.set('')"><span class="material-icons">close</span></button>
+            }
+          </div>
+        }
+
+        <!-- Filtros: Prova (família) · Ano · Tipo (seção) · Ordenar — combos instantâneas -->
+        @if (exams().length > 0) {
+          <div class="roleta-filters simx-filters">
+            <div class="rf-group">
+              <span class="rf-label">Prova</span>
+              <app-rf-combo ariaLabel="Filtrar por prova"
+                            [options]="provaOptions()" [value]="provaFilter()"
+                            (valueChange)="provaFilter.set($event)" />
+            </div>
+            <span class="rf-divider"></span>
+            <div class="rf-group">
+              <span class="rf-label">Ano</span>
+              <app-rf-combo ariaLabel="Filtrar por ano"
+                            [options]="anoOptions()" [value]="anoFilter()"
+                            (valueChange)="anoFilter.set($event)" />
+            </div>
+            <span class="rf-divider"></span>
+            <div class="rf-group">
+              <span class="rf-label">Tipo</span>
+              <app-rf-combo ariaLabel="Filtrar por tipo de prova"
+                            [options]="tipoOptions()" [value]="tipoFilter()"
+                            (valueChange)="tipoFilter.set($event)" />
+            </div>
+            <span class="rf-divider"></span>
+            <div class="rf-group">
+              <span class="rf-label">Ordenar</span>
+              <app-rf-combo ariaLabel="Ordenar provas"
+                            [options]="sortOptions" [value]="sortMode()"
+                            (valueChange)="sortMode.set($any($event))" />
+            </div>
+            <span class="rf-count"><b>{{ filteredExams().length }}</b> prova{{ filteredExams().length === 1 ? '' : 's' }}</span>
+          </div>
+        }
+
+        @if (exams().length === 0) {
+          <div class="simx-empty">Nenhum simulado disponível.</div>
+        } @else if (filteredExams().length === 0) {
+          <div class="simx-empty">Nenhuma prova corresponde à busca/filtros.<br><small>Ajuste a busca, Prova, Ano ou Tipo.</small></div>
+        } @else {
+          <div class="avail-grid">
+            @for (exam of filteredExams(); track exam.id) {
+              <article class="av-card">
+                <div class="av-tags">
+                  <span class="av-type">{{ exam.examType }}</span>
+                  @if (exam.year) {
+                    <span class="av-year display-num">{{ exam.year }}</span>
+                  }
+                </div>
+                <div class="av-title">{{ examLabel(exam) }}</div>
+                @if (exam.hasLanguageSelection) {
+                  <div class="av-lang">
+                    <span class="av-lang-label">
+                      <span class="material-icons">translate</span> Língua estrangeira
+                    </span>
+                    <div class="av-lang-opts" role="group" aria-label="Escolha a língua estrangeira">
+                      <button type="button" class="av-lang-opt"
+                              [class.active]="langOf(exam.id) === 'en'"
+                              (click)="setLang(exam.id, 'en')">
+                        <svg class="flag" viewBox="0 0 60 30" aria-hidden="true">
+                          <rect width="60" height="30" fill="#012169"/>
+                          <path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/>
+                          <path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/>
+                          <path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/>
+                          <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/>
+                        </svg> Inglês</button>
+                      <button type="button" class="av-lang-opt"
+                              [class.active]="langOf(exam.id) === 'es'"
+                              (click)="setLang(exam.id, 'es')">
+                        <svg class="flag" viewBox="0 0 60 30" aria-hidden="true">
+                          <rect width="60" height="30" fill="#AA151B"/>
+                          <rect y="7.5" width="60" height="15" fill="#F1BF00"/>
+                        </svg> Espanhol</button>
+                    </div>
+                  </div>
+                }
+                <div class="av-meta">
+                  <span><b class="display-num">{{ exam.totalQuestions }}</b> questões</span>
+                  @if (exam.durationMinutes) {
+                    <span><b class="display-num">{{ exam.durationMinutes }}</b> min</span>
+                  }
+                  @if (exam.coinCost > 0 && rewards.voucherBalance() > 0) {
+                    <span class="av-cost free"><app-lottie-icon src="assets/lottie/gift.json" [size]="18" /> Grátis (presente)</span>
+                  } @else if (exam.coinCost > 0) {
+                    <span class="av-cost">
+                      <app-lottie-icon src="assets/lottie/coin.json" [size]="16" />
+                      <b class="display-num">{{ exam.coinCost }}</b>
+                    </span>
+                  } @else {
+                    <span class="av-cost free">Grátis</span>
+                  }
+                </div>
+                @if (ongoingFor(exam.id); as att) {
+                  <button class="btn-lime sm av-cta" (click)="continueAttempt(att)">
+                    Continuar ▸
+                  </button>
+                } @else {
+                  <button class="btn-lime sm av-cta"
+                          [disabled]="starting() === exam.id"
+                          (click)="startExam(exam)">
+                    @if (starting() === exam.id) {
+                      Iniciando…
+                    } @else if (exam.coinCost > 0 && rewards.voucherBalance() > 0) {
+                      <span class="cta-cost">Iniciar · <app-lottie-icon src="assets/lottie/gift.json" [size]="16" /> grátis</span>
+                    } @else if (exam.coinCost > 0) {
+                      <span class="cta-cost">
+                        Iniciar · <b class="display-num">{{ exam.coinCost }}</b>
+                        <app-lottie-icon src="assets/lottie/coin.json" [size]="18" />
+                      </span>
+                    } @else {
+                      Iniciar simulado
+                    }
+                  </button>
+                }
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Concluídos -->
+    @if (listFilter() === 'concluidos') {
+      <section class="simx-section">
+        <h2 class="simx-h2">Concluídos</h2>
+        @if (completedAttempts().length === 0) {
+          <div class="simx-empty">Nenhum simulado concluído ainda.</div>
+        } @else {
+          <div class="done-grid">
+            @for (attempt of completedAttempts(); track attempt.id) {
+              <article class="done-card">
+                <div class="done-title">{{ attempt.examTitle }}</div>
+                <div class="done-hero">
+                  @if (attempt.locked) {
+                    <app-lottie-icon src="assets/lottie/trophy.json" [size]="64" />
+                    <div class="done-score display-num"><app-lottie-icon src="assets/lottie/lock.json" [size]="44" /></div>
+                    <div class="done-label">Nota no Premium</div>
+                  } @else {
+                    <app-lottie-icon [src]="trophyFor(attempt.percentage)" [size]="64" />
+                    <div class="done-score display-num">
+                      {{ attempt.correctAnswers }}<small>/{{ attempt.totalQuestions }}</small>
+                    </div>
+                    <div class="done-label">Acertos</div>
+                  }
+                </div>
+                @if (attempt.locked) {
+                  <button type="button" class="res-unlock" style="width:100%;margin-top:4px" (click)="goToPlanos()">
+                    <app-lottie-icon class="lottie-inline" src="assets/lottie/lock.json" [size]="20" /> Assine Premium para ver sua nota completa
+                  </button>
+                } @else if (triCardFor(attempt); as tri) {
+                  <div class="done-tri" [class.est]="tri.est">
+                    <span class="dt-label">{{ tri.label }}</span>
+                    @if (tri.areas.length) {
+                      <div class="dt-areas">
+                        @for (a of tri.areas; track a.name) {
+                          <div class="dt-area">
+                            <span class="dt-area-name">{{ a.name }}</span>
+                            <span class="dt-area-score display-num">{{ a.score }}</span>
+                          </div>
+                        }
+                      </div>
+                    } @else {
+                      <span class="dt-val display-num">{{ tri.value }}</span>
+                    }
+                    <span class="dt-hint">{{ tri.hint }}</span>
+                  </div>
+                }
+                <div class="done-stats">
+                  <div class="ds-tile">
+                    <span class="ds-val display-num">
+                      @if (attempt.locked) { <app-lottie-icon src="assets/lottie/lock.json" [size]="22" /> }
+                      @else { {{ attempt.percentage.toFixed(1) + '%' }} }
+                    </span>
+                    <span class="ds-lbl">Taxa</span>
+                  </div>
+                  <div class="ds-tile">
+                    <span class="ds-val display-num">{{ attempt.totalQuestions }}</span>
+                    <span class="ds-lbl">Questões</span>
+                  </div>
+                </div>
+                <button class="done-cta" (click)="reviewAttempt(attempt)">Rever questões</button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Anúncio (plano gratuito) — rodapé da listagem/histórico -->
+    @if (isFreePlan) {
+      <app-ad-slot style="display:block;margin-top:22px"
+                   [slot]="adSlots.simuladosLista" [width]="728" [height]="90" [upgradeLink]="true"></app-ad-slot>
+    }
+  }
+</div>

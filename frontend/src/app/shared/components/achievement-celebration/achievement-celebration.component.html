@@ -1,0 +1,37 @@
+@if (visible()) {
+  <div class="ac-overlay">
+    <!-- key por código: recria o card a cada conquista, reiniciando as animações -->
+    @for (c of [current()]; track c!.code) {
+      <div class="ac-card">
+        <button class="ac-close" type="button" aria-label="Fechar" (click)="advance()">✕</button>
+
+        <div class="ac-confetti" aria-hidden="true">
+          <app-lottie-icon src="assets/lottie/confetti.json" [size]="280" [loop]="false" [respectReducedMotion]="false" />
+        </div>
+
+        <div class="ac-kicker">Conquista desbloqueada!</div>
+
+        <div class="ac-medal">
+          <app-lottie-icon class="ac-ring" src="assets/lottie/medal-ring.json" [size]="132" [respectReducedMotion]="false" />
+          <app-medal-icon class="ac-emoji" [code]="c!.code" [icon]="c!.icon" [size]="76" />
+        </div>
+
+        <div class="ac-name">{{ c!.name }}</div>
+        @if (c!.xpReward > 0) {
+          <div class="ac-xp">+{{ c!.xpReward }} XP</div>
+        }
+
+        @if (items().length > 1) {
+          <div class="ac-pager">
+            <div class="ac-dots">
+              @for (it of items(); track it.code; let i = $index) {
+                <span class="ac-dot" [class.on]="i === index()"></span>
+              }
+            </div>
+            <span class="ac-counter">{{ index() + 1 }}/{{ items().length }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

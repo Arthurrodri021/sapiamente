@@ -1,0 +1,71 @@
+<div class="legal-page">
+  <div class="legal-card card">
+    <button type="button" class="back-link" (click)="goBack()">
+      <span class="material-icons">arrow_back</span> Voltar
+    </button>
+
+    <h1>Exclusão de conta e dados</h1>
+    <p class="doc-meta">Sapiamente · Atualizado em {{ updatedAt }}</p>
+
+    <div class="legal-body">
+      <p class="intro">
+        Você pode solicitar a exclusão da sua conta <b>Sapiamente</b> e dos dados associados a
+        qualquer momento. Esta página explica como pedir, o que é apagado e em quanto tempo — e vale
+        tanto para o aplicativo Android quanto para o site.
+      </p>
+
+      <div class="callout">
+        <h3>Opção 1 — Excluir pelo próprio app ou site (mais rápido)</h3>
+        <p>Estando logado na sua conta:</p>
+        <ul>
+          <li>Acesse <b>Perfil → Configurações</b>;</li>
+          <li>Na seção <b>Zona de perigo</b>, toque em <b>Excluir conta</b>;</li>
+          <li>Confirme. A conta e os dados pessoais são removidos imediatamente.</li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <h3>Opção 2 — Solicitar sem instalar o app</h3>
+        <p>
+          Se você não tem mais o aplicativo instalado ou não consegue acessar a conta, envie um pedido
+          de exclusão pelo nosso canal público. Informe o <b>e-mail cadastrado</b> para localizarmos a
+          conta. Concluímos a exclusão em até <b>30 dias</b> após confirmarmos a identidade.
+        </p>
+        <a class="cta-btn" routerLink="/fale-conosco">
+          <span class="material-icons">mail</span> Solicitar exclusão pelo Fale Conosco
+        </a>
+        <p style="margin-top:12px;">
+          No pedido pelo Fale Conosco, escolha o assunto “Exclusão de conta” e informe o
+          <b>e-mail cadastrado</b> para localizarmos a conta.
+        </p>
+      </div>
+
+      <h2>O que é excluído</h2>
+      <ul>
+        <li>Dados de cadastro: nome e e-mail;</li>
+        <li>Credenciais de acesso;</li>
+        <li>Histórico de simulados, respostas, tentativas e pontuação;</li>
+        <li>Progresso de gamificação: XP, nível, ofensiva, conquistas, moedas e recompensas;</li>
+        <li>Preferências e configurações da conta.</li>
+      </ul>
+
+      <h2>O que pode ser retido temporariamente</h2>
+      <p>
+        Alguns registros podem ser mantidos por prazo definido em lei mesmo após a exclusão, como
+        <b>registros fiscais de pagamentos</b> (quando houve assinatura), guardados apenas para
+        cumprir obrigações legais e desvinculados do seu perfil sempre que possível.
+      </p>
+
+      <h2>Prazo</h2>
+      <p>
+        Exclusão feita pelo app/site: <b>imediata</b>. Exclusão solicitada por canal público:
+        concluída em até <b>30 dias</b> após a confirmação do pedido.
+      </p>
+
+      <p class="disclaimer">
+        Esta ação é permanente e não pode ser desfeita. Para detalhes sobre o tratamento de dados,
+        consulte a <a routerLink="/privacidade">Política de Privacidade</a>.
+      </p>
+    </div>
+  </div>
+</div>

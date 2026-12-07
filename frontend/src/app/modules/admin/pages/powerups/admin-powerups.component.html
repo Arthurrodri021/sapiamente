@@ -1,0 +1,127 @@
+<!-- ── Criar / editar power-up ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title">
+    <span class="material-icons">bolt</span>
+    {{ editingCode() ? 'Editar power-up' : 'Novo power-up' }}
+  </h3>
+  <p class="adm-card-sub">
+    O sorteio no level-up da Trilha é ponderado pelo <b>peso</b>. "Só Free" nunca é sorteado para Premium.
+    O <b>ícone</b> é uma ligadura do Material Icons (ex.: skip_next, lightbulb, filter_alt, favorite).
+  </p>
+
+  <div class="adm-form-grid">
+    <div class="adm-field">
+      <label>Código</label>
+      <input class="adm-input" placeholder="skip_question" [disabled]="!!editingCode()"
+             [ngModel]="form().code" (ngModelChange)="updateForm('code', $event)" />
+    </div>
+    <div class="adm-field grow">
+      <label>Nome</label>
+      <input class="adm-input" placeholder="Pular questão"
+             [ngModel]="form().name" (ngModelChange)="updateForm('name', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Ícone (Material)</label>
+      <input class="adm-input" placeholder="skip_next"
+             [ngModel]="form().icon" (ngModelChange)="updateForm('icon', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Raridade</label>
+      <select class="adm-input" [ngModel]="form().rarity" (ngModelChange)="updateForm('rarity', $event)">
+        @for (r of rarities; track r) { <option [value]="r">{{ r }}</option> }
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>Peso (sorteio)</label>
+      <input class="adm-input" type="number" min="0" placeholder="100"
+             [ngModel]="form().weight" (ngModelChange)="updateForm('weight', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Ordem</label>
+      <input class="adm-input" type="number" min="0" placeholder="0"
+             [ngModel]="form().position" (ngModelChange)="updateForm('position', $event)" />
+    </div>
+    <div class="adm-field grow">
+      <label>Descrição</label>
+      <input class="adm-input" placeholder="Pula a questão atual sem perder coração."
+             [ngModel]="form().description" (ngModelChange)="updateForm('description', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Opções</label>
+      <label class="adm-check">
+        <input type="checkbox" [ngModel]="form().freeOnly" (ngModelChange)="updateForm('freeOnly', $event)" />
+        Só Free
+      </label>
+    </div>
+    <div class="adm-field">
+      <label>&nbsp;</label>
+      <label class="adm-check">
+        <input type="checkbox" [ngModel]="form().active" (ngModelChange)="updateForm('active', $event)" />
+        Ativo
+      </label>
+    </div>
+  </div>
+
+  <div class="adm-form-actions">
+    @if (editingCode()) {
+      <button class="adm-btn ghost" (click)="cancelEdit()">Cancelar</button>
+    }
+    <button class="adm-btn teal" [disabled]="!canSave()" (click)="save()">
+      <span class="material-icons">save</span>
+      {{ saving() ? 'Salvando…' : (editingCode() ? 'Salvar' : 'Criar') }}
+    </button>
+  </div>
+</div>
+
+<!-- ── Lista ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">auto_awesome</span>Power-ups cadastrados</h3>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar os power-ups</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (items().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th style="width: 44px;"></th>
+            <th>Nome</th><th>Código</th><th>Raridade</th><th>Peso</th><th>Só Free</th><th>Status</th>
+            <th style="width: 200px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.code) {
+            <tr>
+              <td><span class="material-icons" style="color: var(--a-teal);">{{ p.icon || 'bolt' }}</span></td>
+              <td><b>{{ p.name }}</b><div class="adm-muted" style="font-size: 12px;">{{ p.description }}</div></td>
+              <td><code>{{ p.code }}</code></td>
+              <td><span class="adm-tag">{{ p.rarity }}</span></td>
+              <td>{{ p.weight }}</td>
+              <td>{{ p.freeOnly ? 'Sim' : '—' }}</td>
+              <td><span class="adm-tag" [class.ativo]="p.active" [class.inativo]="!p.active">{{ p.active ? 'ativo' : 'inativo' }}</span></td>
+              <td>
+                <button class="adm-btn sm" (click)="edit(p)"><span class="material-icons">edit</span> Editar</button>
+                <button class="adm-btn sm ghost" (click)="toggleActive(p)">{{ p.active ? 'Desativar' : 'Ativar' }}</button>
+                <button class="adm-btn sm danger" (click)="remove(p)"><span class="material-icons">delete</span></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">auto_awesome</span>
+      <b>Nenhum power-up cadastrado</b>
+      <span>Crie o primeiro power-up no formulário acima.</span>
+    </div>
+  }
+</div>

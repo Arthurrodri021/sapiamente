@@ -1,0 +1,29 @@
+<div class="auth-page">
+  <div class="auth-card card">
+
+    @if (state() === 'loading') {
+      <div class="center-state">
+        <app-mascot-loader label="Confirmando seu e-mail…" />
+      </div>
+    }
+
+    @if (state() === 'success') {
+      <div class="center-state success">
+        <div class="icon">✅</div>
+        <h2>E-mail confirmado!</h2>
+        <p>Sua conta está verificada. Entrando no sistema...</p>
+        <a routerLink="/dashboard" class="btn-primary confirm-btn">Ir para o Dashboard</a>
+      </div>
+    }
+
+    @if (state() === 'error') {
+      <div class="center-state error">
+        <div class="icon">⚠️</div>
+        <h2>Link inválido</h2>
+        <p>{{ errorMessage() }}</p>
+        <a routerLink="/auth/login" class="btn-primary confirm-btn">Voltar para o login</a>
+      </div>
+    }
+
+  </div>
+</div>

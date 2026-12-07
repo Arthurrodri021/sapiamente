@@ -1,0 +1,281 @@
+<!-- ── Filtros: status em chips + busca ── -->
+<div class="adm-toolbar">
+  <div class="adm-pills">
+    @for (s of statusOptions; track s) {
+      <button type="button" class="adm-pill" [class.active]="filters().status === s"
+              (click)="updateFilter('status', s)">
+        {{ s === 'todos' ? 'Todos' : (s | titlecase) }} <span class="adm-chip-count">{{ statusCount(s) }}</span>
+      </button>
+    }
+  </div>
+  <label class="adm-toolbar-search">
+    <span class="material-icons">search</span>
+    <input placeholder="Nome ou e-mail…" aria-label="Buscar usuários"
+           [ngModel]="filters().q" (ngModelChange)="updateFilter('q', $event)" />
+  </label>
+  @if (hasActiveFilters()) {
+    <div class="adm-toolbar-end">
+      <button class="adm-btn ghost" (click)="clearFilters()">
+        <span class="material-icons">filter_alt_off</span> Limpar filtros
+      </button>
+    </div>
+  }
+</div>
+
+<!-- ── Demais filtros ── -->
+<div class="adm-card" style="padding: 16px 20px;">
+  <div class="adm-filters">
+    <div class="adm-field">
+      <label>Plano</label>
+      <select class="adm-select" [ngModel]="filters().plan" (ngModelChange)="updateFilter('plan', $event)">
+        @for (p of planOptions; track p) {
+          <option [value]="p">{{ p === 'todos' ? 'Todos' : planLabels[p] }}</option>
+        }
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>Plataforma</label>
+      <select class="adm-select" [ngModel]="filters().platform ?? 'todos'" (ngModelChange)="updateFilter('platform', $event)">
+        @for (p of platformOptions; track p) {
+          <option [value]="p">{{ p === 'todos' ? 'Todas' : platformLabels[p] }}</option>
+        }
+      </select>
+    </div>
+    <div class="adm-field">
+      <label>Pagamento de</label>
+      <input class="adm-input" type="date"
+             [ngModel]="filters().payFrom" (ngModelChange)="updateFilter('payFrom', $event)" />
+    </div>
+    <div class="adm-field">
+      <label>Até</label>
+      <input class="adm-input" type="date"
+             [ngModel]="filters().payTo" (ngModelChange)="updateFilter('payTo', $event)" />
+    </div>
+  </div>
+</div>
+
+<!-- ── Tabela ── -->
+<div class="adm-card flush">
+  <div class="adm-card-head">
+    <div>
+      <h3 class="adm-card-title">
+        <span class="material-icons">group</span>
+        Usuários
+        <span class="adm-mono" style="font-size: 12px; font-weight: 400; color: var(--a-muted);">
+          · {{ filtered().length }} resultado(s)
+        </span>
+      </h3>
+      @if (!loading() && !loadError() && originSummary().length > 0) {
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;">
+          <span style="font-size: 12.5px; color: var(--a-muted);">Cadastros por origem:</span>
+          @for (o of originSummary(); track o.label) {
+            <span class="adm-tag info">{{ o.label }} · {{ o.count }}</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar os usuários</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (filtered().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Usuário</th><th>Plano</th><th>Status</th>
+            <th>Último pagamento</th><th>Valor</th><th>Expiração</th><th>Cadastro</th><th>Origem</th><th>Último acesso</th><th>Plataforma</th><th style="width: 230px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filtered(); track user.id) {
+            <tr>
+              <td>
+                <div class="adm-user-cell">
+                  <div class="adm-user-avatar">{{ initials(user.name) }}</div>
+                  <div>
+                    <b>{{ user.name }}</b>
+                    <span>{{ user.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="adm-tag" [class]="user.plan">{{ planLabels[user.plan] }}</span></td>
+              <td><span class="adm-tag" [class]="user.status">{{ user.status }}</span></td>
+              <td>{{ user.pay }}</td>
+              <td style="white-space: nowrap;">{{ user.value }}</td>
+              <td>{{ user.expires }}</td>
+              <td>{{ user.createdAt ? (user.createdAt | date:'dd/MM/yyyy') : '—' }}</td>
+              <td>
+                <div class="adm-user-cell">
+                  <div>
+                    <b style="font-size: 12.5px;">{{ originLabel(user) }}</b>
+                    @if (originDetail(user); as detail) { <span>{{ detail }}</span> }
+                  </div>
+                </div>
+              </td>
+              <td>
+                @if (user.lastPlatformAt) {
+                  <div class="adm-user-cell">
+                    <div>
+                      <b style="font-size: 12.5px;">{{ user.lastPlatformAt | date:'dd/MM/yyyy HH:mm' }}</b>
+                      <span>{{ timeAgo(user.lastPlatformAt) }}</span>
+                    </div>
+                  </div>
+                } @else {
+                  —
+                }
+              </td>
+              <td>
+                @if (user.lastPlatform; as p) {
+                  <div class="adm-user-cell">
+                    <span class="material-icons" style="font-size: 18px; color: var(--a-teal);">{{ platformIcons[p] }}</span>
+                    <div>
+                      <b style="font-size: 12.5px;">{{ platformLabels[p] }}</b>
+                      @if (otherPlatforms(user)) {
+                        <span>também: {{ otherPlatforms(user) }}</span>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  —
+                }
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px;">
+                  <button class="adm-btn sm" (click)="openModal(user)">
+                    <span class="material-icons">swap_horiz</span> Plano
+                  </button>
+                  <button class="adm-btn sm ghost" (click)="openStatusModal(user)">
+                    <span class="material-icons">manage_accounts</span> Status
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">person_search</span>
+      <b>Nenhum usuário encontrado</b>
+      <span>Ajuste os filtros e tente novamente.</span>
+    </div>
+  }
+</div>
+
+<!-- ── Modal "Alterar plano" ── -->
+@if (modalUser(); as user) {
+  <div class="adm-modal-backdrop" (click)="closeModal()">
+    <div class="adm-modal" (click)="$event.stopPropagation()">
+      <h3>Alterar plano</h3>
+
+      <div class="adm-user-cell">
+        <div class="adm-user-avatar">{{ initials(user.name) }}</div>
+        <div>
+          <b>{{ user.name }}</b>
+          <span>{{ user.email }}</span>
+        </div>
+      </div>
+
+      <div class="adm-field">
+        <label>Plano atual</label>
+        <span class="adm-tag" [class]="user.plan" style="align-self: flex-start;">{{ planLabels[user.plan] }}</span>
+      </div>
+
+      <div class="adm-field">
+        <label>Novo plano</label>
+        <select class="adm-select" [ngModel]="modalPlan()" (ngModelChange)="modalPlan.set($event)">
+          <option value="free">Gratuito</option>
+          <option value="pro">Pro Mensal</option>
+          <option value="anual">Pro Anual</option>
+        </select>
+      </div>
+
+      @if (modalPlan() !== 'free') {
+        <div class="adm-field">
+          <label>Expira em (cortesia)</label>
+          <input class="adm-input" type="date"
+                 [ngModel]="modalExpires()" (ngModelChange)="modalExpires.set($event)" />
+          <span style="font-size: 11px; color: var(--text-mid);">
+            Deixe em branco para acesso sem expiração.
+          </span>
+        </div>
+      }
+
+      <div class="adm-field">
+        <label>Motivo (auditoria)</label>
+        <textarea class="adm-textarea" rows="3" placeholder="Ex.: cortesia de suporte, ajuste de cobrança…"
+                  [ngModel]="modalReason()" (ngModelChange)="modalReason.set($event)"></textarea>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-mid); margin: 0;">
+        ⚠ A alteração é manual e <b>não dispara cobrança</b>. Fica registrada no log de auditoria
+        (quem, quando, de→para, motivo).
+      </p>
+
+      <div class="adm-modal-actions">
+        <button class="adm-btn ghost" [disabled]="saving()" (click)="closeModal()">Cancelar</button>
+        <button class="adm-btn primary" [disabled]="!canApply() || saving()" (click)="applyPlanChange()">
+          {{ saving() ? 'Aplicando…' : 'Aplicar alteração' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Modal "Alterar status" ── -->
+@if (statusUser(); as user) {
+  <div class="adm-modal-backdrop" (click)="closeStatusModal()">
+    <div class="adm-modal" (click)="$event.stopPropagation()">
+      <h3>Alterar status da conta</h3>
+
+      <div class="adm-user-cell">
+        <div class="adm-user-avatar">{{ initials(user.name) }}</div>
+        <div>
+          <b>{{ user.name }}</b>
+          <span>{{ user.email }}</span>
+        </div>
+      </div>
+
+      <div class="adm-field">
+        <label>Status atual</label>
+        <span class="adm-tag" [class]="user.status" style="align-self: flex-start;">{{ user.status }}</span>
+      </div>
+
+      <div class="adm-field">
+        <label>Novo status</label>
+        <select class="adm-select" [ngModel]="statusValue()" (ngModelChange)="statusValue.set($event)">
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo (suspender)</option>
+        </select>
+      </div>
+
+      <div class="adm-field">
+        <label>Motivo (opcional)</label>
+        <textarea class="adm-textarea" rows="2" placeholder="Ex.: violação dos termos, a pedido do usuário…"
+                  [ngModel]="statusReason()" (ngModelChange)="statusReason.set($event)"></textarea>
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-mid); margin: 0;">
+        ⚠ <b>Inativo</b> suspende a conta: o usuário <b>não consegue mais logar</b> e as sessões são
+        revogadas. <b>Pendente</b> e <b>Cancelado</b> derivam da assinatura e não são definidos aqui.
+      </p>
+
+      <div class="adm-modal-actions">
+        <button class="adm-btn ghost" [disabled]="statusSaving()" (click)="closeStatusModal()">Cancelar</button>
+        <button class="adm-btn primary" [disabled]="!canApplyStatus() || statusSaving()" (click)="applyStatusChange()">
+          {{ statusSaving() ? 'Aplicando…' : 'Aplicar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

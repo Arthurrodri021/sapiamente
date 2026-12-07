@@ -1,0 +1,46 @@
+# Prometheus de PRODUÇÃO (docker-compose.observability.prod.yml).
+# O backend é raspado PELA REDE INTERNA (backend:8080) — /actuator/prometheus continua
+# bloqueado na borda da Cloudflare (403 para a internet).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    env: prod
+
+rule_files:
+  - /etc/prometheus/alerts.rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: platform-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["backend:8080"]
+        labels:
+          application: platform-backend
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Sonda black-box pelas URLs PÚBLICAS (passa pela Cloudflare): pega túnel/borda/DNS/TLS fora.
+  # Não pega a VPS inteira caída (a sonda cai junto) — isso é o passo 3 (monitor externo).
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://api.sapiamente.com/actuator/health
+          - https://sapiamente.com
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

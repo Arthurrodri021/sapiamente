@@ -1,0 +1,98 @@
+<!-- ── Cards de plano ── -->
+<div class="adm-plans-grid">
+  @for (plan of plans(); track plan.id) {
+    <div class="adm-card adm-plan-card" [class.featured]="plan.id === 'premium-monthly'">
+      <header>
+        <b>{{ plan.name }}</b>
+        @if (plan.id === 'premium-monthly') { <span class="adm-plan-flag">Mais popular</span> }
+        <label class="adm-switch" [title]="plan.active ? 'Plano ativo' : 'Plano inativo'">
+          <input type="checkbox" [checked]="plan.active" (change)="toggleActive(plan)" />
+          <span class="adm-switch-track"></span>
+        </label>
+      </header>
+
+      <span class="adm-mono" style="font-size: 12px; color: var(--a-muted); margin-top: -6px;">{{ plan.id }}</span>
+
+      <div class="adm-plan-price">
+        <span>R$</span>
+        <input type="number" min="0" step="0.1"
+               [ngModel]="planPrice(plan)" (ngModelChange)="setPlanPrice(plan.id, $event)" />
+        @if (periodLabel(plan)) {
+          <span class="adm-plan-period">{{ periodLabel(plan) }}</span>
+        }
+      </div>
+
+      <button class="adm-btn primary" (click)="savePlan(plan)">
+        <span class="material-icons">save</span> Salvar
+      </button>
+    </div>
+  }
+</div>
+
+<!-- ── Pacotes de moedas ── -->
+<div class="adm-card flush">
+  <div class="adm-card-head">
+    <div>
+      <h3 class="adm-card-title"><span class="material-icons">paid</span>Pacotes de moedas</h3>
+      <p class="adm-card-sub">Preços da loja in-app. A alteração vale para novas compras.</p>
+    </div>
+  </div>
+
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead>
+        <tr><th>Pacote</th><th>Moedas</th><th>Preço</th><th style="width: 120px;"></th></tr>
+      </thead>
+      <tbody>
+        @for (pack of coinPacks(); track pack.id) {
+          <tr>
+            <td><b>{{ pack.name }}</b></td>
+            <td class="adm-mono">🪙 {{ pack.coins | number:'1.0-0' }}@if (pack.bonus > 0) { <small style="color: var(--a-ok);"> (+{{ pack.bonus }})</small> }</td>
+            <td>
+              <span class="adm-price-input">
+                <span>R$</span>
+                <input type="number" min="0" step="0.1"
+                       [ngModel]="packPrice(pack)" (ngModelChange)="setPackPrice(pack.id, $event)" />
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <button class="adm-btn sm" (click)="savePack(pack)">
+                <span class="material-icons">save</span> Salvar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Conceder moedas / vidas a um usuário ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">redeem</span>Conceder moedas / vidas</h3>
+  <p class="adm-card-sub">Credita moedas (delta, aceita negativo) e define as vidas (absoluto) de um usuário pelo e-mail.</p>
+
+  <div class="adm-econ-grid">
+    <div class="adm-field">
+      <label>E-mail do usuário</label>
+      <input class="adm-input" type="email" placeholder="aluno@exemplo.com"
+             [ngModel]="grantEmail()" (ngModelChange)="grantEmail.set($event)" />
+    </div>
+    <div class="adm-field">
+      <label>Moedas (+/−)</label>
+      <input class="adm-input" type="number" placeholder="ex.: 1000"
+             [ngModel]="grantCoins()" (ngModelChange)="grantCoins.set($event)" />
+    </div>
+    <div class="adm-field">
+      <label>Vidas (definir)</label>
+      <input class="adm-input" type="number" min="0" placeholder="ex.: 5"
+             [ngModel]="grantLives()" (ngModelChange)="grantLives.set($event)" />
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+    <button class="adm-btn primary" [disabled]="granting()" (click)="grantNow()">
+      <span class="material-icons">redeem</span> {{ granting() ? 'Concedendo…' : 'Conceder' }}
+    </button>
+  </div>
+</div>

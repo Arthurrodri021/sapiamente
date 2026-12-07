@@ -1,0 +1,150 @@
+<header class="hdr" [class.hdr--logged]="isLoggedIn">
+
+  <!-- Botão de menu (mobile / app — aparece quando a nav em pílula some) -->
+  <button
+    type="button"
+    class="hdr-burger"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-label="Abrir menu"
+  >
+    @if (menuOpen()) {
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    } @else {
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    }
+  </button>
+
+  <!-- Logo -->
+  <a class="logo" [routerLink]="logoRoute">
+    <div class="logo-mark">
+      <img src="assets/mascote/projeto-answer-sapo-gamificacao.png" alt="Sapiamente" />
+    </div>
+    <div class="logo-text">
+      <b>Sapiamente</b>
+      <span>Simulados ENEM</span>
+    </div>
+  </a>
+
+  <!-- Nav em pílula (centro) -->
+  <nav class="hdr-nav">
+    @for (item of navItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+      >{{ item.label }}</a>
+    }
+  </nav>
+
+  <!-- Chips Vidas / XP / Moedas (só logado; visitante não tem saldo) -->
+  @if (isLoggedIn) {
+  <div class="hdr-stats">
+    <div class="stat-chip" title="Vidas">
+      <app-animated-emoji code="2764_fe0f" [size]="19" />
+      <b>{{ lives }}</b>
+    </div>
+    <div class="stat-chip" title="XP">
+      <app-lottie-icon src="assets/lottie/bolt.json" [size]="18" />
+      <b>{{ displayTotalXp() }}</b>
+    </div>
+    <button type="button" class="stat-chip clickable" routerLink="/planos" [queryParams]="{ from: 'topbar_coins' }" title="Moedas — abrir Loja">
+      <app-lottie-icon src="assets/lottie/coin.json" [size]="18" />
+      <b>{{ displayCoins() }}</b>
+    </button>
+    <button type="button" class="stat-chip clickable gift-chip"
+            [class.claimable]="rewards.claimable()"
+            [title]="rewards.claimable() ? 'Recompensa diária disponível' : 'Recompensa diária'"
+            (click)="rewards.openModal()">
+      <app-lottie-icon src="assets/lottie/gift.json" [size]="24" [playing]="rewards.claimable()" />
+      @if (rewards.claimable()) { <span class="gift-dot"></span> }
+    </button>
+  </div>
+  }
+
+  <!-- Avatar com anel + nome/nível — abre o menu do usuário (Perfil · Fale Conosco · Sair) -->
+  @if (isLoggedIn) {
+  <div class="hdr-user-wrap">
+    <button
+      type="button"
+      class="hdr-user"
+      (click)="toggleUserMenu()"
+      [attr.aria-expanded]="userMenuOpen()"
+      title="Abrir menu do usuário"
+    >
+      <div class="hdr-avatar">
+        <app-lottie-icon class="avatar-ring" src="assets/lottie/ring.json" [size]="54" />
+        <div class="ava">
+          @if (avatarUrl) {
+            <img [src]="avatarUrl" alt="Foto de perfil" />
+          } @else {
+            {{ userInitial }}
+          }
+        </div>
+      </div>
+      <div class="u-info">
+        <div class="u-name">{{ userName }}</div>
+        <div class="u-level">Nível {{ level }} · {{ levelName }}</div>
+        <div class="u-xpbar"><i [style.width.%]="displayPercent()"></i></div>
+      </div>
+    </button>
+
+    @if (userMenuOpen()) {
+      <div class="hdr-menu-backdrop" (click)="closeUserMenu()"></div>
+      <nav class="hdr-menu hdr-user-menu">
+        <a routerLink="/perfil" (click)="closeUserMenu()">
+          <span class="material-icons">person</span> Perfil
+        </a>
+        <a routerLink="/fale-conosco" (click)="closeUserMenu()">
+          <span class="material-icons">mail</span> Fale Conosco
+        </a>
+        <button type="button" class="menu-danger" (click)="logout()">
+          <span class="material-icons">logout</span> Sair
+        </button>
+      </nav>
+    }
+  </div>
+  } @else {
+    <!-- Visitante (login tardio): entrar / criar conta no lugar do cluster do usuário -->
+    <div class="hdr-guest">
+      <a class="btn btn-secondary btn-sm" routerLink="/auth/login">Entrar</a>
+      <a class="btn btn-primary btn-sm" routerLink="/auth/register">Criar conta</a>
+    </div>
+  }
+
+  <!-- Menu mobile (dropdown) — nav em pílula + Fale Conosco + Sair -->
+  @if (menuOpen()) {
+    <div class="hdr-menu-backdrop" (click)="closeMenu()"></div>
+    <nav class="hdr-menu">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+          (click)="closeMenu()"
+        >{{ item.label }}</a>
+      }
+      <div class="hdr-menu-sep"></div>
+      <a routerLink="/fale-conosco" (click)="closeMenu()">
+        <span class="material-icons">mail</span> Fale Conosco
+      </a>
+      @if (isLoggedIn) {
+        <button type="button" class="menu-danger" (click)="logout()">
+          <span class="material-icons">logout</span> Sair
+        </button>
+      } @else {
+        <a routerLink="/auth/login" (click)="closeMenu()">
+          <span class="material-icons">login</span> Entrar
+        </a>
+        <a routerLink="/auth/register" (click)="closeMenu()">
+          <span class="material-icons">person_add</span> Criar conta
+        </a>
+      }
+    </nav>
+  }
+
+</header>

@@ -1,0 +1,41 @@
+@if (open()) {
+  <div class="ob-backdrop">
+    <div class="ob-card">
+      <div class="ob-head">
+        <span class="ob-kicker">Bem-vindo(a)! <app-lottie-icon class="lottie-inline" src="assets/lottie/wave.json" [size]="22" /></span>
+        <h2>Vamos personalizar seus estudos</h2>
+        <p>Conte o que você quer focar — usamos isso para priorizar suas questões na Trilha.</p>
+      </div>
+
+      <section class="ob-section">
+        <h3>Qual seção você quer focar?</h3>
+        <div class="ob-grid">
+          @for (e of sections(); track e.id) {
+            <button type="button" class="ob-opt" [class.sel]="examType() === e.id"
+                    (click)="examType.set(e.id)">{{ e.label }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="ob-section">
+        <h3>Qual área você mais gosta?</h3>
+        <div class="ob-areas">
+          @for (a of areas; track a.id) {
+            <button type="button" class="ob-area" [class.sel]="area() === a.id" (click)="area.set(a.id)">
+              <span class="ob-area-emoji">{{ a.emoji }}</span>
+              <span class="ob-area-label">{{ a.label }}</span>
+              <span class="ob-area-desc">{{ a.desc }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <div class="ob-actions">
+        <button type="button" class="ob-skip" (click)="skip()" [disabled]="saving()">Pular</button>
+        <button type="button" class="ob-save" (click)="save()" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Começar a estudar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

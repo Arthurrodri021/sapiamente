@@ -1,0 +1,551 @@
+@use '@angular/material' as mat;
+@use 'styles/answer-theme' as *;
+@use 'styles/admin-theme' as *;
+@use 'styles/blog-prose' as *;
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// ─── Angular Material theme ───────────────────────────────────────────────────
+html {
+  height: 100%;
+  // Impede o "font-boosting"/auto-inflar de texto dos navegadores mobile, que quebra
+  // layouts de largura fixa (header, pills) conforme o tamanho de fonte do aparelho.
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$cyan-palette,
+      tertiary: mat.$green-palette,
+    ),
+    typography: 'Plus Jakarta Sans',
+    density: 0,
+  ));
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  DESIGN SYSTEM "ENERGETIC PREMIUM" — docs/Answer-Design-System.md
+//  Regra de ouro: nada de cor/medida fora destes tokens.
+//  Temas: html[data-theme="sunset|editorial|aqua"] (atributo no <html> para que
+//  os aliases declarados no :root reajam no mesmo elemento). Dark: html.dark.
+// ══════════════════════════════════════════════════════════════════════════════
+:root {
+  // ── Superfícies ──
+  --paper:     #EAF0EA;
+  --paper-2:   #E0E8E0;
+  --surface:   #FFFFFF;
+  --surface-2: #F5F8F4;
+  --ink:       #062421;   // "palco" escuro / texto forte
+  --ink-2:     #0A332E;
+
+  // ── Marca ──
+  --teal:      #0FB7A6;
+  --teal-deep: #0A8C7E;
+  --teal-ink:  #063A35;
+  --lime:      #B7F23D;   // energia / acerto / XP
+  --lime-deep: #8AD019;
+  --coral:     #FF6B5E;   // erro / vidas / alerta
+  --coral-deep:#E24B3E;
+  --gold:      #FFC53D;   // moedas
+  --gold-deep: #E0A013;
+  --violet:    #8B7CF6;   // avatar / Pro
+
+  // ── Texto + linhas ──
+  --text:      #0B201C;
+  --text-mid:  #4C615B;
+  --text-dim:  #8A9C95;
+  --line:      rgba(6, 35, 31, 0.09);
+  --line-2:    rgba(6, 35, 31, 0.14);
+
+  // ── Palco escuro (partida/prova) ──
+  --stage-c1:  #0E4A40;
+  --stage-c2:  #062421;
+
+  // ── Raios, sombras ──
+  --r-xl: 36px;   // blocos de destaque (hero/CTA do blog, capa do artigo)
+  --r-lg: 30px;
+  --r-md: 20px;
+  --r-sm: 14px;
+  --sh-soft: 0 2px 8px rgba(6, 40, 35, 0.06), 0 12px 30px rgba(6, 40, 35, 0.07);
+  --sh-card: 0 4px 14px rgba(6, 40, 35, 0.08), 0 24px 50px rgba(6, 40, 35, 0.10);
+  --sh-pop:  0 30px 70px rgba(4, 28, 25, 0.30);
+  --sh-lime: 0 6px 22px rgba(138, 208, 25, 0.45);
+  --sh-glow-teal: 0 0 0 1px rgba(15, 183, 166, 0.25), 0 10px 30px rgba(15, 183, 166, 0.25);
+
+  // ── Fundo do app ──
+  --app-bg:
+    radial-gradient(120% 90% at 100% -10%, #e9f4d6 0%, transparent 38%),
+    radial-gradient(120% 100% at -10% 0%, #d6efea 0%, transparent 42%),
+    var(--paper);
+
+  // ── Tipografia ──
+  --font:    'Plus Jakarta Sans', system-ui, sans-serif;
+  --display: 'Space Grotesk', var(--font);
+
+  // ── Texto longo (corpo do artigo do blog — styles/_blog-prose.scss) ──
+  --prose-link:     var(--teal-deep);
+  --prose-code-bg:  rgba(6, 35, 31, 0.06);
+  --prose-quote-bg: rgba(15, 183, 166, 0.08);
+  --prose-quote-bar: var(--teal);
+
+  // ══ PONTE DE COMPATIBILIDADE ═════════════════════════════════════════════════
+  // Tokens legados mapeados para o novo sistema — todas as telas existentes
+  // adotam a paleta nova sem mudança de classe. Não usar em código novo.
+  --topbar-dark:       var(--ink);
+  --topbar-mid:        var(--ink-2);
+  --topbar-light:      var(--teal-deep);
+
+  --green-active:      var(--lime-deep);
+  --green-soft:        var(--lime);
+  --green-title:       var(--teal-deep);
+  --green-cta-a:       var(--lime);
+  --green-cta-b:       var(--lime-deep);
+
+  --button-teal:       var(--teal-deep);
+  --button-teal-light: var(--teal);
+  --button-teal-dark:  var(--teal-ink);
+
+  --frame-black:       var(--ink);
+  --shadow-dark:       rgba(0, 0, 0, 0.45);
+  --border-soft:       var(--line-2);
+
+  --card-bg:           var(--surface);
+  --card-soft:         var(--surface-2);
+  --panel-mint:        var(--surface-2);
+  --panel-bg:          var(--paper-2);
+  --card-blue-soft:    var(--surface-2);
+
+  --gray-icon:         var(--text-dim);
+  --gray-toggle:       #9AA8A1;
+  --gray-text:         var(--text);
+
+  --gold-light:        #FFD76E;
+  --bronze:            #C77B43;
+
+  --text-dark:         var(--text);
+  --text-muted:        var(--text-dim);
+
+  --teal-light:        var(--teal);
+  --teal-dark:         var(--teal-deep);
+  --navy:              var(--ink);
+  --background:        var(--paper);
+  --border:            var(--line-2);
+  --orange:            var(--gold-deep);
+  --orange-dark:       var(--bronze);
+  --green-success:     var(--lime-deep);
+  --green-xp:          var(--lime);
+  --gray-locked:       var(--text-dim);
+  --silver:            #AFB4B3;
+  --text-primary:      var(--text);
+  --text-secondary:    var(--text-mid);
+  --nav-link-inactive: rgba(255, 255, 255, 0.75);
+
+  --danger:            var(--coral-deep);
+  --warning:           var(--gold);
+  --purple:            var(--violet);
+  --orange-streak:     #FF8A3D;
+
+  --wrong:             var(--coral-deep);
+  --wrong-soft:        rgba(255, 107, 94, 0.14);
+
+  --soft-bg:           var(--surface-2);
+  --teal-soft:         rgba(15, 183, 166, 0.12);
+  --ok-soft:           rgba(183, 242, 61, 0.22);
+  --warn-soft:         rgba(255, 197, 61, 0.22);
+  --warn-fg:           #8A6100;
+  --chip-bg:           var(--paper-2);
+  --track-bg:          var(--paper-2);
+  --cell-bg:           #CBD8CF;
+  --cell-fg:           #5E7068;
+
+  --radius-card:  var(--r-lg);
+  --radius-tile:  var(--r-md);
+  --radius-item:  var(--r-sm);
+  --radius-pill:  999px;
+  --shadow-card:  var(--sh-card);
+  --shadow-soft:  var(--sh-soft);
+  --shadow-nav:   0 4px 18px rgba(6, 36, 33, 0.18);
+  --shadow-btn:   var(--sh-lime);
+}
+
+// ─── Tema: Royal Sunset — fundo lilás/pêssego, energia laranja, palco roxo ────
+html[data-theme='sunset'] {
+  --paper:   #F4ECF2;
+  --paper-2: #ECE0EA;
+  --ink:     #241338;
+  --ink-2:   #3A2354;
+  --lime:      #F76B3C;
+  --lime-deep: #D9542B;
+  --sh-lime:   0 6px 22px rgba(217, 84, 43, 0.40);
+  --stage-c1:  #43285E;
+  --stage-c2:  #241338;
+  --app-bg:
+    radial-gradient(120% 90% at 100% -10%, #ffe4d1 0%, transparent 38%),
+    radial-gradient(120% 100% at -10% 0%, #e8dcf2 0%, transparent 42%),
+    var(--paper);
+  --line:   rgba(36, 19, 56, 0.09);
+  --line-2: rgba(36, 19, 56, 0.14);
+  --ok-soft:   rgba(247, 107, 60, 0.18);
+}
+
+// ─── Tema: Coral Editorial — creme, serifada, cantos retos, marca coral ───────
+html[data-theme='editorial'] {
+  --paper:   #F7F2E8;
+  --paper-2: #F0E8D8;
+  --ink:     #1E1B16;
+  --ink-2:   #2C2820;
+  --teal:      #FF6B5E;
+  --teal-deep: #E24B3E;
+  --teal-ink:  #5A170F;
+  --lime:      #1FA98C;
+  --lime-deep: #15826B;
+  --sh-lime:   0 6px 22px rgba(21, 130, 107, 0.35);
+  --sh-glow-teal: 0 0 0 1px rgba(226, 75, 62, 0.25), 0 10px 30px rgba(226, 75, 62, 0.22);
+  --stage-c1:  #33302A;
+  --stage-c2:  #181612;
+  --app-bg:
+    radial-gradient(120% 90% at 100% -10%, #f7e7d4 0%, transparent 38%),
+    radial-gradient(120% 100% at -10% 0%, #eee4cf 0%, transparent 42%),
+    var(--paper);
+  --line:   rgba(30, 27, 22, 0.10);
+  --line-2: rgba(30, 27, 22, 0.16);
+  --display: 'Playfair Display', serif;
+  --r-xl: 20px;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --ok-soft:   rgba(31, 169, 140, 0.18);
+  --teal-soft: rgba(255, 107, 94, 0.12);
+}
+
+// ─── Tema: Aqua Pop — azul-céu + sol, bem arredondado ─────────────────────────
+html[data-theme='aqua'] {
+  --paper:   #E4F2F9;
+  --paper-2: #D7EAF4;
+  --ink:     #062A3A;
+  --ink-2:   #0A3B50;
+  --teal:      #22B7E6;
+  --teal-deep: #118FB8;
+  --teal-ink:  #063346;
+  --lime:      #FFD23F;
+  --lime-deep: #E8B411;
+  --sh-lime:   0 6px 22px rgba(232, 180, 17, 0.40);
+  --sh-glow-teal: 0 0 0 1px rgba(34, 183, 230, 0.25), 0 10px 30px rgba(34, 183, 230, 0.25);
+  --stage-c1:  #0C4763;
+  --stage-c2:  #051E2B;
+  --app-bg:
+    radial-gradient(120% 90% at 100% -10%, #fff3c9 0%, transparent 38%),
+    radial-gradient(120% 100% at -10% 0%, #d2f1ff 0%, transparent 42%),
+    var(--paper);
+  --line:   rgba(6, 42, 58, 0.10);
+  --line-2: rgba(6, 42, 58, 0.15);
+  --r-xl: 40px;
+  --r-lg: 34px;
+  --r-md: 24px;
+  --r-sm: 16px;
+  --ok-soft:   rgba(255, 210, 63, 0.25);
+}
+
+// ─── Modo escuro (compõe com qualquer tema) ───────────────────────────────────
+html.dark {
+  color-scheme: dark;
+
+  --paper:     #081512;
+  --paper-2:   #0D1E1A;
+  --surface:   #122522;
+  --surface-2: #0F1F1C;
+  --text:      #E8F2F0;
+  --text-mid:  #B8C8C5;
+  --text-dim:  #8AA09C;
+  --line:      rgba(255, 255, 255, 0.07);
+  --line-2:    rgba(255, 255, 255, 0.12);
+  --gray-toggle: #5C6A67;
+  --gray-text:   #D5DEDC;
+
+  --app-bg:
+    radial-gradient(120% 90% at 100% -10%, #11271c 0%, transparent 40%),
+    radial-gradient(120% 100% at -10% 0%, #0c211f 0%, transparent 44%),
+    var(--paper);
+
+  --sh-soft: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.35);
+  --sh-card: 0 4px 14px rgba(0, 0, 0, 0.40), 0 24px 50px rgba(0, 0, 0, 0.40);
+
+  --wrong-soft: rgba(255, 107, 94, 0.18);
+  --warn-soft:  rgba(255, 197, 61, 0.16);
+  --warn-fg:    #FFD984;
+  --ok-soft:    rgba(183, 242, 61, 0.16);
+  --teal-soft:  rgba(15, 183, 166, 0.16);
+  --soft-bg:    var(--surface-2);
+  --chip-bg:    var(--paper-2);
+  --track-bg:   #24403C;
+  --cell-bg:    #24403C;
+  --cell-fg:    #9FB5B1;
+
+  --prose-link:      var(--lime);
+  --prose-code-bg:   rgba(255, 255, 255, 0.07);
+  --prose-quote-bg:  rgba(183, 242, 61, 0.07);
+  --prose-quote-bar: var(--lime);
+
+  input, select, textarea {
+    background: var(--surface-2) !important;
+    color: var(--text) !important;
+    border-color: var(--line-2) !important;
+  }
+
+  .skeleton-card, .skeleton {
+    background: linear-gradient(90deg, #16302d 25%, #1d3b37 50%, #16302d 75%);
+    background-size: 200% 100%;
+  }
+  .error-banner {
+    background: #3a1f1c;
+    color: #ffb4ab;
+  }
+
+  /* Nav: o item ativo usa --ink (escuro) e some no fundo escuro — usa o verde neon da marca,
+     com o mesmo brilho (--sh-lime) dos demais elementos lime do sistema. */
+  .hdr-nav a.active { background: var(--lime); color: #04201d; box-shadow: var(--sh-lime); }
+
+  /* Roleta: nome da trilha usa --ink (fixo escuro) → clareia para não ficar preto no dark. */
+  .tc-name { color: var(--text); }
+}
+
+// ─── Base ─────────────────────────────────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+// Coração (vidas): mesmo ícone do app — Material "favorite" em coral; perdido = "heart_broken" apagado.
+.material-icons.heart-ic {
+  color: var(--coral);
+  font-size: 1.15em;
+  line-height: 1;
+  vertical-align: -0.18em;
+
+  &.lost { color: rgba(255, 255, 255, 0.22); }
+}
+
+html, body {
+  overflow-x: hidden;   // evita scroll lateral do header full-bleed (100vw)
+}
+
+body {
+  color-scheme: light;
+  font-family: var(--font);
+  color: var(--text-primary);
+  margin: 0;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Fundo do app numa camada FIXA dedicada, em vez de `background-attachment: fixed`
+// no body. O fundo fixo do body, ao rolar uma página com imagem grande (ex.: enunciado
+// do simulado), deixava "fantasmas"/faixas da imagem no rodapé — artefato de repaint do
+// compositor. Uma camada `position: fixed` própria é composta sem esse efeito. O visual
+// é idêntico: o gradiente continua ancorado à viewport e reage a tema/dark via --app-bg.
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--app-bg);
+  pointer-events: none;
+}
+
+html.dark body { color-scheme: dark; }
+
+// Ícone Lottie no meio de um título/texto (substitui emoji): alinha pelo centro da linha.
+.lottie-inline { vertical-align: middle; margin: -0.2em 0.1em 0; }
+
+// Números/valores gamificados sempre em display
+.display-num {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+// ─── Card base (bento) ────────────────────────────────────────────────────────
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-soft);
+  padding: 22px;
+}
+
+// Plan cards precisam de overflow visível para as tags flutuantes ("Mais popular", "Plano atual")
+.card.plan-card {
+  overflow: visible !important;
+}
+
+.card-header-bar {
+  background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+  color: #fff;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+// ─── Botões (Design System §6) ────────────────────────────────────────────────
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: linear-gradient(170deg, var(--lime) 0%, var(--lime-deep) 100%);
+  color: var(--teal-ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+    box-shadow: var(--sh-lime);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  @extend .btn-primary;
+  background: transparent;
+  color: var(--teal-deep);
+  border: 2px solid var(--teal-deep);
+
+  &:hover {
+    background: var(--teal-soft);
+    box-shadow: none;
+    filter: none;
+  }
+}
+
+.btn-danger {
+  @extend .btn-primary;
+  background: linear-gradient(170deg, var(--coral) 0%, var(--coral-deep) 100%);
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 22px rgba(226, 75, 62, 0.40);
+  }
+}
+
+.btn-ink {
+  @extend .btn-primary;
+  background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 10px 26px rgba(6, 36, 33, 0.35);
+  }
+}
+
+// ─── Snackbar / notificações ───────────────────────────────────────────────────
+// Força direta no surface (MDC v21 ignora apenas custom properties em alguns builds)
+.snack-success .mdc-snackbar__surface {
+  background-color: #0A8C7E !important;  // --teal-deep
+}
+
+.snack-error .mdc-snackbar__surface {
+  background-color: #B23227 !important;  // coral escuro
+}
+
+.snack-warning .mdc-snackbar__surface {
+  background-color: #8A6100 !important;  // âmbar escuro
+}
+
+.snack-info .mdc-snackbar__surface {
+  background-color: #0A332E !important;  // --ink-2
+}
+
+.snack-success,
+.snack-error,
+.snack-warning,
+.snack-info {
+  .mdc-snackbar__surface {
+    border-radius: 10px !important;
+  }
+
+  .mdc-snackbar__label,
+  .mat-mdc-snack-bar-label {
+    color: #fff !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  Alto contraste (acessibilidade) — classe `high-contrast` no <html> (ThemeService)
+//  Sobrescreve os tokens de texto/borda para o máximo de contraste. Funciona sobre
+//  qualquer tema (claro e escuro) e reforça o foco visível.
+// ══════════════════════════════════════════════════════════════════════════════
+html.high-contrast {
+  --text:      #000000;
+  --text-mid:  #16211E;  // texto secundário quase preto
+  --text-dim:  #33413C;  // texto terciário legível (era cinza claro)
+  --line:      rgba(6, 35, 31, 0.42);  // bordas fortes
+  --line-2:    rgba(6, 35, 31, 0.68);
+  --surface:   #FFFFFF;
+  --surface-2: #F1F4F1;
+  --paper-2:   #E4E9E4;
+  --gray-icon: #33413C;
+  --prose-link:     #04473F;
+  --prose-code-bg:  #E4E9E4;
+  --prose-quote-bg: #EAF1EE;
+}
+
+html.high-contrast.dark {
+  --text:      #FFFFFF;
+  --text-mid:  #E8F1EE;
+  --text-dim:  #C2D2CD;
+  --line:      rgba(255, 255, 255, 0.34);
+  --line-2:    rgba(255, 255, 255, 0.54);
+  --surface:   #0E201C;
+  --surface-2: #0B1A17;
+  --paper:     #030C0A;
+  // O bloco claro acima define --paper-2 (#E4E9E4); sem redefinir aqui, ele vazava no escuro e
+  // deixava claro tudo o que usa --panel-bg/--chip-bg (ex.: abas em pílula do Perfil e do Blog).
+  --paper-2:   #071512;
+  --gray-icon: #C2D2CD;
+  --prose-link:     #D6FF7A;
+  --prose-code-bg:  #13302B;
+  --prose-quote-bg: #10261F;
+}
+
+// Foco sempre visível e forte no modo alto contraste (teclado/acessibilidade).
+html.high-contrast :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+// Bordas de cards/campos ficam explícitas (não some no fundo).
+html.high-contrast .card,
+html.high-contrast .bento,
+html.high-contrast input,
+html.high-contrast select,
+html.high-contrast textarea {
+  border-color: var(--line-2);
+}

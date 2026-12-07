@@ -1,0 +1,21 @@
+<a class="bc" [routerLink]="['/blog', post.slug]">
+  <div class="bc-cover" [style.background]="category()?.cover ?? 'var(--teal)'">
+    @if (cover()) {
+      <img [src]="cover()" [alt]="post.title" loading="lazy" (error)="coverFailed.set(true)" />
+    } @else {
+      <span class="bc-cover-word" aria-hidden="true">{{ category()?.word ?? 'Blog' }}</span>
+    }
+  </div>
+  <div class="bc-body">
+    <span class="bc-cat">{{ post.categoryLabel }}</span>
+    @if (headingLevel === 3) {
+      <h3 class="bc-title">{{ post.title }}</h3>
+    } @else {
+      <h2 class="bc-title">{{ post.title }}</h2>
+    }
+    @if (post.excerpt) { <p class="bc-excerpt">{{ post.excerpt }}</p> }
+    <span class="bc-meta">
+      @if (date()) { {{ date() }} · }{{ post.readingMinutes }} min de leitura
+    </span>
+  </div>
+</a>

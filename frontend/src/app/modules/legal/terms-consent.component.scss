@@ -1,0 +1,81 @@
+.tc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000; // acima de onboarding/recompensa — o aceite vem primeiro
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 40, 35, 0.55);
+  backdrop-filter: blur(3px);
+  animation: tcFade 0.2s ease;
+}
+
+.tc-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 30px 26px;
+  text-align: center;
+
+  h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 14px 0 8px;
+  }
+}
+
+.tc-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-blue-soft, #dff3f2);
+  color: var(--button-teal);
+
+  .material-icons { font-size: 30px; }
+}
+
+.tc-sub {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+
+.tc-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--button-teal);
+  text-decoration: none;
+
+  .material-icons { font-size: 18px; }
+  &:hover { text-decoration: underline; }
+}
+
+.tc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  button { width: 100%; padding: 14px; font-size: 15px; }
+}
+
+.tc-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@keyframes tcFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .tc-overlay { animation: none; } }

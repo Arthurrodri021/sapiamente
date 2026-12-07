@@ -1,0 +1,63 @@
+<div class="auth-page">
+  <div class="auth-card card contact-card">
+    @if (loggedIn()) {
+      <button type="button" class="back-link" (click)="goBack()">
+        <span class="material-icons">arrow_back</span> Voltar
+      </button>
+    }
+    <h1>Fale Conosco</h1>
+    <p class="subtitle">Tem uma dúvida, sugestão ou problema? Envie sua mensagem que respondemos por e-mail.</p>
+
+    @if (sent()) {
+      <div class="contact-success">
+        <span class="material-icons">mark_email_read</span>
+        <h2>Mensagem enviada!</h2>
+        <p>Recebemos seu contato e vamos responder no e-mail informado.</p>
+        <button type="button" class="btn-primary submit-btn" (click)="sendAnother()">Enviar outra mensagem</button>
+        @if (loggedIn()) {
+          <p class="link"><a (click)="goBack()">Voltar</a></p>
+        } @else {
+          <p class="link"><a routerLink="/auth/login">Voltar ao login</a></p>
+        }
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="name">Nome</label>
+          <input id="name" type="text" formControlName="name" placeholder="Seu nome" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" formControlName="email" placeholder="seu@email.com" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="topic">Tema</label>
+          <select id="topic" formControlName="topic">
+            <option value="" disabled>Selecione um tema…</option>
+            @for (t of topics(); track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="message">Mensagem</label>
+          <textarea id="message" formControlName="message" rows="6"
+                    placeholder="Escreva sua mensagem (mín. 10 caracteres)…"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary submit-btn" [disabled]="loading()">
+          {{ loading() ? 'Enviando...' : 'Enviar mensagem' }}
+        </button>
+      </form>
+
+      @if (loggedIn()) {
+        <p class="link"><a (click)="goBack()">Voltar</a></p>
+      } @else {
+        <p class="link"><a routerLink="/auth/login">Voltar ao login</a></p>
+      }
+    }
+  </div>
+</div>

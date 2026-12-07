@@ -1,0 +1,186 @@
+// Início (Handoff "Tela Início") — hero + ofensiva + continuar trilha.
+// Classes globais reutilizadas: .kicker/.sec-head (tema), .btn-lime, .card.bento.
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+// ── ① Hero: saudação (esq.) + card Ofensiva (dir.) ───────────────────────────
+.hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 6px 0 20px;
+
+  .hero-left .kicker {
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--teal-deep);
+  }
+  .hero-left h1 {
+    font-family: var(--display); font-size: 40px; font-weight: 700;
+    letter-spacing: -0.5px; color: var(--text); margin: 4px 0 6px;
+  }
+  .hero-left .sub { font-size: 15px; font-weight: 600; color: var(--text-mid); margin: 0; }
+}
+
+.daily {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--ink);
+  border-radius: var(--r-md);
+  padding: 14px 20px;
+  box-shadow: var(--sh-card);
+  color: #fff;
+
+  .daily-info { display: flex; flex-direction: column; line-height: 1.3; }
+  .dt {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--lime);
+  }
+  .dv { font-size: 21px; color: #fff; }
+  .ds { font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.65); }
+}
+
+// ── Filtro de módulo (seção) da Trilha de progresso ───────────────────────────
+// Reusa o combo global (.rf-group/.rf-label/.rf-combo) do filtro da Trilha.
+.sec-filter {
+  display: flex;
+  margin: 0 0 12px;
+}
+
+// ── Trilha de progresso (primeiro card) ───────────────────────────────────────
+// Espaçamento padrão do sistema até o próximo card (mesmo gap do .dash-top.single).
+.card.bento { margin-bottom: 22px; }
+
+// ── ② Continuar trilha ────────────────────────────────────────────────────────
+.dash-top.single { margin-bottom: 22px; }
+// Card da Liga semanal no Início (mesmo espaçamento entre cards).
+.dash-league { display: block; margin-bottom: 22px; }
+
+.continue-card {
+  // Coluna única: todos os elementos alinhados à esquerda; a barra atravessa
+  // o card quase até o fim e o CTA fica abaixo dela, na mesma linha vertical.
+  display: flex; flex-direction: column; align-items: flex-start;
+  border-radius: var(--r-lg);
+  background: radial-gradient(120% 120% at 100% 0%, var(--stage-c1), var(--stage-c2));
+  color: #fff; padding: 26px 28px;
+  box-shadow: var(--sh-card);
+
+  .cc-info { width: 100%; }
+
+  .cc-kick {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--lime);
+  }
+  .cc-title {
+    font-family: var(--display); font-size: 26px; font-weight: 700;
+    letter-spacing: -0.4px; margin: 6px 0 4px; color: #fff;
+  }
+  .cc-sub { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.78); margin: 0 0 14px; }
+
+  .cc-prog {
+    display: flex; align-items: baseline; justify-content: space-between;
+    width: 96%;
+    font-size: 12px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.8px; color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 7px;
+
+    b { font-size: 17px; color: var(--lime); letter-spacing: -0.3px; }
+  }
+  .cc-bar {
+    width: 96%; height: 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16); overflow: hidden;
+
+    i {
+      display: block; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--lime), var(--lime-deep));
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  .cc-row { margin-top: 18px; }
+
+  &.empty .cc-sub { margin-bottom: 0; }
+}
+
+@media (max-width: 720px) {
+  .hero-head .hero-left h1 { font-size: 30px; }
+  .continue-card .cc-prog,
+  .continue-card .cc-bar { width: 100%; }
+}
+
+// ── Ad Slot (plano gratuito) ──────────────────────────────────────────────────
+.ad-slot {
+  background: var(--surface);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ad-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+}
+
+.ad-content {
+  width: 100%;
+  min-height: 90px;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-placeholder {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.ad-upgrade-hint {
+  font-size: 12px;
+  color: var(--teal-deep);
+  text-decoration: none;
+  font-weight: 600;
+
+  &:hover { text-decoration: underline; }
+}
+
+// ── Loading ───────────────────────────────────────────────────────────────────
+.dash-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: var(--text-dim);
+  font-size: 16px;
+}
+
+/* Rodapé com a versão do sistema */
+.dash-footer {
+  margin-top: 28px;
+  padding: 16px 0 6px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  opacity: 0.75;
+
+  a {
+    color: var(--teal-deep);
+    font-weight: 700;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+
+  .dot { margin: 0 8px; }
+}

@@ -1,0 +1,132 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  padding: 32px 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px 52px;
+
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--button-teal);
+  transition: opacity 0.2s;
+
+  .material-icons { font-size: 18px; }
+  &:hover { opacity: 0.75; }
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  margin: 0 0 32px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: #fff;
+    font-family: 'Roboto', 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder { color: var(--gray-icon); }
+
+    &:focus {
+      border-color: var(--button-teal);
+      box-shadow: 0 0 0 3px rgba(8, 123, 125, 0.12);
+    }
+  }
+
+  textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  font-size: 15px;
+}
+
+.link {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  a {
+    color: var(--button-teal);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.contact-success {
+  text-align: center;
+  padding: 12px 0;
+
+  .material-icons {
+    font-size: 56px;
+    color: var(--success, #4ADE80);
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 12px 0 6px;
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    margin: 0 0 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-card { padding: 36px 28px; }
+}

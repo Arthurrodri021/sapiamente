@@ -1,0 +1,41 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      # Economia de cota do Neon (free tier): o pool NÃO segura conexões ociosas e o
+      # keepalive fica desligado, para que o compute do Neon realmente hiberne
+      # (scale-to-zero) em períodos sem tráfego, em vez de ser mantido acordado 24/7.
+      # Trade-off: após ociosidade há um cold start; por isso connection-timeout sobe
+      # para 30s (o Neon pode demorar a religar). Reverter para minimum-idle > 0 e
+      # reativar keepalive-time quando o banco estiver em um plano pago sem cota de compute.
+      minimum-idle: 0
+      keepalive-time: 0
+      idle-timeout: 300000       # 5 min — fecha conexões ociosas e deixa o Neon suspender
+      connection-timeout: 30000  # 30s — tolera o cold start do Neon ao religar
+
+  jpa:
+    show-sql: false
+    hibernate:
+      # Flyway é a fonte de verdade do schema. Usamos 'none' (como em dev): o
+      # schema tem colunas NUMERIC onde o Java usa double (ex.: exam_attempts.percentage,
+      # accuracy_percentage), o que é proposital e funciona em runtime, mas o
+      # 'validate' do Hibernate reprova (numeric vs float8). Para voltar a 'validate'
+      # seria preciso reconciliar entidade×coluna em várias tabelas (tarefa futura).
+      ddl-auto: none
+
+logging:
+  level:
+    com.platform: INFO
+    root: WARN
+    org.flywaydb: INFO
+
+# Swagger/OpenAPI desativado em produção (não expor a superfície da API).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

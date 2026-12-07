@@ -1,0 +1,162 @@
+<!-- ── Criar / editar desafio ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title">
+    <span class="material-icons">emoji_events</span>
+    {{ editingId() ? 'Editar desafio' : 'Criar desafio' }}
+  </h3>
+  <p class="adm-card-sub">
+    As metas valem para o aluno: o progresso avança conforme ele joga (roleta/simulado) e a
+    recompensa (XP/moedas) é creditada ao concluir. O código é normalizado para maiúsculas.
+  </p>
+
+  <div class="chal-form">
+    <div class="chal-field span-2">
+      <label>Código</label>
+      <input class="adm-input" placeholder="RESPONDA10" style="text-transform: uppercase;"
+             [ngModel]="form().code" (ngModelChange)="updateForm('code', $event)" />
+    </div>
+    <div class="chal-field span-2">
+      <label>Título</label>
+      <input class="adm-input" placeholder="Responda 10 questões"
+             [ngModel]="form().title" (ngModelChange)="updateForm('title', $event)" />
+    </div>
+    <div class="chal-field span-full">
+      <label>Descrição</label>
+      <input class="adm-input" placeholder="Descrição opcional do desafio"
+             [ngModel]="form().description" (ngModelChange)="updateForm('description', $event)" />
+    </div>
+    <div class="chal-field">
+      <label>Escopo</label>
+      <select class="adm-input" [ngModel]="form().scope" (ngModelChange)="updateForm('scope', $event)">
+        @for (s of scopes; track s) { <option [value]="s">{{ scopeLabel[s] }}</option> }
+      </select>
+    </div>
+    <div class="chal-field">
+      <label>Meta</label>
+      <select class="adm-input" [ngModel]="form().goalType" (ngModelChange)="updateForm('goalType', $event)">
+        @for (g of goalTypes; track g) { <option [value]="g">{{ goalLabel[g] }}</option> }
+      </select>
+    </div>
+    <div class="chal-field">
+      <label>Alvo</label>
+      <input class="adm-input" type="number" min="1" placeholder="10"
+             [ngModel]="form().goalTarget" (ngModelChange)="updateForm('goalTarget', $event)" />
+    </div>
+    @if (contentAware()) {
+      <div class="chal-field span-2">
+        <label>Conteúdo (disciplina)</label>
+        <select class="adm-input" [ngModel]="form().contentFilter" (ngModelChange)="updateForm('contentFilter', $event)">
+          <option value="">Qualquer conteúdo</option>
+          @for (s of subjects(); track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      </div>
+    }
+    <div class="chal-field">
+      <label>Ativo</label>
+      <label class="adm-switch">
+        <input type="checkbox" [ngModel]="form().active" (ngModelChange)="updateForm('active', $event)" />
+        <span class="adm-switch-track"></span>
+      </label>
+    </div>
+    <div class="chal-field">
+      <label>Recompensa XP</label>
+      <input class="adm-input" type="number" min="0" placeholder="50"
+             [ngModel]="form().rewardXp" (ngModelChange)="updateForm('rewardXp', $event)" />
+    </div>
+    <div class="chal-field">
+      <label>Recompensa moedas</label>
+      <input class="adm-input" type="number" min="0" placeholder="20"
+             [ngModel]="form().rewardCoins" (ngModelChange)="updateForm('rewardCoins', $event)" />
+    </div>
+    <div class="chal-field">
+      <label>Início (opcional)</label>
+      <input class="adm-input" type="date"
+             [ngModel]="form().startsAt" (ngModelChange)="updateForm('startsAt', $event)" />
+    </div>
+    <div class="chal-field">
+      <label>Término (opcional)</label>
+      <input class="adm-input" type="date"
+             [ngModel]="form().endsAt" (ngModelChange)="updateForm('endsAt', $event)" />
+    </div>
+  </div>
+
+  <div class="chal-actions">
+    <button class="adm-btn teal" [disabled]="!canSave()" (click)="save()">
+      <span class="material-icons">{{ editingId() ? 'save' : 'add' }}</span>
+      {{ saving() ? 'Salvando…' : (editingId() ? 'Salvar' : 'Criar') }}
+    </button>
+    @if (editingId()) {
+      <button class="adm-btn sm" (click)="resetForm()">
+        <span class="material-icons">close</span> Cancelar
+      </button>
+    }
+  </div>
+</div>
+
+<!-- ── Lista ── -->
+<div class="adm-card">
+  <h3 class="adm-card-title"><span class="material-icons">list</span>Desafios cadastrados</h3>
+
+  @if (loading()) {
+    <app-admin-spinner label="Aguarde" />
+  } @else if (loadError()) {
+    <div class="adm-empty">
+      <span class="material-icons">error_outline</span>
+      <b>Não foi possível carregar os desafios</b>
+      <button class="adm-btn sm" (click)="load()" style="margin-top: 8px;">
+        <span class="material-icons">refresh</span> Tentar novamente
+      </button>
+    </div>
+  } @else if (challenges().length > 0) {
+    <div class="adm-table-wrap">
+      <table class="adm-table">
+        <thead>
+          <tr>
+            <th>Código</th><th>Título</th><th>Escopo</th><th>Meta</th><th>Recompensa</th>
+            <th>Janela</th><th>Status</th><th style="width: 220px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of challenges(); track c.id) {
+            <tr>
+              <td><b style="font-family: var(--display); letter-spacing: 0.5px;">{{ c.code }}</b></td>
+              <td>{{ c.title }}</td>
+              <td>{{ scopeLabel[c.scope] }}</td>
+              <td>
+                {{ goalLabel[c.goalType] }} · {{ c.goalTarget }}
+                @if (c.contentFilter) { <span class="adm-tag" style="margin-left: 6px;">{{ c.contentFilter }}</span> }
+              </td>
+              <td>{{ c.rewardXp }} XP / {{ c.rewardCoins }} 🪙</td>
+              <td>{{ (c.startsAt ?? '—') }} → {{ (c.endsAt ?? '—') }}</td>
+              <td>
+                <span class="adm-tag" [class]="c.active ? 'ativo' : 'inativo'">
+                  {{ c.active ? 'ativo' : 'inativo' }}
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button class="adm-btn sm" (click)="edit(c)">
+                    <span class="material-icons">edit</span> Editar
+                  </button>
+                  <button class="adm-btn sm" (click)="toggleActive(c)">
+                    <span class="material-icons">{{ c.active ? 'toggle_off' : 'toggle_on' }}</span>
+                    {{ c.active ? 'Desativar' : 'Ativar' }}
+                  </button>
+                  <button class="adm-btn sm danger" (click)="remove(c)">
+                    <span class="material-icons">delete</span> Remover
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="adm-empty">
+      <span class="material-icons">emoji_events</span>
+      <b>Nenhum desafio cadastrado</b>
+      <span>Crie o primeiro desafio no formulário acima.</span>
+    </div>
+  }
+</div>

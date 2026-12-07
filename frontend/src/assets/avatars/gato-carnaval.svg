@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <rect width="320" height="320" fill="#FFE6F2"/>
+  <g transform="translate(160,160) scale(2.5)">
+    <rect x="-48" y="-33.5" width="4" height="7" rx="1" fill="#F25C8E" transform="rotate(30 -46 -30)"/>
+    <circle cx="44" cy="-34" r="2.6" fill="#FFC93C"/>
+    <rect x="-52" y="6.5" width="4" height="7" rx="1" fill="#4FB3E8" transform="rotate(70 -50 10)"/>
+    <circle cx="50" cy="8" r="2.6" fill="#7BD389"/>
+    <rect x="-40" y="-49.5" width="4" height="7" rx="1" fill="#FFC93C" transform="rotate(110 -38 -46)"/>
+    <circle cx="36" cy="-48" r="2.6" fill="#4FB3E8"/>
+    <rect x="-46" y="30.5" width="4" height="7" rx="1" fill="#7BD389" transform="rotate(150 -44 34)"/>
+    <circle cx="44" cy="32" r="2.6" fill="#F25C8E"/>
+    <path d="M-36 -26 L-30 -54 L-8 -34 Z" fill="#9AA1AD"/>
+    <path d="M-29 -31 L-26 -45 L-17 -34 Z" fill="#F4C7D4"/>
+    <path d="M36 -26 L30 -54 L8 -34 Z" fill="#9AA1AD"/>
+    <path d="M29 -31 L26 -45 L17 -34 Z" fill="#F4C7D4"/>
+    <circle cx="0" cy="0" r="40" fill="#A7AEB9"/>
+    <path d="M-20 8 L-40 4" fill="none" stroke="#9A93B5" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-20 14 L-40 16" fill="none" stroke="#9A93B5" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 8 L40 4" fill="none" stroke="#9A93B5" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 14 L40 16" fill="none" stroke="#9A93B5" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-4 12 L4 12 L0 17 Z" fill="#E98FA6"/>
+    <path d="M0 17 Q0 23 -6 24" fill="none" stroke="#5A616B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M0 17 Q0 23 6 24" fill="none" stroke="#5A616B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-30 -6 Q-22 -18 -6 -10 Q0 -7 6 -10 Q22 -18 30 -6 Q30 7 16 7 Q6 7 0 0 Q-6 7 -16 7 Q-30 7 -30 -6 Z" fill="#8E4FD6"/>
+    <path d="M26 -11 Q36 -28 32 -36 Q28 -24 22 -14 Z" fill="#F25C8E"/>
+    <circle cx="0" cy="-5" r="2" fill="#FFC93C"/>
+    <circle cx="-27" cy="-4" r="1.6" fill="#FFC93C"/>
+    <circle cx="27" cy="-4" r="1.6" fill="#FFC93C"/>
+    <circle cx="-15" cy="-3" r="7" fill="#FFFFFF"/>
+    <circle cx="15" cy="-3" r="7" fill="#FFFFFF"/>
+    <circle cx="-15" cy="-3" r="5" fill="#2BA37E"/>
+    <circle cx="15" cy="-3" r="5" fill="#2BA37E"/>
+    <circle cx="-15" cy="-3" r="2.2" fill="#15241F"/>
+    <circle cx="15" cy="-3" r="2.2" fill="#15241F"/>
+    <circle cx="-16" cy="-4.5" r="1.2" fill="#FFFFFF"/>
+    <circle cx="14" cy="-4.5" r="1.2" fill="#FFFFFF"/>
+  </g>
+</svg>

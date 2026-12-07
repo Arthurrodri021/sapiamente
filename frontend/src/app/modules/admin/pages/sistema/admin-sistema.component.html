@@ -1,0 +1,143 @@
+@if (loading()) {
+  <app-admin-spinner label="Aguarde" />
+} @else if (error() && !data()) {
+  <div class="adm-card adm-empty">
+    <span class="material-icons">error_outline</span>
+    <b>Erro ao carregar</b>
+    <span>Não foi possível buscar as métricas do sistema.</span>
+    <button class="adm-btn sm" (click)="load()">
+      <span class="material-icons">refresh</span> Tentar novamente
+    </button>
+  </div>
+} @else if (data(); as d) {
+
+  <div class="adm-toolbar">
+    <span class="adm-muted" style="font-size: 12.5px;">
+      Desde o boot · Micrometer
+      @if (updatedAt(); as t) { · atualizado às <span class="adm-mono">{{ t | date:'HH:mm:ss' }}</span> }
+    </span>
+    <div class="adm-toolbar-end">
+      <button class="adm-btn sm" (click)="load()">
+        <span class="material-icons">refresh</span> Atualizar
+      </button>
+    </div>
+  </div>
+
+  <div class="adm-charts-row">
+    <div class="adm-card adm-chart-block">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">bar_chart</span>Endpoints mais acessados</h3>
+          <p class="adm-card-sub">Por contagem de requisições (desde o boot)</p>
+        </div>
+      </div>
+      @if (topEndpoints().length > 0) {
+        <adm-bar-chart [data]="topEndpoints()" color="var(--a-teal)" />
+      } @else {
+        <div class="adm-empty"><span class="material-icons">hourglass_empty</span><span>Sem requisições registradas ainda.</span></div>
+      }
+    </div>
+
+    <div class="adm-card adm-chart-block">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">donut_large</span>Status HTTP</h3>
+          <p class="adm-card-sub">{{ d.system.totalRequests | number:'1.0-0' }} requisições por classe</p>
+        </div>
+      </div>
+      @if (donutSegments().length > 0) {
+        <adm-donut-chart [segments]="donutSegments()"
+                         [centerValue]="successRate() + '%'" centerLabel="2xx/3xx" />
+      } @else {
+        <div class="adm-empty"><span class="material-icons">hourglass_empty</span><span>Sem requisições registradas ainda.</span></div>
+      }
+    </div>
+  </div>
+
+  <div class="adm-grid-2">
+    <div class="adm-card">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">database</span>Pool HikariCP</h3>
+          <p class="adm-card-sub">Estado atual do pool de conexões do banco</p>
+        </div>
+      </div>
+      @if (d.system.dbPoolMax !== null) {
+        <div class="adm-pool" aria-hidden="true">
+          @for (b of poolBlocks(); track $index) { <i [class]="b"></i> }
+        </div>
+        <div class="adm-legend" style="justify-content: flex-start; margin-top: 0;">
+          <span><i style="background: var(--a-teal)"></i>Ativas <b>{{ d.system.dbPoolActive }}</b></span>
+          <span><i style="background: color-mix(in srgb, var(--a-accent) 45%, transparent)"></i>Ociosas <b>{{ d.system.dbPoolIdle }}</b></span>
+          <span><i style="background: var(--a-track)"></i>Máximo <b>{{ d.system.dbPoolMax }}</b></span>
+        </div>
+      } @else {
+        <div class="adm-empty"><span class="material-icons">info</span><span>Métricas do pool indisponíveis.</span></div>
+      }
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-head">
+        <div>
+          <h3 class="adm-card-title"><span class="material-icons">memory</span>Memória JVM</h3>
+          <p class="adm-card-sub">Heap usado × máximo</p>
+        </div>
+        <span class="adm-tag" [class.ok]="memPct() < 75" [class.warn]="memPct() >= 75 && memPct() < 90"
+              [class.err]="memPct() >= 90">{{ memPct() }}%</span>
+      </div>
+      <div class="adm-bar" [class.warn]="memPct() >= 75 && memPct() < 90" [class.err]="memPct() >= 90"
+           style="height: 8px;">
+        <i [style.width.%]="memPct()"></i>
+      </div>
+      <p class="adm-card-sub" style="margin: 10px 0 0;">
+        <span class="adm-mono">{{ d.system.jvmMemUsedMb | number:'1.0-0' }} MB</span> de
+        <span class="adm-mono">{{ d.system.jvmMemMaxMb | number:'1.0-0' }} MB</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="adm-card">
+    <div class="adm-card-head">
+      <div>
+        <h3 class="adm-card-title"><span class="material-icons">terminal</span>Logs ao vivo</h3>
+        <p class="adm-card-sub">Últimas linhas do stream (Loki)</p>
+      </div>
+      @if (d.system.liveLogsAvailable) {
+        <div class="adm-card-actions">
+          <div class="adm-pills">
+            <button type="button" class="adm-pill" [class.active]="levelFilter() === 'ALL'" (click)="levelFilter.set('ALL')">Todos</button>
+            @for (lv of levels; track lv) {
+              <button type="button" class="adm-pill" [class.active]="levelFilter() === lv" (click)="levelFilter.set(lv)">
+                {{ lv }} <span class="adm-chip-count">{{ levelCount(lv) }}</span>
+              </button>
+            }
+          </div>
+          <button type="button" class="adm-btn sm" (click)="togglePause()">
+            <span class="material-icons">{{ paused() ? 'play_arrow' : 'pause' }}</span>
+            {{ paused() ? 'Retomar' : 'Pausar' }}
+          </button>
+        </div>
+      }
+    </div>
+    @if (d.system.liveLogsAvailable) {
+      <div class="adm-logs">
+        @for (l of logs(); track $index) {
+          <div class="adm-log-line">
+            <span class="adm-log-time">{{ l.time | date:'HH:mm:ss' }}</span>
+            <span class="adm-log-level" [class]="l.level">{{ l.level }}</span>
+            <span class="adm-log-msg">{{ l.message }}</span>
+          </div>
+        } @empty {
+          <div class="adm-log-line"><span></span><span></span><span class="adm-log-msg">Nenhuma linha para este filtro.</span></div>
+        }
+      </div>
+    } @else {
+      <div class="adm-empty">
+        <span class="material-icons">cloud_off</span>
+        <b>Em breve</b>
+        <span>Configure <code>LOKI_URL</code> (stack de observabilidade) para ver os logs.</span>
+      </div>
+    }
+  </div>
+
+}

@@ -1,0 +1,88 @@
+<div class="blog">
+
+  <!-- ░░ HERO ░░ -->
+  <section class="bl-hero">
+    <div class="bl-hero-copy">
+      <span class="bl-eyebrow">Blog da Sapiamente</span>
+      <h1>Estude com estratégia, não só com esforço.</h1>
+      <p>Dicas de estudo, ENEM, vestibulares, concursos e as novidades da plataforma.</p>
+      <form class="bl-search" role="search" [class.open]="searchText" (ngSubmit)="search()" (click)="blInput.focus()">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input #blInput type="search" name="q" [(ngModel)]="searchText" placeholder="Buscar artigos"
+               aria-label="Buscar artigos" maxlength="120" />
+        <button type="submit">Buscar</button>
+      </form>
+    </div>
+    <img class="bl-mascot" src="assets/landing/mascot-answer.png" alt="" aria-hidden="true" />
+  </section>
+
+  @if (loading()) {
+    <app-mascot-loader label="Carregando artigos…" />
+  } @else if (error()) {
+    <div class="bl-state">
+      <span class="bl-state-ico" aria-hidden="true">⚠️</span>
+      <h2>Não foi possível carregar os artigos</h2>
+      <p>Verifique sua conexão e tente de novo.</p>
+      <button type="button" class="btn btn-primary" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (blogEmpty()) {
+    <div class="bl-state">
+      <span class="bl-state-ico" aria-hidden="true">✍️</span>
+      <h2>Em breve, novos artigos por aqui</h2>
+      <p>Estamos preparando conteúdos sobre estudo, ENEM, vestibulares e concursos. Volte logo!</p>
+    </div>
+  } @else {
+    <!-- Chips de categoria -->
+    <nav class="pills bl-pills" aria-label="Categorias">
+      <button type="button" class="pill" [class.active]="!category()" (click)="selectCategory('')">Todos</button>
+      @for (c of categories; track c.id) {
+        <button type="button" class="pill" [class.active]="category() === c.id"
+                (click)="selectCategory(c.id)">{{ c.label }}</button>
+      }
+    </nav>
+
+    @if (q()) {
+      <p class="bl-result-info">
+        {{ data()?.totalItems ?? 0 }} resultado{{ (data()?.totalItems ?? 0) === 1 ? '' : 's' }} para “{{ q() }}”
+      </p>
+    }
+
+    @if ((data()?.items?.length ?? 0) === 0) {
+      <div class="bl-state">
+        <span class="bl-state-ico" aria-hidden="true">🔎</span>
+        <h2>Nenhum artigo encontrado</h2>
+        <p>Tente outra busca ou outra categoria.</p>
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">Limpar filtros</button>
+      </div>
+    } @else {
+      <div class="bl-grid">
+        @for (p of data()!.items; track p.slug) {
+          <app-blog-card [post]="p" />
+        }
+      </div>
+
+      @if ((data()?.totalPages ?? 0) > 1) {
+        <nav class="bl-pager" aria-label="Paginação">
+          <button type="button" class="bl-page" [disabled]="page() === 1" (click)="goToPage(page() - 1)"
+                  aria-label="Página anterior">‹</button>
+          @for (p of pages(); track $index) {
+            @if (p === null) {
+              <span class="bl-page-gap">…</span>
+            } @else {
+              <button type="button" class="bl-page" [class.active]="p === page()"
+                      [attr.aria-current]="p === page() ? 'page' : null" (click)="goToPage(p)">{{ p }}</button>
+            }
+          }
+          <button type="button" class="bl-page" [disabled]="page() === data()!.totalPages"
+                  (click)="goToPage(page() + 1)" aria-label="Próxima página">›</button>
+        </nav>
+      }
+
+      <!-- Anúncio (só plano gratuito + cookies aceitos), abaixo do grid -->
+      @if (showAds()) {
+        <app-ad-slot class="bl-ad" [slot]="adSlots.blogLista" label="Publicidade" [upgradeLink]="true" />
+      }
+    }
+  }
+
+</div>
